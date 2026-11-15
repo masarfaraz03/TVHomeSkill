@@ -1,0 +1,109 @@
+---
+name: tv-home-design
+description: The owner's design system and standing decisions for the Home Plus TV home screen and its screensaver (addons/home-plus). Use before changing anything a person sees on the TV — layout, rows, tiles, glass, motion, header, markets strip, apps grid, Cast, screensaver — so the change keeps every rule the owner has already set.
+---
+
+# Home Plus design system
+
+Home Plus (`addons/home-plus`) is the TV's home screen; HomeDream is its screensaver. Data comes from Home Info
+(`addons/home-info`, see the `tv-home-data` skill). Build and check with `tv-deploy` and `tv-verify`.
+
+Every rule below came from the owner. Do not undo one without being asked.
+
+## Screen and space
+
+- The TV is 1920×1080 at 320 dpi: **960 × 540 dp**. Everything on the first screen must fit in that, with no
+  vertical scrolling needed to see it.
+- The first screen, top to bottom (measured budget, dp):
+
+| Part | Height | Notes |
+|---|---|---|
+| Top padding | 10 | |
+| Header line 1 | 34 | Greeting + next adhan · **words-of-the-day pane** · buttons |
+| Header line 2 | ~40 | Clock 34sp · PM · date · Hijri date · next Islamic day, **one line** |
+| Top stories row | ~81 | Picture tiles 160×56, gliding **left to right** |
+| Netflix India Top 10 | ~75 | Tiles 92×52 |
+| Indian series (Prime Video + YouTube) | ~75 | Tiles 92×52 |
+| Hollywood greats | ~75 | Tiles 92×52 |
+| Spotify | ~75 | Cover + name tiles 150×52 |
+| Spare | — | Goes **above** the markets (`pinAppsHint()`), never below |
+| Markets strip | ~34 | Scrolling right to left, stock news after each stock |
+| Gap | 5 | |
+| "▼ Scroll down for apps ▼" capsule | 22 | Glossy glass, **exactly on the bottom edge** |
+
+- Below the fold: the player card (only while something plays or a video can be resumed), then **Apps**: a grid of
+  banners, six per line, with the "APPS · Hold OK…" title. The title must not show on the first screen.
+- Adding a row means taking height from the others. Re-measure with a screenshot; never let the capsule leave the
+  edge or the markets lift off it.
+
+## Header
+
+- Line 1: greeting with the next adhan time, then the words-of-the-day pane (Quran word + everyday Arabic word,
+  gliding right to left inside a clipped glass capsule; `setClipToOutline(true)` or the text spills over the
+  buttons), then round buttons ☰ 🎙 🕌 🌙, pills 📲 Cast and Inputs, round 📶 and ⚙.
+- Wi-Fi is an icon only (the name goes in its content description) — the words pane needs the width.
+- 🎙 opens the TV's **Google Assistant** (`Intent.ACTION_ASSIST`, handled by `com.google.android.katniss`); TV Agent
+  only as a fallback.
+- 📲 Cast explains mirroring: iPhone/iPad and Mac over the TV's built-in **AirPlay** (the receiver is always on and
+  advertises the TV's device name); Windows (Win+K) and Android over **Miracast**, opening `com.vt.miracast`.
+  FaceTime/WhatsApp calls are mirrored from the phone; the TV has no camera and no such apps.
+
+## Media rows
+
+- Rows are built in code (`makeLane`) inside `mediaRows`. Each row **drifts by itself**: speed eases toward a new
+  random target every 5–11 s; about one change in six turns it back for a few seconds, then it carries on. Stories
+  run left to right, picks right to left. Tiles leaving one end go round to the other.
+- A row **stops while the remote is in it**. Default focus on Home is the ☰ button, so every row keeps moving and
+  the page stays at the top.
+- Picks are **small**: 92×52 (stories 160×56). Focused tiles grow 1.10–1.12× with a white rim.
+- **Hold OK on a pick**: "✓ Already watched — hide it" (kept in prefs `watched`, gone for good), "▶ Open in …",
+  and "↺ Show hidden titles again (N)" once anything is hidden. A focused pick shows "HOLD OK · WATCHED?".
+- OK opens: Netflix title page (`https://www.netflix.com/title/<id>`), Prime Video search
+  (`https://app.primevideo.com/search?phrase=`), YouTube search, Spotify playlist (`spotify:playlist:<id>`), a
+  story in the browser.
+- The old big "LIVE · TOP STORIES" text board is **hidden** (`leftColumn` gone). The Top stories **picture row**
+  stays. When the owner says "remove the bottom story board" they mean the old text board, not the row.
+
+## Glass — glossy but sober
+
+- Panes (`card.xml`, `glass.xml`, pills, round buttons, capsules): a deep smoky translucent body, a **faint** sheen
+  only along the top edge (white at most `#1F`–`#20`), a quiet hairline (`#2E`–`#38`). Focused: a clean white edge.
+- **Nothing is laid over a picture.** Tiles get only a hairline edge (`pick_tile.xml`), white rim when focused. The
+  owner rejected a glass sheen across posters.
+- No corner brackets. The faint cyan grid behind everything (`HudView`) and the slow scan line may stay.
+- Accent colours: cyan `#67E8F9` for section titles, gold `#E9C46A` for Islamic dates, Netflix red, Prime blue,
+  YouTube red, Spotify green on badges only.
+- Android 11 has no live blur; do not fake it with heavy overlays.
+
+## Markets strip
+
+- Items from `home-info` `stocks` (theme_settings.xml): USD/INR, Indian stocks in ₹, US funds (DFVX, FSPGX, VEXRX,
+  VITAX) in **$** (currency comes from Yahoo's `meta.currency`).
+- Runs right to left without end; each stock followed by "◆ headline" when there is real news (see `tv-home-data`).
+
+## Apps grid
+
+- Hold OK on an app: **Move** (arrows carry it, OK/Back drops it; order saved in prefs `app_order`, the rail
+  follows), Keep at / Remove from the top (★), **Uninstall** (system dialog via `ACTION_DELETE`; built-in apps open
+  App info instead), App info. Needs `REQUEST_DELETE_PACKAGES` in the manifest.
+
+## Screensaver (HomeDream)
+
+- Background: 17 credited Wikimedia Commons photos (`assets/photos`, `CREDITS.txt`) plus 5 drawn holy places,
+  shuffled. Each drifts (Ken Burns: zoom in or out with a small random pan) for 20 s, then crossfades. Use
+  `ViewFade` for the alpha so it does not cancel the drift.
+- The current photo's place, author and licence show in a small capsule (CC BY-SA requires it).
+- Glossy sober glass, more translucent so the photo shows. Shows clock, date, **time zone** (name · abbreviation ·
+  UTC offset · town), Hijri date, next Islamic day, **weather with the condition beside the temperature**, Wi-Fi,
+  prayer times, headlines, what is playing, scrolling markets.
+
+## Adhan
+
+- While the adhan plays nothing else may sound until it ends (see `addons/home-info` AdhanService and the
+  `tv-verify` skill). Back only hides the adhan panel; Stop is the only way to cut it short.
+
+## Before you finish a design change
+
+1. Screenshot the first screen and check the budget above (capsule on the edge, markets just above it).
+2. Move the remote into a row and confirm it stops; out again and it moves.
+3. Update `addons/home-plus/README.md` in the same words the owner would use.

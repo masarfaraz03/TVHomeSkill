@@ -41,7 +41,8 @@ A calm home screen for the TV with no app grid:
   with the buttons in a row at the top right, then the time, date, Hijri date and next Islamic day side by side.
   A headline keeps to one line when two would not fit whole; the video still picture hides when the column is short.
 - The next Islamic day shows its calendar date too: "Next: Isra and Mi'raj · Tue 5th Jan (in 64 days)".
-- **App rail:** every app, hidden at the left edge. Left (from the leftmost item), Menu or ☰ slides it in; the
+- **App rail:** every app, hidden at the left edge (marked ◀ A P P S). Left from the leftmost tile you can see in any
+  row (or from the left of the header), Menu or ☰ slides it in; Left inside the rail does nothing, so it stays open; the
   focused app's art grows and its name lights up; a slim line with A P P S marks the edge; Right, Back or leaving it closes it. **Pin** keeps a slim icon
   column on screen that widens while you are in it, and the right-hand cards step down a size. Hold OK on an app to keep it at the top (★).
 

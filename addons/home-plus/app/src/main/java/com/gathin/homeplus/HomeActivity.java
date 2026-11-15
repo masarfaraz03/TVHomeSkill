@@ -487,9 +487,24 @@ public class HomeActivity extends Activity {
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             View f = getCurrentFocus();
             boolean inRail = f != null && inRail(f);
+            // In the rail, keys never leave it by accident: nothing is left of it (tiles scrolled off the screen's
+            // left edge would otherwise take the focus and close the rail), and Up/Down stop at its ends.
+            if (inRail) {
+                int k = e.getKeyCode();
+                if (k == KeyEvent.KEYCODE_DPAD_LEFT) return true;
+                if ((k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN)
+                        && FocusFinder.getInstance().findNextFocus((ViewGroup) rail, f,
+                        k == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP : View.FOCUS_DOWN) == null) return true;
+            }
             switch (e.getKeyCode()) {
                 case KeyEvent.KEYCODE_DPAD_LEFT:
                     if (!inRail) {
+                        // The media rows go round without end, so there is always a tile further left; Left on the
+                        // leftmost tile you can see opens the apps instead, the same as from the edge of the screen.
+                                        if (atLeftEdgeOfRow(f)) {
+                            openRail();
+                            return true;
+                        }
                         View next = f == null ? null
                                 : FocusFinder.getInstance().findNextFocus((ViewGroup) content, f, View.FOCUS_LEFT);
                         if (next == null) {
@@ -513,6 +528,15 @@ public class HomeActivity extends Activity {
             }
         }
         return super.dispatchKeyEvent(e);
+    }
+
+    /** A tile in a media row whose left edge is at (or past) the left of what the row shows. */
+    private boolean atLeftEdgeOfRow(View f) {
+        if (f == null) return false;
+        for (Lane l : lanes) {
+            if (f.getParent() == l.row) return f.getLeft() - l.scroll.getScrollX() <= dp(30);
+        }
+        return false;
     }
 
     private boolean inRail(View v) {

@@ -48,6 +48,14 @@ final class Scene {
     };
     private final Runnable refreshWeather = this::refreshWeather;
 
+    /** The Now Playing add-on's row (game_day format, docs/modules.md), when that add-on is installed. */
+    private static final android.net.Uri NOW_PLAYING = android.net.Uri.parse("content://com.gathin.nowplaying/turns");
+    private static final long NOW_PLAYING_MS = 10_000L;
+    private final View nowPlaying;
+    private final TextView nowPlayingApp, nowPlayingSong;
+    private ExecutorService media;
+    private final Runnable refreshNowPlaying = this::refreshNowPlaying;
+
     Scene(Context context) {
         this.context = context;
         options = Options.load(context);
@@ -69,6 +77,9 @@ final class Scene {
         bottomLine = overlay.findViewById(R.id.bottomLine);
         weather = overlay.findViewById(R.id.weather);
         TextView caption = overlay.findViewById(R.id.caption);
+        nowPlaying = overlay.findViewById(R.id.nowPlaying);
+        nowPlayingApp = overlay.findViewById(R.id.nowPlayingApp);
+        nowPlayingSong = overlay.findViewById(R.id.nowPlayingSong);
         View empty = overlay.findViewById(R.id.empty);
         File dir = context.getExternalFilesDir(null);
         ((TextView) overlay.findViewById(R.id.emptyPath)).setText(
@@ -95,6 +106,7 @@ final class Scene {
             if (!options.dates) caption.setVisibility(View.GONE);
         }
         bottomLine.bringToFront();
+        nowPlaying.bringToFront();
     }
 
     void start() {
@@ -103,6 +115,8 @@ final class Scene {
         if (slides != null) slides.start();
         if (prints != null) prints.start();
         handler.post(tick);
+        media = Executors.newSingleThreadExecutor();
+        handler.post(refreshNowPlaying);
         if (options.weather) {
             network = Executors.newSingleThreadExecutor();
             handler.post(refreshWeather);
@@ -114,6 +128,8 @@ final class Scene {
         handler.removeCallbacksAndMessages(null);
         if (network != null) network.shutdownNow();
         network = null;
+        if (media != null) media.shutdownNow();
+        media = null;
         if (slides != null) slides.stop();
         if (prints != null) prints.stop();
     }
@@ -155,6 +171,41 @@ final class Scene {
                 // Stopped meanwhile.
             }
         });
+    }
+
+    /** Asks Now Playing every ten seconds off the main thread; no add-on or nothing playing hides the line. */
+    private void refreshNowPlaying() {
+        if (!running) return;
+        handler.postDelayed(refreshNowPlaying, NOW_PLAYING_MS);
+        ExecutorService m = media;
+        if (m == null) return;
+        try {
+            m.execute(() -> {
+                String app = null, song = null;
+                try (android.database.Cursor c = context.getContentResolver().query(NOW_PLAYING,
+                        new String[] {"top_line", "word"}, null, null, null)) {
+                    if (c != null && c.moveToFirst()) {
+                        app = c.getString(0);
+                        song = c.getString(1);
+                    }
+                } catch (RuntimeException notInstalled) {
+                    // No Now Playing add-on: the line stays hidden.
+                }
+                String a = app, s = song;
+                handler.post(() -> {
+                    if (!running) return;
+                    if (s == null || s.isEmpty()) {
+                        nowPlaying.setVisibility(View.GONE);
+                    } else {
+                        nowPlayingApp.setText(a);
+                        nowPlayingSong.setText("♪  " + s);
+                        nowPlaying.setVisibility(View.VISIBLE);
+                    }
+                });
+            });
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            // Stopped meanwhile.
+        }
     }
 
     private void showWeather(String text) {

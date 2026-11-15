@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sarfaraz Theme: Home Plus settings. Rebuild with addons/home-plus/build-and-install.sh after a change. -->
+<resources>
+    <!-- Days to shift the Hijri date from the Saudi (Umm al-Qura) calendar for local moon sighting:
+         0 for Saudi/US mosques that follow it, -1 where the month usually starts a day later (much of India). -->
+    <integer name="hijri_adjust">0</integer>
+</resources>

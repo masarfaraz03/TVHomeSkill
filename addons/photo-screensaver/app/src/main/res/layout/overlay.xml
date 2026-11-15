@@ -26,6 +26,45 @@
         android:shadowColor="#CC000000"
         android:shadowRadius="8" />
 
+    <!-- What is playing, from the Now Playing add-on when it is installed; hidden when nothing plays. -->
+    <LinearLayout
+        android:id="@+id/nowPlaying"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="40dp"
+        android:layout_marginEnd="72dp"
+        android:gravity="end"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/nowPlayingApp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.14"
+            android:textAllCaps="true"
+            android:textColor="#B3FFFFFF"
+            android:textSize="14sp"
+            android:shadowColor="#CC000000"
+            android:shadowRadius="8" />
+
+        <TextView
+            android:id="@+id/nowPlayingSong"
+            android:textDirection="ltr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:maxWidth="760dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="#F2FFFFFF"
+            android:textSize="24sp"
+            android:fontFamily="sans-serif-medium"
+            android:shadowColor="#CC000000"
+            android:shadowRadius="8" />
+    </LinearLayout>
+
     <LinearLayout
         android:id="@+id/empty"
         android:layout_width="wrap_content"

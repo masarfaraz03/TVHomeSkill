@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 TV banner: a newspaper page with a crescent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#FF16202E" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#FFF1F5F9" android:pathData="M96,36h128v108h-128z" />
+    <path android:fillColor="#FFB91C1C" android:pathData="M108,48h104v14h-104z" />
+    <path android:fillColor="#FF94A3B8" android:pathData="M108,72h60v6h-60zM108,86h60v6h-60zM108,100h60v6h-60zM108,114h104v6h-104zM108,128h104v6h-104z" />
+    <path android:fillColor="#FFE9C46A" android:pathData="M196,74a16,16 0,1 0,10 30a13,13 0,1 1,-10 -30z" />
+</vector>

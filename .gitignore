@@ -21,3 +21,9 @@ bench-results/
 *.aab
 launcher/hs_err_pid*.log
 launcher/replay_pid*.log
+
+# Add-on builds: Gradle output and the machine's SDK path stay local.
+addons/*/.gradle/
+addons/*/build/
+addons/*/app/build/
+addons/*/local.properties

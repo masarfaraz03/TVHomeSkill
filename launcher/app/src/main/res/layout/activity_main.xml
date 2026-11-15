@@ -104,6 +104,68 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- info_package: a scrolling line of headlines, and under it the day's rate and a word to learn, in the free
+         band between the panel under the clock and the focused app's name. Text only; the add-on fetches. -->
+    <LinearLayout
+        android:id="@+id/infoBlock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|left"
+        android:layout_marginStart="60dp"
+        android:layout_marginEnd="60dp"
+        android:layout_marginTop="236dp"
+        android:orientation="vertical"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:background="#CCB91C1C"
+                android:text="@string/news_label"
+                android:textColor="#FFFFFFFF"
+                android:textSize="11sp"
+                android:fontFamily="@string/font_medium"
+                android:letterSpacing="0.16" />
+
+            <TextView
+                android:id="@+id/newsTicker"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:singleLine="true"
+                android:ellipsize="marquee"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:focusable="false"
+                android:textColor="#E6FFFFFF"
+                android:textSize="16sp"
+                android:fontFamily="@string/font_regular" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/infoLine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textColor="#B3FFFFFF"
+            android:textSize="14sp"
+            android:fontFamily="@string/font_regular" />
+    </LinearLayout>
+
     <!-- Cinematic top shelf: darkens the edge behind the shelf and the lower half, so the text and the
          dock stay readable over the artwork. -->
     <View
@@ -297,6 +359,36 @@
                             android:letterSpacing="0.14"
                             android:textAllCaps="true"
                             android:visibility="gone" />
+
+                        <!-- islamic_date: the Hijri date ("22 Jumada al-Ula 1448 AH") and the Islamic day it is or
+                             the next one ("Next: Mawlid an-Nabi · in 41 days"). -->
+                        <TextView
+                            android:id="@+id/hijriDate"
+                            android:gravity="left"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:singleLine="true"
+                            android:ellipsize="end"
+                            android:textColor="#CCFFFFFF"
+                            android:textSize="14sp"
+                            android:fontFamily="@string/font_regular"
+                            android:letterSpacing="0.08"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/islamicEvent"
+                            android:gravity="left"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:singleLine="true"
+                            android:ellipsize="end"
+                            android:textColor="#FFE9C46A"
+                            android:textSize="13sp"
+                            android:fontFamily="@string/font_medium"
+                            android:letterSpacing="0.04"
+                            android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -370,6 +462,16 @@
                     android:visibility="gone"
                     android:contentDescription="@string/app_library"
                     android:drawableStart="@drawable/ic_apps_pill"
+                    android:nextFocusDown="@+id/grid" />
+
+                <!-- Shown only while the Now Playing add-on reports music: opens its play / pause / next menu. -->
+                <TextView
+                    android:id="@+id/btnMedia"
+                    style="@style/TopButton"
+                    android:contentDescription="Now playing menu"
+                    android:visibility="gone"
+                    android:singleLine="true"
+                    android:text="@string/now_playing_pill"
                     android:nextFocusDown="@+id/grid" />
 
                 <TextView

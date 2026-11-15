@@ -191,6 +191,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** The pills have been filled in once; later resumes refresh them after the first frame. */
     private boolean pillsShown;
     private TextView shamsiDate;
+    /** islamic_date: the Hijri date and the Islamic day it is or the next one, under the date (Hijri). */
+    private TextView hijriDate, islamicEvent;
+    private boolean islamic;
+    private int hijriAdjust;
+    /** info_package: headlines in the ticker, and the rate and the word to learn under it (InfoFeed). */
+    private InfoFeed infoFeed;
+    private View infoBlock;
+    private TextView newsTicker, infoLine;
+    private int infoMinutes;
+    /** The Now Playing add-on's menu pill, shown while music plays. */
+    private TextView btnMedia;
     /** lunar_date: the lunisolar date under the date line, and the time zone it is computed for. */
     private TextView lunarDate;
     private boolean lunar;
@@ -584,6 +595,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         inputsConnectedOnly = cfg.inputsConnectedOnly;
         inputsCecStateOnly = cfg.inputsCecStateOnly;
         shamsi = cfg.shamsiDate;
+        hijriDate = findViewById(R.id.hijriDate);
+        islamicEvent = findViewById(R.id.islamicEvent);
+        islamic = getResources().getBoolean(R.bool.islamic_date);
+        hijriAdjust = getResources().getInteger(R.integer.hijri_adjust);
+        if (islamic) {
+            hijriDate.setVisibility(View.VISIBLE);
+            islamicEvent.setVisibility(View.VISIBLE);
+        }
+        infoBlock = findViewById(R.id.infoBlock);
+        newsTicker = findViewById(R.id.newsTicker);
+        infoLine = findViewById(R.id.infoLine);
+        infoFeed = InfoFeed.create(this, getString(R.string.info_package), handler, this::showInfo);
         lunarDate = findViewById(R.id.lunarDate);
         lunar = cfg.lunarDate;
         lunarOffset = Lunar.offsetFor(cfg.lunarUtcOffset, Locale.getDefault());
@@ -776,6 +799,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 }
             });
         }
+        // info_package: the ticker rides up with the cards the same way and fades out before it reaches the clock.
+        if (infoFeed != null) {
+            View clockBlock = findViewById(R.id.leftBlock);
+            grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
+                @Override
+                public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                    int shift = rv.canScrollVertically(-1) ? rv.computeVerticalScrollOffset() : 0;
+                    infoBlock.setTranslationY(-shift);
+                    int room = Math.max(1, infoBlock.getTop() - clockBlock.getBottom());
+                    infoBlock.setAlpha(Math.max(0f, 1f - shift / (float) room));
+                }
+            });
+        }
 
         // Liquid feel: soft springs on the highlight's position.
         springX = new SpringAnimation(glass, new FloatPropertyCompat<View>("glassContentX") {
@@ -817,6 +853,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnInputs.setOnClickListener(v -> showInputs());
         btnWifi.setOnClickListener(v -> openNetworkPill());
         btnVpn.setOnClickListener(v -> openVpnPill());
+        btnMedia = findViewById(R.id.btnMedia);
+        btnMedia.setOnClickListener(v -> openNowPlayingMenu());
         btnWifi.setOnLongClickListener(v -> {
             open(systemIntent(Settings.ACTION_WIFI_SETTINGS));
             return true;
@@ -910,6 +948,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnInputs.setOnKeyListener(pillKeys);
         btnWifi.setOnKeyListener(pillKeys);
         btnVpn.setOnKeyListener(pillKeys);
+        btnMedia.setOnKeyListener(pillKeys);
         btnSettings.setOnKeyListener(pillKeys);
         btnReorder.setOnKeyListener(pillKeys);
         btnLibraryTop.setOnKeyListener(pillKeys);
@@ -1130,6 +1169,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         if (showStats) startStats();
         if (gameDay != null) gameDay.start();
+        if (infoFeed != null) infoFeed.start();
         sky.update();
         wallpaperPlayer.start();
         handler.postDelayed(minuteTick, MINUTE_MS);
@@ -1315,6 +1355,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         startPending = null;   // leaving Home before the network came back: the boot's app stays closed
         stopStats();
         if (gameDay != null) gameDay.stop();
+        if (infoFeed != null) infoFeed.stop();
         handler.removeCallbacks(turnTick);
         if (lamp != null) lamp.stop();
         cancelPendingFocusScroll();
@@ -1375,6 +1416,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         RemoteKeys.release(this);
         cancelHoldOk();
         if (gameDay != null) gameDay.shutdown();
+        if (infoFeed != null) infoFeed.shutdown();
         unregisterReceiver(packageReceiver);
         if (openOnStartOnWake) unregisterReceiver(wakeReceiver);
         wallpaperPlayer.close();
@@ -2754,6 +2796,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         if (shamsi) shamsiDate.setText(Shamsi.today(getResources()));
         if (lunar) lunarDate.setText(Lunar.today(getResources(), lunarOffset));
+        if (islamic) {
+            hijriDate.setText(Hijri.today(hijriAdjust));
+            String event = Hijri.event(hijriAdjust);
+            islamicEvent.setText(event);
+            islamicEvent.setVisibility(event.isEmpty() ? View.GONE : View.VISIBLE);
+        }
+        // The add-on refreshes its own data when stale; asking every ten minutes keeps an idle Home current.
+        if (infoFeed != null && ++infoMinutes % 10 == 0) infoFeed.read();
     }
 
     // ---- race-weekend panel (a theme's race_calendar) -----------------------------------------------
@@ -2768,6 +2818,36 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * The race panel's place under the clock. With game_day off it is exactly the F1 panel (updateRace). With it on,
      * each team's next game takes a turn there, and the theme's F1 weekend is one more turn drawn as today.
      */
+    /** The ♪ pill follows the Now Playing row; focus moves to Settings if the pill goes while focused. */
+    private void showMediaPill(boolean show) {
+        if (btnMedia == null || (btnMedia.getVisibility() == View.VISIBLE) == show) return;
+        boolean focused = btnMedia.hasFocus();
+        btnMedia.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (focused && !show) findViewById(R.id.btnSettings).requestFocus();
+    }
+
+    private void openNowPlayingMenu() {
+        ComponentName menu = ComponentName.unflattenFromString(getString(R.string.now_playing_menu));
+        if (menu == null) return;
+        try {
+            startActivity(new Intent().setComponent(menu).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (ActivityNotFoundException ignored) {
+        }
+    }
+
+    /** Headlines run in the ticker; the rate and the word share the line under it. */
+    private void showInfo(InfoFeed.Items items) {
+        if (items.news.isEmpty() && items.lines.isEmpty()) {
+            infoBlock.setVisibility(View.GONE);
+            return;
+        }
+        String ticker = android.text.TextUtils.join("     \u2022     ", items.news);
+        if (!ticker.contentEquals(newsTicker.getText())) newsTicker.setText(ticker);
+        newsTicker.setSelected(true);   // marquee runs only on a selected view; it never takes focus
+        infoLine.setText(android.text.TextUtils.join("      \u00B7      ", items.lines));
+        infoBlock.setVisibility(View.VISIBLE);
+    }
+
     private void updatePanel() {
         if (gameDay == null) {
             updateRace();
@@ -2776,6 +2856,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         handler.removeCallbacks(turnTick);
         long now = System.currentTimeMillis();
         List<GameDay.Turn> games = gameDay.turns();
+        showMediaPill(!games.isEmpty());
         for (GameDay.Turn g : games) {
             if (g.endMs <= now && now - lastEndedRead > MINUTE_MS) {
                 // A game is over: the add-on already has that team's next one.
@@ -2805,7 +2886,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             raceBar.setBackground(bar);
             raceKicker.setText(t.topLine);
             if (GameDay.live(t, now)) {
-                SpannableString live = new SpannableString("\u25CF  " + getString(R.string.game_live));
+                // A live row that carries a word (Now Playing's song) shows it in place of "Live now".
+                SpannableString live = new SpannableString("\u25CF  " + (t.word.isEmpty() ? getString(R.string.game_live) : t.word));
                 live.setSpan(new ForegroundColorSpan(RACE_RED), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 raceHeadline.setText(live);
             } else {

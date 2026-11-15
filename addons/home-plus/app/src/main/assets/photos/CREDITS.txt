@@ -1,0 +1,19 @@
+# Screensaver photos from Wikimedia Commons (Featured pictures). file|place|author|licence|source page
+# CC BY / CC BY-SA photos are shown with their author and licence on screen while they are displayed.
+p01.jpg|Masjid al-Haram, Makkah|Ali Mansuri|CC BY-SA 2.5|https://commons.wikimedia.org/wiki/File:Supplicating_Pilgrim_at_Masjid_Al_Haram._Mecca,_Saudi_Arabia.jpg
+p02.jpg|Dome of the Rock, Jerusalem|Godot13|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Jerusalem-2013-Temple_Mount-Dome_of_the_Rock-Detail_01.jpg
+p03.jpg|Sultan Ahmed (Blue) Mosque, Istanbul|Moonik|CC BY-SA 3.0|https://commons.wikimedia.org/wiki/File:Exterior_of_Sultan_Ahmed_I_Mosque_in_Istanbul,_Turkey_002.jpg
+p04.jpg|Süleymaniye Mosque, Istanbul|Diego Delso|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Mezquita_de_Solim%C3%A1n,_Estambul,_Turqu%C3%ADa,_2024-09-28,_DD_147-149_HDR.jpg
+p05.jpg|Tomb of Salim Chishti, Fatehpur Sikri|Sharvarism|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Shaikh_Salim_Chishti_Ka_Maqbara.jpg
+p06.jpg|Taj Mahal, Agra|Yann; edited by King of Hearts|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_India_edit2.jpg
+p07.jpg|Alhambra, Granada|Jebulon|Public domain|https://commons.wikimedia.org/wiki/File:Alhambra_in_the_evening.jpg
+p08.jpg|Mosque–Cathedral of Córdoba|Jose María Ligero Loarte|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Centro_Hist%C3%B3rico,_16.9_--_2023_--_C%C3%B3rdoba,_Espa%C3%B1a.jpg
+p09.jpg|Shah Mosque, Isfahan|Diego Delso|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Mezquita_Shah,_Isfah%C3%A1n,_Ir%C3%A1n,_2016-09-20,_DD_64.jpg
+p10.jpg|Nasir al-Mulk Mosque, Shiraz|Ayyoubsabawiki|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Nasir-al_molk_-1.jpg
+p11.jpg|Sultan Omar Ali Saifuddien Mosque, Brunei|sam garza from Los Angeles, USA|CC BY 2.0|https://commons.wikimedia.org/wiki/File:Sultan_Omar_Ali_Saifuddin_Mosque_02.jpg
+p12.jpg|Great Mosque of Kairouan|IssamBarhoumi|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Kairouan_mihrab_view.jpg
+p13.jpg|Al-Aqsa, Jerusalem|Godot13|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Jerusalem-2013(2)-Aerial-Temple_Mount-(south_exposure).jpg
+p14.jpg|Hajdar Kadi Mosque, Bitola|Petar Milošević|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:%D0%90%D1%98%D0%B4%D0%B0%D1%80_%D0%BA%D0%B0%D0%B4%D0%B8_%D1%9F%D0%B0%D0%BC%D0%B8%D1%98%D0%B0,_%D0%91%D0%B8%D1%82%D0%BE%D0%BB%D0%B0_(enterance_domes_of_Hajdar_Kadi_Mosque,_Bitola).jpg
+p16.jpg|Imam Reza Shrine, Mashhad|Soroush.javadian|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:5_(%D9%85%D8%B9%D9%85%D8%A7%D8%B1%DB%8C_%D8%AD%D8%B1%D9%85_%D8%A7%D9%85%D8%A7%D9%85_%D8%B1%D8%B6%D8%A7_(%D8%B9.jpg
+p17.jpg|Jameh Mosque of Isfahan|Amir Pashaei|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Ribbed_vault_of_Jameh_Mosque_of_Isfahan.jpg
+p18.jpg|Bibi-Khanym Mosque, Samarkand|Petar Milošević|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Bibi-Khanym_Mosque_interior,_Samarkand_(%D0%BC%D0%B5%D1%87%D0%B5%D1%82%D1%8C_%D0%91%D0%B8%D0%B1%D0%B8-%D0%A5%D0%B0%D0%BD%D1%83%D0%BC,_%D0%A1%D0%B5%D0%B2%D0%B5%D1%80%D0%BD%D1%8B%D0%B9_%D0%B7%D0%B0%D0%BB_%D0%BC%D0%B5%D1%87%D0%B5%D1%82%D0%B8).jpg

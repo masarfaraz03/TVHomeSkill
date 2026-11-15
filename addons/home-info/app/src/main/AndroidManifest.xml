@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Headlines (Google News RSS) and the day's USD/INR rate (open.er-api.com, no key). Nothing is sent but the
+         requests themselves; no account, no tracking. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The adhan: an exact alarm per prayer, set again after a reboot, played by a short foreground service. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Lets the adhan panel (Stop button) open over whatever is on screen; granted by build-and-install.sh. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:banner="@drawable/banner"
+        android:icon="@drawable/banner"
+        android:label="@string/app_name"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <!-- Every headline, the rate and today's word on one page. Its LEANBACK_LAUNCHER filter also makes this
+             package visible to the launcher on Android 11. -->
+        <activity
+            android:name=".TodayActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <receiver android:name=".AdhanService$AdhanReceiver" android:exported="false" />
+        <!-- Test trigger for adb only (shell holds DUMP; apps do not). -->
+        <receiver android:name=".AdhanService$TestReceiver" android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <receiver android:name=".AdhanService$BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <activity
+            android:name=".AdhanActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog" />
+
+        <!-- Read by Home (info_package): content://com.gathin.homeinfo/items, columns kind and text. -->
+        <provider
+            android:name=".InfoProvider"
+            android:authorities="com.gathin.homeinfo"
+            android:exported="true" />
+    </application>
+</manifest>

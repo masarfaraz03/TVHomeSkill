@@ -18,9 +18,11 @@
     <!-- Apps pinned to the dock row at the bottom, in this order. Missing apps are skipped. -->
     <string-array name="dock_apps">
         <item>com.netflix.ninja</item>
+        <item>com.vt.miracast</item>
         <item>com.amazon.amazonvideo.livingroom</item>
         <item>com.google.android.youtube.tv</item>
-        <item>in.startv.hotstar</item>
+        <item>com.spotify.tv.android</item>
+        <item>com.android.tv.settings</item>
     </string-array>
     <!-- With fewer dock_apps than columns (or a dock app that is not installed), the free dock slots take
          the first grid apps, so the dock never shows a gap. false leaves them empty (#162); a theme can
@@ -176,7 +178,7 @@
          off the enabled list. true: Home puts the helpers that were running back when it starts; one turned off in
          Settings stays off. Needs WRITE_SECURE_SETTINGS, which build-and-install grants with RESTORE_KEY_SERVICES=1
          (-RestoreKeyServices on Windows) and takes back on an install without it. Can also be set with "restore_key_services": true in a theme's config.json. -->
-    <bool name="restore_key_services">false</bool>
+    <bool name="restore_key_services">true</bool>
 
     <!-- More remote buttons that open the input switcher, by Android keycode (INPUT_KEY_SERVICE=1
          build-and-install.sh; KEYCODE_TV always does). For buttons only a disabled app answered: the Xiaomi
@@ -220,6 +222,12 @@
          where the firmware hands KEYCODE_GUIDE (172) to the stock launcher and no app ever receives it. Leave empty
          to omit. -->
     <string-array name="app_keys" translatable="false">
+        <item>scan:468:com.amazon.amazonvideo.livingroom</item>
+        <item>scan:469:com.google.android.youtube.tv</item>
+        <item>scan:418:com.google.android.youtube.tvmusic</item>
+        <item>scan:419:com.starsharetvbox.starsharetvboxapp</item>
+        <item>scan:421:com.spotify.tv.android</item>
+        <item>hold:scan:421:com.gathin.tvagent/.ListenActivity</item>
     </string-array>
 
     <!-- Package of the stock launcher, for TVs whose firmware turns it back on after it was disabled. XGIMI's
@@ -252,6 +260,14 @@
     <!-- Show the Solar Hijri (Shamsi) date used in Iran and Afghanistan, e.g. "27 Mehr 1405", above the
          Gregorian date. -->
     <bool name="shamsi_date">false</bool>
+    <!-- Islamic (Hijri) date under the date, and the Islamic day it is or the next one (Hijri.java, offline). -->
+    <bool name="islamic_date">true</bool>
+    <!-- Whole days to shift the Hijri date from the Umm al-Qura calendar, for local moon sighting (e.g. -1). -->
+    <integer name="hijri_adjust">0</integer>
+    <!-- Package of an add-on that publishes headlines, a rate and a word to learn (InfoFeed); empty = off. -->
+    <string name="info_package" translatable="false">com.gathin.homeinfo</string>
+    <!-- The Now Playing add-on's menu: play / pause, next, previous, open the player. -->
+    <string name="now_playing_menu" translatable="false">com.gathin.nowplaying/.ControlsActivity</string>
     <!-- Lunisolar (Vietnamese / Chinese / Korean) date under the date; config.json lunar_date, lunar_utc_offset (7, 8 or 9, default by locale). -->
     <bool name="lunar_date">false</bool>
     <!-- The date (with the Shamsi and lunar lines) on its own line under the clock instead of beside it, for a top bar
@@ -396,7 +412,7 @@
 
     <!-- Tiles per row in the grid; the dock always has this many slots. Tiles are 180dp wide at 4 columns and
          shrink to fit from 5 up (about 144dp at 5, 117dp at 6 on a 1080p TV). -->
-    <integer name="columns">4</integer>
+    <integer name="columns">6</integer>
 
     <!-- Basic motion is on; advanced effects are opt-in in the launcher's own Settings screen. -->
     <bool name="animations">true</bool>
@@ -461,7 +477,7 @@
          of an add-on that publishes them (the Game Day add-on: io.github.justinnewman.gameday; contract in docs/modules.md).
          Empty = off: nothing is read or watched. The launcher only reads what the add-on publishes and never goes
          online. A theme can set "game_day". -->
-    <string name="game_day" translatable="false"></string>
+    <string name="game_day" translatable="false">com.gathin.nowplaying</string>
 
     <!-- Time-of-day backdrop behind everything: a dark gradient that follows the clock, with a warm
          horizon glow around sunrise and sunset. 0 keeps the plain background (the default); 1 to 100

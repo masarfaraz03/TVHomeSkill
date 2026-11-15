@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 TV banner: a music note over three level bars. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#FF0F1A14" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#FF1DB954" android:pathData="M120,110h14v30h-14zM142,90h14v50h-14zM164,100h14v40h-14z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M196,44v58a14,12 0,1 1,-8 -11v-37l30,-8v10z" />
+</vector>

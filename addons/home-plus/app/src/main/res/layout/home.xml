@@ -1,0 +1,571 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home: header (clock, dates, pills), headlines on the left, the player and today's cards on the right, and the
+     app rail that slides in from the left edge. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Background: Makkah, Madinah, Al-Aqsa and the other pictures crossfading slowly, under a dark tint. -->
+    <ImageView android:id="@+id/bgA" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+    <ImageView android:id="@+id/bgB" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:alpha="0" />
+    <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/home_scrim" />
+    <!-- Futuristic layer: faint grid and corner brackets, and a band of light that sweeps down now and then. -->
+    <com.gathin.homeplus.HudView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" />
+    <View android:id="@+id/scan" android:layout_width="match_parent" android:layout_height="140dp" android:background="@drawable/scanline" android:importantForAccessibility="no" />
+
+    <!-- The page scrolls: the media rows and cards first, the markets, then every app below. -->
+    <ScrollView
+        android:id="@+id/contentScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        android:overScrollMode="never"
+        android:requiresFadingEdge="none">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="64dp"
+        android:paddingEnd="48dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="0dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <!-- Header, two slim lines: the greeting with the buttons in a row at the top right, then the time, the date,
+             the Hijri date and the next Islamic day side by side. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:clipChildren="false">
+
+            <TextView
+                android:id="@+id/greeting"
+                style="@style/Kicker"
+                android:layout_width="wrap_content"
+                android:singleLine="true"
+                android:textColor="#B3FFFFFF"
+                android:textSize="11sp" />
+
+            <!-- Words of the day: a slim glass pane after the adhan time, the two words gliding right to left. -->
+            <HorizontalScrollView
+                android:id="@+id/wordsWindow"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="30dp"
+                android:layout_marginStart="16dp"
+                android:background="@drawable/ticker_fade"
+                android:scrollbars="none"
+                android:overScrollMode="never"
+                android:focusable="false"
+                android:descendantFocusability="blocksDescendants"
+                android:fadingEdgeLength="24dp"
+                android:requiresFadingEdge="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/wordsLine"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView style="@style/Kicker" android:textSize="10sp" android:textColor="#FF67E8F9" android:text="Words of the day" />
+                    <TextView android:id="@+id/quranArabic" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:textColor="#FFE9C46A" android:textSize="17sp" android:singleLine="true" />
+                    <TextView android:id="@+id/quranRef" style="@style/Kicker" android:layout_marginStart="10dp" android:textSize="9sp" android:textColor="#FF34D399" android:singleLine="true" />
+                    <TextView android:id="@+id/quranMeaning" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textColor="#FFFFFFFF" android:textSize="12sp" android:singleLine="true" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:text="◆" android:textColor="#8822D3EE" android:textSize="8sp" />
+                    <TextView android:id="@+id/wordArabic" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFE9C46A" android:textSize="17sp" android:singleLine="true" />
+                    <TextView style="@style/Kicker" android:layout_marginStart="10dp" android:textSize="9sp" android:textColor="#FF93C5FD" android:text="Everyday Arabic" />
+                    <TextView android:id="@+id/wordMeaning" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textColor="#FFFFFFFF" android:textSize="12sp" android:singleLine="true" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:id="@+id/pills"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView android:id="@+id/btnApps" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="☰" android:contentDescription="Apps" />
+                <TextView android:id="@+id/btnAssistant" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🎙" android:contentDescription="Assistant" />
+                <TextView android:id="@+id/btnAdhan" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🕌" android:contentDescription="Adhan on" />
+                <TextView android:id="@+id/btnDream" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🌙" android:contentDescription="Start screensaver" />
+                <TextView android:id="@+id/btnCast" style="@style/Pill" android:layout_height="34dp" android:layout_marginStart="8dp" android:paddingStart="14dp" android:paddingEnd="14dp" android:textSize="13sp" android:text="📲 Cast" android:contentDescription="Mirror a phone or computer" />
+                <TextView android:id="@+id/btnInputs" style="@style/Pill" android:layout_height="34dp" android:layout_marginStart="8dp" android:paddingStart="14dp" android:paddingEnd="14dp" android:textSize="13sp" android:text="Inputs" />
+                <TextView android:id="@+id/btnWifi" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="📶" android:contentDescription="Wi-Fi" />
+                <TextView android:id="@+id/btnSettings" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="15sp" android:text="⚙" android:contentDescription="Settings" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/clockBlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextClock
+                android:id="@+id/clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="h:mm"
+                android:format24Hour="HH:mm"
+                android:textColor="#FFFFFFFF"
+                android:textSize="34sp"
+                android:fontFamily="@font/outfit_extralight"
+                android:includeFontPadding="false" />
+
+            <TextClock
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="5dp"
+                android:layout_marginBottom="5dp"
+                android:format12Hour="a"
+                android:format24Hour=""
+                android:textAllCaps="true"
+                android:textColor="#B3FFFFFF"
+                android:textSize="12sp"
+                android:fontFamily="@font/outfit_medium" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="#5522D3EE" />
+
+            <TextClock
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="EEEE d MMMM"
+                android:format24Hour="EEEE d MMMM"
+                android:singleLine="true"
+                android:textAllCaps="true"
+                android:letterSpacing="0.1"
+                android:textColor="#D9FFFFFF"
+                android:textSize="12sp"
+                android:fontFamily="@font/outfit_medium" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:text="◆"
+                android:textColor="#8822D3EE"
+                android:textSize="8sp" />
+
+            <TextView
+                android:id="@+id/hijri"
+                android:singleLine="true"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFFFF"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/islamicDayDot"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:text="◆"
+                android:textColor="#8822D3EE"
+                android:textSize="8sp" />
+
+            <TextView
+                android:id="@+id/islamicDay"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:textColor="#FFE9C46A"
+                android:textSize="12sp"
+                android:fontFamily="@font/outfit_medium" />
+        </LinearLayout>
+
+        <!-- Media rows, built in code: top stories with pictures (gliding left to right), then three rows of picks
+             (Netflix India Top 10, Indian series on Prime Video and YouTube, Hollywood greats; right to left). Every row
+             drifts at a speed that changes now and then, sometimes turning back; it holds still while the remote is in
+             it. Hold OK on a pick to mark it already watched. Data and pictures from addons/home-info. -->
+        <LinearLayout
+            android:id="@+id/mediaRows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:orientation="vertical"
+            android:clipChildren="false" />
+
+        <!-- Markets: USD/INR and the NSE holdings against yesterday's close, green up, red down, each followed by its
+             latest headline; the whole strip runs right to left, round and round. -->
+        <LinearLayout
+            android:id="@+id/markets"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Kicker"
+                android:background="@drawable/ticker_fade"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:textColor="#FF67E8F9"
+                android:text="Markets" />
+
+            <HorizontalScrollView
+                android:id="@+id/tickerScroll"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:scrollbars="none"
+                android:overScrollMode="never"
+                android:focusable="false"
+                android:descendantFocusability="blocksDescendants"
+                android:fadingEdgeLength="40dp"
+                android:requiresFadingEdge="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/marketItems"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+        </LinearLayout>
+
+        <!-- The player card (only while something plays or a video can be resumed), under the markets. The headlines
+             board is hidden: the Top stories row at the top took its place. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal"
+            android:clipChildren="false">
+
+            <LinearLayout
+                android:id="@+id/leftColumn"
+                android:visibility="gone"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:clipChildren="false">
+
+            <!-- Headlines: four at a time, stepping up slowly; OK opens every headline in the Today app. -->
+            <LinearLayout
+                android:id="@+id/newsCard"
+                style="@style/Card"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:focusable="true"
+                android:clickable="true"
+                android:paddingTop="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        style="@style/Kicker"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:paddingTop="2dp"
+                        android:paddingBottom="2dp"
+                        android:background="#E6B91C1C"
+                        android:textColor="#FFFFFFFF"
+                        android:text="Live" />
+
+                    <TextView
+                        style="@style/Kicker"
+                        android:layout_marginStart="12dp"
+                        android:textColor="#D9FFFFFF"
+                        android:text="Top stories" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:id="@+id/newsWindow"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginTop="12dp"
+                    android:clipChildren="true">
+
+                    <LinearLayout
+                        android:id="@+id/newsRows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+
+                </FrameLayout>
+            </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- Right column: the player (only when there is one), the rate and the word of the day. -->
+            <LinearLayout
+                android:id="@+id/rightColumn"
+                android:layout_width="420dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/nowCard"
+                    style="@style/Card"
+                    android:visibility="gone">
+
+                    <!-- Continue watching: the video's still picture, silent, so you know where you left off. -->
+                    <ImageView
+                        android:id="@+id/nowArt"
+                        android:layout_width="match_parent"
+                        android:layout_height="118dp"
+                        android:layout_marginBottom="10dp"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <View
+                            android:id="@+id/nowDot"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/round" />
+
+                        <TextView android:id="@+id/nowApp" style="@style/Kicker" android:textColor="#B3FFFFFF" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/nowTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:maxLines="2"
+                        android:ellipsize="end"
+                        android:textDirection="ltr"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="20sp"
+                        android:fontFamily="@font/outfit_medium" />
+
+                    <TextView
+                        android:id="@+id/nowArtist"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:singleLine="true"
+                        android:ellipsize="end"
+                        android:textDirection="ltr"
+                        android:textColor="#B3FFFFFF"
+                        android:textSize="15sp" />
+
+                    <!-- The line being sung, gliding right to left; hidden when the song has no lyrics. -->
+                    <FrameLayout
+                        android:id="@+id/lyricWindow"
+                        android:layout_width="match_parent"
+                        android:layout_height="26dp"
+                        android:layout_marginTop="8dp"
+                        android:clipChildren="true"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/lyricText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_vertical"
+                            android:singleLine="true"
+                            android:textColor="#FFE9C46A"
+                            android:textSize="16sp"
+                            android:fontFamily="@font/outfit_medium" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView android:id="@+id/nowPrev" style="@style/RoundButton" android:text="⏮" android:contentDescription="Previous" />
+                        <TextView android:id="@+id/nowPlay" style="@style/RoundButton" android:layout_width="56dp" android:layout_height="56dp" android:textSize="22sp" android:text="⏸" android:contentDescription="Play or pause" />
+                        <TextView android:id="@+id/nowNext" style="@style/RoundButton" android:text="⏭" android:contentDescription="Next" />
+                        <TextView android:id="@+id/nowOpen" style="@style/Pill" android:layout_marginStart="2dp" android:text="Open" />
+                    </LinearLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Scroll down for every app: a grid of banners, OK opens, hold OK keeps an app at the top (★). -->
+        <TextView
+            android:id="@+id/appsHint"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/apps_capsule"
+            android:gravity="center"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:letterSpacing="0.2"
+            android:text="▼   SCROLL DOWN FOR APPS   ▼"
+            android:textColor="#D9E6FBFF"
+            android:textSize="9.5sp"
+            android:fontFamily="@font/outfit_medium" />
+
+        <LinearLayout
+            android:id="@+id/appsBlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:orientation="vertical"
+            android:clipChildren="false">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <View android:layout_width="6dp" android:layout_height="6dp" android:background="@drawable/round_cyan" />
+                <TextView style="@style/Kicker" android:layout_marginStart="8dp" android:textColor="#FF67E8F9" android:text="Apps" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:textColor="#80E6FBFF"
+                    android:textSize="11sp"
+                    android:text="Hold OK to keep an app at the top" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/appsGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:paddingBottom="24dp"
+                android:orientation="vertical"
+                android:clipChildren="false" />
+        </LinearLayout>
+    </LinearLayout>
+    </ScrollView>
+
+    <!-- Where the apps are: a slim line and the word set quietly beneath it. Decoration only, never focused. -->
+    <LinearLayout
+        android:id="@+id/handle"
+        android:layout_width="36dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|center_vertical"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:focusable="false"
+        android:importantForAccessibility="no">
+
+        <View
+            android:layout_width="2dp"
+            android:layout_height="72dp"
+            android:background="@drawable/handle" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:lineSpacingExtra="1dp"
+            android:text="A\nP\nP\nS"
+            android:textColor="#66FFFFFF"
+            android:textSize="9sp"
+            android:fontFamily="@font/outfit_medium" />
+    </LinearLayout>
+
+    <!-- App rail: every app, small, growing as focus reaches it. Hidden off the left edge unless pinned. -->
+    <LinearLayout
+        android:id="@+id/rail"
+        android:layout_width="320dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:background="@drawable/rail"
+        android:elevation="12dp"
+        android:orientation="vertical"
+        android:paddingTop="26dp"
+        android:paddingStart="18dp"
+        android:paddingEnd="14dp"
+        android:translationX="-340dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:id="@+id/railTitle"
+                android:text="Apps"
+                android:textColor="#FFFFFFFF"
+                android:textSize="22sp"
+                android:fontFamily="@font/outfit_light" />
+
+            <TextView android:id="@+id/btnPin" style="@style/Pill" android:layout_height="34dp" android:textSize="13sp" android:text="Pin" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/railHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Hold OK to keep an app at the top"
+            android:textColor="#80FFFFFF"
+            android:textSize="11sp" />
+
+        <ScrollView
+            android:id="@+id/railScroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="10dp"
+            android:clipToPadding="false"
+            android:paddingTop="8dp"
+            android:paddingBottom="40dp"
+            android:scrollbars="none"
+            android:fadingEdgeLength="40dp"
+            android:requiresFadingEdge="vertical">
+
+            <LinearLayout
+                android:id="@+id/appList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:orientation="vertical" />
+        </ScrollView>
+    </LinearLayout>
+</FrameLayout>

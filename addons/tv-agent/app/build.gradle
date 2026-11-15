@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.gathin.tvagent'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.gathin.tvagent'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildTypes {
+        release {
+            // The Anthropic SDK reads its models through Jackson reflection, so R8 stays off.
+            minifyEnabled false
+            // Sideloaded over ADB, never published: sign with the debug key.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/INDEX.LIST', 'META-INF/LICENSE*', 'META-INF/NOTICE*',
+                         'META-INF/versions/9/OSGI-INF/MANIFEST.MF']
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.anthropic:anthropic-java:2.34.0'
+    testImplementation 'junit:junit:4.13.2'
+}

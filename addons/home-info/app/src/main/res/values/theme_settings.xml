@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sarfaraz Theme: the personal settings of the Today app (com.gathin.homeinfo). Change these, rebuild with
+  addons/home-info/build-and-install.sh, and Home Plus, the screensaver and the adhan follow.
+-->
+<resources>
+    <!-- Prayer times. "iacc": the IACC (Plano, Texas) mosque timetable from planomasjid.org, with iqamah times.
+         "aladhan": calculated times for any city from api.aladhan.com (no key; no iqamah, begins times only). -->
+    <string name="prayer_source" translatable="false">iacc</string>
+    <!-- Shown on Home, the screensaver and the adhan panel. -->
+    <string name="prayer_label" translatable="false">IACC Plano</string>
+    <!-- For "aladhan" only: the city and country, the calculation method and the Asr school.
+         Method 1 = University of Islamic Sciences, Karachi (usual in India and Pakistan); 2 = ISNA (North America);
+         4 = Umm al-Qura. School 1 = Hanafi Asr, 0 = Shafi'i/standard. -->
+    <string name="prayer_city" translatable="false">Plano</string>
+    <string name="prayer_country" translatable="false">United States</string>
+    <integer name="prayer_method">2</integer>
+    <integer name="prayer_school">0</integer>
+
+    <!-- Weather: "fahrenheit" or "celsius". The town comes from the internet connection. -->
+    <string name="temperature_unit" translatable="false">fahrenheit</string>
+
+    <!-- Markets strip: "Yahoo Finance symbol|name shown|words its news headlines use" (the third part is optional,
+         comma-separated, defaults to the name; "-" for no headlines). INR=X is US dollar to rupee; NSE stocks end in
+         .NS, BSE in .BO; US funds and ETFs use their plain ticker and show in $. -->
+    <string-array name="stocks" translatable="false">
+        <item>INR=X|USD/INR</item>
+        <item>IOC.NS|IOC|Indian Oil,IOCL</item>
+        <item>SANOFI.NS|Sanofi India|Sanofi India</item>
+        <item>SUZLON.NS|Suzlon|Suzlon</item>
+        <item>NMDC.NS|NMDC|NMDC</item>
+        <item>DFVX|DFVX|-</item>
+        <item>FSPGX|FSPGX|-</item>
+        <item>VEXRX|VEXRX|-</item>
+        <item>VITAX|VITAX|-</item>
+    </string-array>
+</resources>

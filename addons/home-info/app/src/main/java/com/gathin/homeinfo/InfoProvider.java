@@ -1,0 +1,104 @@
+package com.gathin.homeinfo;
+
+import android.content.ContentProvider;
+import android.content.ContentValues;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.database.MatrixCursor;
+import android.net.Uri;
+
+import org.json.JSONArray;
+
+/**
+ * What Home shows (the launcher's info_package): rows of kind "news" (the ticker), "rate" and "word" (the line under
+ * it). Each query also starts a refresh when the data is stale. Exported without a permission: it holds only public
+ * headlines, a public rate and the word of the day.
+ */
+public class InfoProvider extends ContentProvider {
+    static final Uri ITEMS = Uri.parse("content://com.gathin.homeinfo/items");
+
+    @Override
+    public boolean onCreate() {
+        return true;
+    }
+
+    @Override
+    public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
+        MatrixCursor c = new MatrixCursor(new String[] {"kind", "text"});
+        if (getContext() == null) return c;
+        SharedPreferences p = Fetch.prefs(getContext());
+        try {
+            JSONArray news = new JSONArray(p.getString("news", "[]"));
+            for (int i = 0; i < news.length(); i++) c.addRow(new Object[] {"news", news.getString(i)});
+        } catch (org.json.JSONException ignored) {
+        }
+        String rate = p.getString("rate", "");
+        if (!rate.isEmpty()) c.addRow(new Object[] {"rate", rate});
+        c.addRow(new Object[] {"word", Words.today()});
+        c.addRow(new Object[] {"quran", Words.quranToday()});
+        try {
+            JSONArray stocks = new JSONArray(p.getString("stocks", "[]"));
+            for (int i = 0; i < stocks.length(); i++) c.addRow(new Object[] {"stock", stocks.getString(i)});
+        } catch (org.json.JSONException ignored) {
+        }
+        try {
+            JSONArray sn = new JSONArray(p.getString("stock_news", "[]"));
+            for (int i = 0; i < sn.length(); i++) c.addRow(new Object[] {"stock_news", sn.getString(i)});
+            JSONArray picks = new JSONArray(p.getString("picks", "[]"));
+            for (int i = 0; i < picks.length(); i++) c.addRow(new Object[] {"pick", picks.getString(i)});
+            JSONArray stories = new JSONArray(p.getString("stories", "[]"));
+            for (int i = 0; i < stories.length(); i++) c.addRow(new Object[] {"story", stories.getString(i)});
+        } catch (org.json.JSONException ignored) {
+        }
+        String weather = p.getString("weather", "");
+        if (!weather.isEmpty()) c.addRow(new Object[] {"weather", weather});
+        // Today's IACC times as "name|begins|iqama", tomorrow's Fajr, and the next adhan.
+        java.util.List<String[]> today = Prayers.day(getContext(), java.time.LocalDate.now());
+        if (today != null) for (String[] t : today) c.addRow(new Object[] {"prayer", t[0] + "|" + t[1] + "|" + t[2]});
+        java.util.List<String[]> tomorrow = Prayers.day(getContext(), java.time.LocalDate.now().plusDays(1));
+        if (tomorrow != null && !tomorrow.isEmpty()) {
+            String[] f = tomorrow.get(0);
+            c.addRow(new Object[] {"prayer_tomorrow", f[0] + "|" + f[1] + "|" + f[2]});
+        }
+        c.addRow(new Object[] {"prayer_label", getContext().getString(R.string.prayer_label)});
+        boolean on = Prayers.enabled(getContext());
+        c.addRow(new Object[] {"adhan_enabled", on ? "1" : "0"});
+        String next = Prayers.next(getContext());
+        if (on && !next.isEmpty()) c.addRow(new Object[] {"adhan_next", next});
+        c.setNotificationUri(getContext().getContentResolver(), ITEMS);
+        Fetch.refreshIfStale(getContext());
+        return c;
+    }
+
+    /** call("set_adhan", "1" or "0"): Home's adhan switch. */
+    @Override
+    public android.os.Bundle call(String method, String arg, android.os.Bundle extras) {
+        android.os.Bundle out = new android.os.Bundle();
+        if ("set_adhan".equals(method) && getContext() != null) {
+            Prayers.setEnabled(getContext(), "1".equals(arg));
+            getContext().getContentResolver().notifyChange(ITEMS, null);
+            out.putBoolean("enabled", Prayers.enabled(getContext()));
+        }
+        return out;
+    }
+
+    /** content://com.gathin.homeinfo/poster/<name> (a pick's poster) or /story/<name> (a story's picture), read-only. */
+    @Override
+    public android.os.ParcelFileDescriptor openFile(Uri uri, String mode) throws java.io.FileNotFoundException {
+        String name = uri.getLastPathSegment();
+        if (getContext() == null || name == null || !name.matches("[0-9a-f\\-]{1,12}\\.img")
+                || uri.getPathSegments().size() != 2) {
+            throw new java.io.FileNotFoundException(String.valueOf(uri));
+        }
+        String kind = uri.getPathSegments().get(0);
+        String folder = "poster".equals(kind) ? "posters" : "story".equals(kind) ? "stories" : null;
+        if (folder == null) throw new java.io.FileNotFoundException(String.valueOf(uri));
+        java.io.File f = new java.io.File(new java.io.File(getContext().getFilesDir(), folder), name);
+        return android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+    }
+
+    @Override public String getType(Uri uri) { return null; }
+    @Override public Uri insert(Uri uri, ContentValues values) { return null; }
+    @Override public int delete(Uri uri, String s, String[] a) { return 0; }
+    @Override public int update(Uri uri, ContentValues v, String s, String[] a) { return 0; }
+}

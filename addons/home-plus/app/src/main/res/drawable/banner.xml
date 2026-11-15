@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 TV banner: a house outline with a crescent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#FF0E1A2E" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="8" android:pathData="M120,92l40,-34l40,34v44h-80z" />
+    <path android:fillColor="#FFE9C46A" android:pathData="M214,40a16,16 0,1 0,10 30a13,13 0,1 1,-10 -30z" />
+</vector>

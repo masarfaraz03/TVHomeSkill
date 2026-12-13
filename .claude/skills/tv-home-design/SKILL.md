@@ -142,3 +142,10 @@ Every rule below came from the owner. Do not undo one without being asked.
   at the end of the page, under the Apps row and the picks rows.
 - **TV Agent was uninstalled** at the owner's request (APK backup: `~/Personal/AndriodTV/backups/tvagent-base.apk`). The 🎙 button and a
   **Google Assistant tile** (first in the Apps row) open the TV's default assistant; there is no TV Agent fallback.
+
+### Hero trailer (2026-12-13)
+
+- Resting ~1.8 s on a pick looks up "<title> official trailer" with the YouTube Data API (cached in prefs `trailer:<title>`; a failed
+  call backs off for an hour) and plays it **muted** in a WebView behind the hero text, on the right. Never any sound (Adhan rule).
+- Needs `youtube.api.key=...` in `addons/home-plus/local.properties` (git-ignored, becomes `BuildConfig.YOUTUBE_API_KEY`). Without a
+  key the WebView is not created and the animated billboard is all you get. Trailers may show YouTube ads without Premium.

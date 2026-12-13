@@ -471,11 +471,13 @@ public class HomeActivity extends Activity {
                     android.media.AudioManager.FLAG_SHOW_UI);
             refresh.run();
         });
+        findViewById(R.id.qsSleep).setOnClickListener(v -> start(new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName(
+                "io.github.luyzfernando08.sleeptimer", "io.github.luyzfernando08.sleeptimer.TimerActivity"))));
         findViewById(R.id.qsPicture).setOnClickListener(v -> start(new Intent("android.settings.PICTURE_MODE_SETTINGS")));
         findViewById(R.id.qsSound).setOnClickListener(v -> start(new Intent(Settings.ACTION_SOUND_SETTINGS)));
         refresh.run();
         quickRefresh = refresh;
-        for (int id : new int[] {R.id.qsVolDown, R.id.qsVol, R.id.qsVolUp, R.id.qsMute, R.id.qsPicture, R.id.qsSound}) {
+        for (int id : new int[] {R.id.qsVolDown, R.id.qsVol, R.id.qsVolUp, R.id.qsMute, R.id.qsSleep, R.id.qsPicture, R.id.qsSound}) {
             findViewById(id).setOnFocusChangeListener((view, focused) -> view.animate().scaleX(focused ? 1.08f : 1f)
                     .scaleY(focused ? 1.08f : 1f).setDuration(160).start());
         }

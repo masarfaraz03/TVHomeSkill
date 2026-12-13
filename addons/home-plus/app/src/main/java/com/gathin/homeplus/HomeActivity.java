@@ -268,7 +268,6 @@ public class HomeActivity extends Activity {
         } catch (Exception ignored) {
         }
         bgIndex = (int) ((System.currentTimeMillis() / BG_MS) % Math.max(1, bgPictures.length));
-        loadPicture(bgA, bgIndex);
         btnAdhan = findViewById(R.id.btnAdhan);
         btnAdhan.setOnClickListener(v -> toggleAdhan());
         findViewById(R.id.btnDream).setOnClickListener(v -> startScreensaver());
@@ -463,6 +462,7 @@ public class HomeActivity extends Activity {
             av.setBackground(g);
         }
         islamicDay.setTextColor(c);
+        ambientBackground(c);
         GradientDrawable pill = new GradientDrawable();
         pill.setCornerRadius(dp(20));
         pill.setColor(c);
@@ -486,6 +486,22 @@ public class HomeActivity extends Activity {
         } catch (java.io.IOException noPhoto) {
             return false;
         }
+    }
+
+    /** Dark tonal base with two soft glows: the accent top right, a quiet violet bottom left. */
+    private void ambientBackground(int accent) {
+        GradientDrawable base = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0xFF16171D, 0xFF0A0B0F});
+        GradientDrawable glowA = new GradientDrawable();
+        glowA.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        glowA.setGradientCenter(0.88f, 0.08f);
+        glowA.setGradientRadius(dp(560));
+        glowA.setColors(new int[] {(accent & 0x00FFFFFF) | 0x47000000, accent & 0x00FFFFFF});
+        GradientDrawable glowB = new GradientDrawable();
+        glowB.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        glowB.setGradientCenter(0.06f, 0.98f);
+        glowB.setGradientRadius(dp(560));
+        glowB.setColors(new int[] {0x335B5BFF, 0x005B5BFF});
+        findViewById(R.id.root).setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {base, glowA, glowB}));
     }
 
     private void setupAccent() {
@@ -992,6 +1008,7 @@ public class HomeActivity extends Activity {
 
     /** B fades in over A, or out to show the next picture loaded into A; the layers never change order. */
     private void nextBackground() {
+        if (true) return;   // no pictures behind Home any more: a soft accent glow instead
         if (!resumed || bgPictures.length < 2) return;
         main.postDelayed(nextBackground, BG_MS);
         bgIndex++;

@@ -7,9 +7,9 @@
     android:layout_height="match_parent">
 
     <!-- Background: Makkah, Madinah, Al-Aqsa and the other pictures crossfading slowly, under a dark tint. -->
-    <ImageView android:id="@+id/bgA" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
-    <ImageView android:id="@+id/bgB" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:alpha="0" />
-    <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/home_scrim" />
+    <ImageView android:id="@+id/bgA" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone" />
+    <ImageView android:id="@+id/bgB" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:alpha="0" android:visibility="gone" />
+    <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/home_scrim" android:visibility="gone" />
     <!-- Futuristic layer: faint grid and corner brackets, and a band of light that sweeps down now and then. -->
     <com.gathin.homeplus.HudView android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:importantForAccessibility="no" />
     <View android:id="@+id/scan" android:layout_width="match_parent" android:layout_height="140dp" android:background="@drawable/scanline" android:visibility="gone" android:importantForAccessibility="no" />

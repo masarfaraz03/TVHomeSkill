@@ -1723,6 +1723,15 @@ public class HomeActivity extends Activity {
         hero.addView(heroWeb, 1, new FrameLayout.LayoutParams(dp(430), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
     }
 
+    /** InputStream.readAllBytes needs Android 13; this TV runs 11. */
+    private static String readAll(java.io.InputStream in) throws java.io.IOException {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[4096];
+        int n;
+        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        return new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+    }
+
     private void stopTrailer() {
         main.removeCallbacks(trailerStart);
         if (heroWeb == null) return;
@@ -1747,7 +1756,7 @@ public class HomeActivity extends Activity {
                     c.setReadTimeout(8000);
                     if (c.getResponseCode() == 200) {
                         try (java.io.InputStream in = c.getInputStream()) {
-                            String body = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                            String body = readAll(in);
                             org.json.JSONArray items = new org.json.JSONObject(body).getJSONArray("items");
                             id = items.length() == 0 ? "" : items.getJSONObject(0).getJSONObject("id").getString("videoId");
                             prefs.edit().putString("trailer:" + title, id).apply();
@@ -1765,8 +1774,8 @@ public class HomeActivity extends Activity {
                 String html = "<html><body style='margin:0;background:#000;overflow:hidden'>"
                         + "<iframe style='position:absolute;top:50%;left:0;width:100vw;height:56.25vw;transform:translateY(-50%);border:0' "
                         + "src='https://www.youtube.com/embed/" + video + "?autoplay=1&mute=1&controls=0&modestbranding=1&playsinline=1"
-                        + "&rel=0&disablekb=1&fs=0&iv_load_policy=3&loop=1&playlist=" + video + "' allow='autoplay'></iframe></body></html>";
-                heroWeb.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "utf-8", null);
+                        + "&rel=0&disablekb=1&fs=0&iv_load_policy=3&loop=1&origin=https://tvhome.example.com&playlist=" + video + "' allow='autoplay' referrerpolicy='strict-origin-when-cross-origin'></iframe></body></html>";
+                heroWeb.loadDataWithBaseURL("https://tvhome.example.com/", html, "text/html", "utf-8", null);
             });
         });
     }

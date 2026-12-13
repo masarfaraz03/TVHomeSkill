@@ -27,6 +27,7 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
         <package android:name="com.gathin.nowplaying" />
+        <package android:name="io.github.luyzfernando08.sleeptimer" />
         <package android:name="com.gathin.homeinfo" />
         <package android:name="com.gathin.tvagent" />
         <package android:name="com.mediatek.wwtv.tvcenter" />

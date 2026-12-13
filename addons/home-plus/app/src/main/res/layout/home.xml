@@ -216,14 +216,14 @@
         <FrameLayout
             android:id="@+id/hero"
             android:layout_width="match_parent"
-            android:layout_height="150dp"
+            android:layout_height="210dp"
             android:layout_marginTop="6dp"
             android:layout_marginBottom="8dp"
             android:background="#FF262830">
 
-            <ImageView android:id="@+id/heroImg" android:layout_width="400dp" android:layout_height="match_parent"
+            <ImageView android:id="@+id/heroImg" android:layout_width="560dp" android:layout_height="match_parent"
                 android:layout_gravity="end" android:scaleType="centerCrop" android:importantForAccessibility="no" />
-            <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/hero_fade" />
+            <View android:layout_width="300dp" android:layout_height="match_parent" android:layout_gravity="end" android:layout_marginEnd="340dp" android:background="@drawable/hero_fade" />
 
             <LinearLayout
                 android:layout_width="420dp"

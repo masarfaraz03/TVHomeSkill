@@ -307,6 +307,7 @@ public class HomeActivity extends Activity {
         });
         heroBox.setClipToOutline(true);
         setupTrailerView((FrameLayout) heroBox);
+        getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((o, n) -> trailerZoneChanged());
         marketItems = findViewById(R.id.marketItems);
         contentScroll = findViewById(R.id.contentScroll);
         storiesLane = makeLane("Top stories", "World · India · US · Tech, with pictures · OK opens the story", -1);
@@ -534,7 +535,29 @@ public class HomeActivity extends Activity {
     };
 
     /** (Re)start the idle timer; any key, or coming back to Home, hides the ambient clock. */
+    private static final long IDLE_SLEEP_MS = 10 * 60 * 1000;
+    private static final long SLEEP_LEAD_MS = 70 * 1000;   // the Sleep Timer warns a minute before it sleeps
+    private final Runnable idleSleep = this::idleSleep;
+
+    /** Ten minutes with no key on Home: start the Sleep Timer add-on's 70-second countdown (warning, then standby). */
+    private void idleSleep() {
+        if (!resumed) return;
+        android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (am.isMusicActive()) {          // the Adhan, music or a trailer is playing: not idle, look again in a minute
+            main.postDelayed(idleSleep, 60000);
+            return;
+        }
+        try {
+            sendBroadcast(new Intent("io.github.luyzfernando08.sleeptimer.TEST").putExtra("seconds", 70)
+                    .setComponent(new ComponentName("io.github.luyzfernando08.sleeptimer", "io.github.luyzfernando08.sleeptimer.AlarmReceiver")));
+        } catch (RuntimeException noTimer) {
+            // Sleep Timer add-on not installed: nothing to do
+        }
+    }
+
     private void armAmbient() {
+        main.removeCallbacks(idleSleep);
+        if (resumed) main.postDelayed(idleSleep, IDLE_SLEEP_MS - SLEEP_LEAD_MS);
         if (ambient != null && ambient.getVisibility() == View.VISIBLE) {
             ambient.setVisibility(View.GONE);
             main.removeCallbacks(ambientTick);
@@ -608,6 +631,7 @@ public class HomeActivity extends Activity {
     protected void onPause() {
         main.removeCallbacks(ambientOn);
         main.removeCallbacks(ambientTick);
+        main.removeCallbacks(idleSleep);
         if (ambient != null) ambient.setVisibility(View.GONE);
         stopTrailer();
         super.onPause();
@@ -1720,7 +1744,7 @@ public class HomeActivity extends Activity {
                 v.animate().alpha(1f).setStartDelay(1200).setDuration(500).start();
             }
         });
-        hero.addView(heroWeb, 1, new FrameLayout.LayoutParams(dp(430), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
+        hero.addView(heroWeb, 1, new FrameLayout.LayoutParams(dp(560), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
     }
 
     /** InputStream.readAllBytes needs Android 13; this TV runs 11. */
@@ -1732,16 +1756,51 @@ public class HomeActivity extends Activity {
         return new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
     }
 
+    /** Sound only when nothing else is playing. The WebView takes audio focus itself when it plays, so the Adhan (which
+     *  takes the focus exclusively) or any other app silences the trailer; it also stops by itself after 90 seconds. */
+    private boolean trailerSound() {
+        android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        return !am.isMusicActive();
+    }
+
+    private final Runnable trailerStop = this::stopTrailer;
+
     private void stopTrailer() {
         main.removeCallbacks(trailerStart);
+        main.removeCallbacks(trailerStop);
+        trailerLoadedKey = null;
         if (heroWeb == null) return;
         heroWeb.animate().cancel();
         heroWeb.setAlpha(0f);
         heroWeb.loadUrl("about:blank");
     }
 
+    private String trailerLoadedKey;
+
+    /** The trailer plays while Home is at rest (the default focus) or on the Apps row; anywhere else it pauses where it is. */
+    private boolean trailerZone() {
+        View f = getCurrentFocus();
+        if (f == null || f.getId() == R.id.btnAssistant) return true;
+        View apps = findViewById(R.id.appsRow);
+        for (View v = f; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
+            if (v == apps) return true;
+        }
+        return false;
+    }
+
+    private void trailerZoneChanged() {
+        if (heroWeb == null) return;
+        if (trailerZone()) {
+            if (trailerLoadedKey != null && trailerLoadedKey.equals(heroKey)) heroWeb.evaluateJavascript("if(window.c)c('playVideo')", null);
+            else { main.removeCallbacks(trailerStart); main.postDelayed(trailerStart, 800); }
+        } else {
+            main.removeCallbacks(trailerStart);
+            heroWeb.evaluateJavascript("if(window.c)c('pauseVideo')", null);
+        }
+    }
+
     private void startTrailer() {
-        if (heroWeb == null || heroTitle.getText().length() == 0) return;
+        if (heroWeb == null || heroTitle.getText().length() == 0 || !trailerZone()) return;
         final String title = heroTitle.getText().toString();
         final String key = heroKey;
         io.execute(() -> {
@@ -1770,12 +1829,17 @@ public class HomeActivity extends Activity {
             final String video = id;
             if (video == null || video.isEmpty()) return;
             main.post(() -> {
-                if (!key.equals(heroKey) || heroWeb == null) return;
+                if (!key.equals(heroKey) || heroWeb == null || !trailerZone()) return;
+                boolean sound = trailerSound();
                 String html = "<html><body style='margin:0;background:#000;overflow:hidden'>"
                         + "<iframe style='position:absolute;top:50%;left:0;width:100vw;height:56.25vw;transform:translateY(-50%);border:0' "
-                        + "src='https://www.youtube.com/embed/" + video + "?autoplay=1&mute=1&controls=0&modestbranding=1&playsinline=1"
-                        + "&rel=0&disablekb=1&fs=0&iv_load_policy=3&loop=1&origin=https://tvhome.example.com&playlist=" + video + "' allow='autoplay' referrerpolicy='strict-origin-when-cross-origin'></iframe></body></html>";
+                        + "src='https://www.youtube.com/embed/" + video + "?autoplay=1&mute=1&enablejsapi=1&controls=0&modestbranding=1&playsinline=1"
+                        + "&rel=0&disablekb=1&fs=0&iv_load_policy=3&loop=1&origin=https://tvhome.example.com&playlist=" + video + "' allow='autoplay' referrerpolicy='strict-origin-when-cross-origin'></iframe>"
+                        + "<script>var f=document.querySelector('iframe');function c(fn,a){f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:a||[]}),'*');}"
+                        + (sound ? "setTimeout(function(){c('unMute');c('setVolume',[100]);c('playVideo');},2500);" : "") + "</script>"
+                        + "</body></html>";
                 heroWeb.loadDataWithBaseURL("https://tvhome.example.com/", html, "text/html", "utf-8", null);
+                trailerLoadedKey = key;
             });
         });
     }

@@ -243,6 +243,19 @@
                 android:orientation="horizontal" android:clipChildren="false" android:paddingStart="4dp" android:paddingTop="4dp" />
         </HorizontalScrollView>
 
+        <!-- Continue watching: the apps used most recently. Hidden until there is something to show. -->
+        <LinearLayout android:id="@+id/recentBlock" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginTop="10dp" android:visibility="gone">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+                android:text="Continue watching" android:textColor="#FFFFFFFF" android:textSize="15sp" android:fontFamily="@font/outfit_medium" />
+            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:scrollbars="none" android:overScrollMode="never" android:clipChildren="false" android:clipToPadding="false"
+                android:fadingEdgeLength="36dp" android:requiresFadingEdge="horizontal">
+                <LinearLayout android:id="@+id/recentRow" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:clipChildren="false" android:paddingStart="4dp" android:paddingTop="4dp" />
+            </HorizontalScrollView>
+        </LinearLayout>
+
         <!-- Media rows, built in code: top stories with pictures (gliding left to right), then three rows of picks
              (Netflix India Top 10, Indian series on Prime Video and YouTube, Hollywood greats; right to left). Every row
              drifts at a speed that changes now and then, sometimes turning back; it holds still while the remote is in

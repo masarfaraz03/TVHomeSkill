@@ -2235,6 +2235,7 @@ public class HomeActivity extends Activity {
             View cell = gridApp(apps.get(i), favs.contains(apps.get(i).pkg));
             topRow.addView(cell);
         }
+        showRecent(apps, favs);
         LinearLayout grid = findViewById(R.id.appsGrid);
         grid.removeAllViews();
         int perLine = APPS_PER_LINE;
@@ -2249,6 +2250,38 @@ public class HomeActivity extends Activity {
             }
             line.addView(gridApp(apps.get(i), favs.contains(apps.get(i).pkg)));
         }
+    }
+
+    /** "Continue watching": the apps used most recently (Android usage stats plus launches made from Home). */
+    private void showRecent(List<App> apps, List<String> favs) {
+        LinearLayout row = findViewById(R.id.recentRow);
+        View block = findViewById(R.id.recentBlock);
+        row.removeAllViews();
+        java.util.Map<String, Long> last = new java.util.HashMap<>();
+        try {
+            android.app.usage.UsageStatsManager usm = (android.app.usage.UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
+            long now = System.currentTimeMillis();
+            java.util.Map<String, android.app.usage.UsageStats> stats = usm.queryAndAggregateUsageStats(now - 14L * 24 * 3600 * 1000, now);
+            if (stats != null) for (android.app.usage.UsageStats u : stats.values()) {
+                if (u.getLastTimeUsed() > 0) last.put(u.getPackageName(), u.getLastTimeUsed());
+            }
+        } catch (RuntimeException noAccess) {
+            // usage access not granted: fall back to launches made from Home only
+        }
+        for (App a : apps) {
+            long mine = prefs.getLong("recent:" + a.pkg, 0);
+            Long l = last.get(a.pkg);
+            if (mine > (l == null ? 0 : l)) last.put(a.pkg, mine);
+        }
+        List<App> recent = new ArrayList<>();
+        for (App a : apps) {
+            if (a.pkg.equals(getPackageName())) continue;
+            Long l = last.get(a.pkg);
+            if (l != null && l > 0) recent.add(a);
+        }
+        java.util.Collections.sort(recent, (x, y) -> Long.compare(last.get(y.pkg), last.get(x.pkg)));
+        for (int i = 0; i < Math.min(8, recent.size()); i++) row.addView(gridApp(recent.get(i), favs.contains(recent.get(i).pkg), false));
+        block.setVisibility(recent.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     /** Google Assistant as the first Apps-row tile: opens the TV's default assistant, same as the mic button. */
@@ -2283,6 +2316,10 @@ public class HomeActivity extends Activity {
     }
 
     private View gridApp(App a, boolean favourite) {
+        return gridApp(a, favourite, true);
+    }
+
+    private View gridApp(App a, boolean favourite, boolean findable) {
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(LinearLayout.VERTICAL);
         cell.setClipChildren(false);
@@ -2295,10 +2332,13 @@ public class HomeActivity extends Activity {
         tile.addView(art, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         addFrame(tile);
         tile.setContentDescription(a.label);
-        tile.setTag(a.pkg);
+        if (findable) tile.setTag(a.pkg);
         tile.setOnClickListener(v -> {
             if (movingPkg != null) finishMove();
-            else start(new Intent(Intent.ACTION_MAIN).setComponent(a.component));
+            else {
+                prefs.edit().putLong("recent:" + a.pkg, System.currentTimeMillis()).apply();
+                start(new Intent(Intent.ACTION_MAIN).setComponent(a.component));
+            }
         });
         tile.setOnLongClickListener(v -> {
             appMenu(a, favourite);

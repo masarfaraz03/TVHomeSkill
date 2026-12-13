@@ -127,3 +127,11 @@ Every rule below came from the owner. Do not undo one without being asked.
   larger tiles (picks 132×74, Spotify 200×74, titles 15sp) → Apps below. The page scrolls.
 - **Top stories, Markets and the words pane are no longer on Home** (stories lane never fills, markets forced GONE,
   words pane INVISIBLE to keep the header spacing). They still show in the screensaver (stories, markets).
+
+### Later Google TV refinements (2026-12-13)
+
+- **Apps row** (first 14 apps, favourites first) sits under the hero; the full grid stays at the bottom of the page.
+- **The left apps rail, its ◀ APPS edge marker, the ☰ button and the 🌙 screensaver button are removed** (`openRail()` is a
+  no-op; default focus is the 🎙 button). The earlier "Left opens the rail" rule no longer applies.
+- **Billboard hero**: on each pick the details slide in, then the picture zooms and drifts for 14 s (`showHero`). No video,
+  no sound — Netflix trailers are not available, and nothing may sound during the Adhan.

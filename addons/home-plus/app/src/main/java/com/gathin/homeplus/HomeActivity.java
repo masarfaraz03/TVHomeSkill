@@ -98,6 +98,7 @@ public class HomeActivity extends Activity {
     private ImageView heroImg;
     private TextView heroTitle, heroSub, heroBadge;
     private String heroKey = "";
+    private android.animation.ObjectAnimator heroMotion;
     private LinearLayout marketItems;
     // Media rows and the futuristic touches: the sweeping scan line, the markets ticker and the words pane.
     private static final Uri POSTER = Uri.parse("content://com.gathin.homeinfo/poster/");
@@ -271,6 +272,7 @@ public class HomeActivity extends Activity {
         findViewById(R.id.btnDream).setOnClickListener(v -> startScreensaver());
         rail = findViewById(R.id.rail);
         handle = findViewById(R.id.handle);
+        handle.setVisibility(View.GONE);
         railScroll = findViewById(R.id.railScroll);
         appList = findViewById(R.id.appList);
         newsCard = findViewById(R.id.newsCard);
@@ -559,6 +561,7 @@ public class HomeActivity extends Activity {
     }
 
     private void openRail() {
+        if (true) return;   // the left apps rail is gone: apps are the Apps row and grid on the page
         View f = getCurrentFocus();
         if (f != null && !inRail(f)) lastContentFocus = f;
         if (!railOpen) {
@@ -660,7 +663,7 @@ public class HomeActivity extends Activity {
 
     /** The first button: the page stays at the top, and no media row is held still by the focus. */
     private void focusDefault() {
-        findViewById(R.id.btnApps).requestFocus();
+        findViewById(R.id.btnAssistant).requestFocus();
     }
 
     // ---- apps ------------------------------------------------------------------------------------------
@@ -1407,6 +1410,30 @@ public class HomeActivity extends Activity {
         heroSub.setText(sub);
         heroImg.setImageDrawable(null);
         if (picture != null && !picture.isEmpty()) loadPicture(heroImg, Uri.withAppendedPath(POSTER, picture), dp(400));
+        // Netflix-style billboard: the details slide in, then the picture drifts and slowly zooms (no sound, no video).
+        heroImg.animate().cancel();
+        if (heroMotion != null) heroMotion.cancel();
+        heroImg.setScaleX(1f);
+        heroImg.setScaleY(1f);
+        heroImg.setTranslationX(0f);
+        for (View v : new View[] {heroBadge, heroTitle, heroSub}) {
+            v.animate().cancel();
+            v.setAlpha(0f);
+            v.setTranslationY(dp(10));
+        }
+        long d = 0;
+        for (View v : new View[] {heroBadge, heroTitle, heroSub}) {
+            v.animate().alpha(1f).translationY(0f).setStartDelay(d).setDuration(420).start();
+            d += 140;
+        }
+        heroMotion = android.animation.ObjectAnimator.ofPropertyValuesHolder(heroImg,
+                android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.18f),
+                android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.18f),
+                android.animation.PropertyValuesHolder.ofFloat(View.TRANSLATION_X, 0f, -dp(26)));
+        heroMotion.setStartDelay(900);
+        heroMotion.setDuration(14000);
+        heroMotion.setInterpolator(new android.view.animation.LinearInterpolator());
+        heroMotion.start();
     }
 
     /** A Spotify playlist: its square cover on the left, the name and kind on dark glass beside it. */
@@ -2124,6 +2151,12 @@ public class HomeActivity extends Activity {
 
     /** Every app as a banner tile, six to a line, below the markets. */
     private void showAppsGrid(List<App> apps, List<String> favs) {
+        LinearLayout topRow = findViewById(R.id.appsRow);
+        topRow.removeAllViews();
+        for (int i = 0; i < Math.min(14, apps.size()); i++) {
+            View cell = gridApp(apps.get(i), favs.contains(apps.get(i).pkg));
+            topRow.addView(cell);
+        }
         LinearLayout grid = findViewById(R.id.appsGrid);
         grid.removeAllViews();
         int perLine = APPS_PER_LINE;
@@ -2146,7 +2179,7 @@ public class HomeActivity extends Activity {
         cell.setClipChildren(false);
         FrameLayout tile = baseTile(dp(124), dp(70), 0xFF1E293B);
         ImageView art = new ImageView(this);
-        art.setImageDrawable(a.art);
+        art.setImageDrawable(a.art.getConstantState() != null ? a.art.getConstantState().newDrawable().mutate() : a.art);
         art.setScaleType(a.banner ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
         int pad = a.banner ? 0 : dp(12);
         art.setPadding(pad, pad, pad, pad);

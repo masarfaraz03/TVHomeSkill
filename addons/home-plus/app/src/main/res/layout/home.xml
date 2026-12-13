@@ -95,10 +95,10 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <TextView android:id="@+id/btnApps" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="☰" android:contentDescription="Apps" />
+                <TextView android:id="@+id/btnApps" style="@style/RoundButton" android:visibility="gone" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="☰" android:contentDescription="Apps" />
                 <TextView android:id="@+id/btnAssistant" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🎙" android:contentDescription="Assistant" />
                 <TextView android:id="@+id/btnAdhan" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🕌" android:contentDescription="Adhan on" />
-                <TextView android:id="@+id/btnDream" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🌙" android:contentDescription="Start screensaver" />
+                <TextView android:id="@+id/btnDream" style="@style/RoundButton" android:visibility="gone" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🌙" android:contentDescription="Start screensaver" />
                 <TextView android:id="@+id/btnCast" style="@style/Pill" android:layout_height="34dp" android:layout_marginStart="8dp" android:paddingStart="14dp" android:paddingEnd="14dp" android:textSize="13sp" android:text="📲 Cast" android:contentDescription="Mirror a phone or computer" />
                 <TextView android:id="@+id/btnInputs" style="@style/Pill" android:layout_height="34dp" android:layout_marginStart="8dp" android:paddingStart="14dp" android:paddingEnd="14dp" android:textSize="13sp" android:text="Inputs" />
                 <TextView android:id="@+id/btnWifi" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="📶" android:contentDescription="Wi-Fi" />
@@ -226,6 +226,22 @@
                     android:layout_marginTop="4dp" android:singleLine="true" android:textColor="#B3FFFFFF" android:textSize="13sp" />
             </LinearLayout>
         </FrameLayout>
+
+        <!-- Google TV style Apps row: the first apps (favourites first), right under the hero. -->
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+            android:text="Apps" android:textColor="#FFFFFFFF" android:textSize="15sp" android:fontFamily="@font/outfit_medium" />
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:overScrollMode="never"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:fadingEdgeLength="36dp"
+            android:requiresFadingEdge="horizontal">
+            <LinearLayout android:id="@+id/appsRow" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:clipChildren="false" android:paddingStart="4dp" android:paddingTop="4dp" />
+        </HorizontalScrollView>
 
         <!-- Media rows, built in code: top stories with pictures (gliding left to right), then three rows of picks
              (Netflix India Top 10, Indian series on Prime Video and YouTube, Hollywood greats; right to left). Every row

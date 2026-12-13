@@ -196,6 +196,11 @@
                 android:fontFamily="@font/outfit_medium" />
         </LinearLayout>
 
+        <!-- Today's five prayers as pills (IACC times from Home Info); the next one is lit with a countdown. -->
+        <LinearLayout android:id="@+id/prayerChips" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:layout_marginTop="8dp" android:layout_marginBottom="2dp"
+            android:visibility="gone" />
+
         <!-- Android 14 / Google TV hero: the focused pick, large, with its picture fading in from the right. -->
         <FrameLayout
             android:id="@+id/hero"

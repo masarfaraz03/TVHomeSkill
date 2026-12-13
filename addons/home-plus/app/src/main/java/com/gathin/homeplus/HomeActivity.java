@@ -1190,10 +1190,69 @@ public class HomeActivity extends Activity {
 
     // ---- headlines, rate, word -------------------------------------------------------------------------
 
+    private List<String[]> chipPrayers;
+    private String[] chipFajrTomorrow;
+    private boolean chipTick;
+
+    /** Five prayer pills under the date line; the next prayer is white with a countdown. Refreshes every minute. */
+    private void showPrayerChips(List<String[]> prayers, String[] fajrTomorrow) {
+        if (prayers != null && !prayers.isEmpty()) {
+            chipPrayers = prayers;
+            chipFajrTomorrow = fajrTomorrow;
+        }
+        LinearLayout row = findViewById(R.id.prayerChips);
+        if (chipPrayers == null) { row.setVisibility(View.GONE); return; }
+        row.removeAllViews();
+        java.time.LocalTime now = java.time.LocalTime.now();
+        int next = -1;
+        for (int i = 0; i < chipPrayers.size(); i++) {
+            if (java.time.LocalTime.parse(chipPrayers.get(i)[1]).isAfter(now)) { next = i; break; }
+        }
+        for (int i = 0; i < chipPrayers.size(); i++) {
+            String[] p = chipPrayers.get(i);
+            boolean isNext = i == next || (next < 0 && i == 0);
+            java.time.LocalTime t = java.time.LocalTime.parse(p[1]);
+            String time = String.format(Locale.ENGLISH, "%d:%02d %s", t.getHour() % 12 == 0 ? 12 : t.getHour() % 12, t.getMinute(), t.getHour() < 12 ? "AM" : "PM");
+            String text = p[0] + "  " + time;
+            if (isNext) {
+                java.time.LocalTime at = next >= 0 ? t : java.time.LocalTime.parse(chipFajrTomorrow != null ? chipFajrTomorrow[1] : p[1]);
+                long mins = java.time.Duration.between(now, at).toMinutes();
+                if (next < 0) mins += 24 * 60;
+                text += "  ·  in " + (mins >= 60 ? (mins / 60) + "h " + (mins % 60) + "m" : mins + "m");
+            }
+            TextView chip = new TextView(this);
+            chip.setText(text);
+            chip.setSingleLine(true);
+            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            chip.setTypeface(getResources().getFont(R.font.outfit_medium));
+            chip.setTextColor(isNext ? 0xFF1B1C22 : (next >= 0 && i < next ? 0x80FFFFFF : 0xE6FFFFFF));
+            chip.setPadding(dp(14), dp(5), dp(14), dp(5));
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setCornerRadius(dp(20));
+            bg.setColor(isNext ? 0xFFFFFFFF : 0xFF2B2D35);
+            chip.setBackground(bg);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginEnd(dp(8));
+            row.addView(chip, lp);
+        }
+        row.setVisibility(View.VISIBLE);
+        if (!chipTick) {
+            chipTick = true;
+            main.postDelayed(new Runnable() {
+                @Override public void run() {
+                    showPrayerChips(null, null);
+                    main.postDelayed(this, 60000);
+                }
+            }, 60000);
+        }
+    }
+
     private void loadInfo() {
         io.execute(() -> {
             List<String> news = new ArrayList<>();
             String rate = null, word = null, quran = null;
+            List<String[]> prayers = new ArrayList<>();
+            String[] fajrTomorrow = null;
             nextAdhan = null;
             Boolean adhanState = null;
             List<String> stocks = new ArrayList<>(), stockNews = new ArrayList<>(), picks = new ArrayList<>(), stories = new ArrayList<>();
@@ -1204,6 +1263,8 @@ public class HomeActivity extends Activity {
                     else if ("rate".equals(kind)) rate = text;
                     else if ("word".equals(kind)) word = text;
                     else if ("quran".equals(kind)) quran = text;
+                    else if ("prayer".equals(kind)) { String[] f = text.split("\\|"); if (f.length >= 2 && !"Sunrise".equals(f[0])) prayers.add(f); }
+                    else if ("prayer_tomorrow".equals(kind)) fajrTomorrow = text.split("\\|");
                     else if ("adhan_next".equals(kind)) nextAdhan = text;
                     else if ("adhan_enabled".equals(kind)) adhanState = "1".equals(text);
                     else if ("stock".equals(kind)) stocks.add(text);
@@ -1217,8 +1278,10 @@ public class HomeActivity extends Activity {
             String r = rate, w = word;
             String q = quran;
             Boolean as = adhanState;
+            String[] ft = fajrTomorrow;
             main.post(() -> {
                 if (as != null) showAdhanSwitch(as);
+                showPrayerChips(prayers, ft);
                 showInfo(news, r, w, q, stocks, stockNews);
                 showStories(stories);
                 showPicks(picks);

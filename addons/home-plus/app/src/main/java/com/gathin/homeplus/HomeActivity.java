@@ -286,6 +286,7 @@ public class HomeActivity extends Activity {
         islamicDay = findViewById(R.id.islamicDay);
         btnWifi = findViewById(R.id.btnWifi);
         btnPin = findViewById(R.id.btnPin);
+        setupAccent();
         nowApp = findViewById(R.id.nowApp);
         nowTitle = findViewById(R.id.nowTitle);
         nowArtist = findViewById(R.id.nowArtist);
@@ -440,6 +441,46 @@ public class HomeActivity extends Activity {
         if (words != null && words.isPaused()) words.resume();
         if (getCurrentFocus() == null) focusDefault();
         armAmbient();
+    }
+
+    // ---- accent colour -----------------------------------------------------------------------------------
+
+    private static final int[] ACCENTS = {0xFFE9C46A, 0xFF22D3EE, 0xFFF472B6, 0xFF34D399, 0xFF60A5FA};
+    private static final String[] ACCENT_NAMES = {"Gold", "Teal", "Rose", "Green", "Blue"};
+
+    private int accent() {
+        return ACCENTS[Math.max(0, Math.min(ACCENTS.length - 1, prefs.getInt("accent", 0)))];
+    }
+
+    /** Colours the avatar, the Islamic-day line, the OK-to-open pill and the lit prayer pill. */
+    private void applyAccent() {
+        int c = accent();
+        TextView av = findViewById(R.id.avatar);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(c);
+        av.setBackground(g);
+        islamicDay.setTextColor(c);
+        GradientDrawable pill = new GradientDrawable();
+        pill.setCornerRadius(dp(20));
+        pill.setColor(c);
+        findViewById(R.id.heroOpen).setBackground(pill);
+        if (chipPrayers != null) showPrayerChips(null, null);
+    }
+
+    private void setupAccent() {
+        View av = findViewById(R.id.avatar);
+        av.setFocusable(true);
+        av.setClickable(true);
+        av.setContentDescription("Change accent colour");
+        av.setOnFocusChangeListener((v, f) -> v.animate().scaleX(f ? 1.25f : 1f).scaleY(f ? 1.25f : 1f).setDuration(160).start());
+        av.setOnClickListener(v -> {
+            int next = (prefs.getInt("accent", 0) + 1) % ACCENTS.length;
+            prefs.edit().putInt("accent", next).apply();
+            applyAccent();
+            Toast.makeText(this, "Accent: " + ACCENT_NAMES[next], Toast.LENGTH_SHORT).show();
+        });
+        applyAccent();
     }
 
     // ---- ambient clock mode ------------------------------------------------------------------------------
@@ -1324,7 +1365,7 @@ public class HomeActivity extends Activity {
             chip.setPadding(dp(14), dp(5), dp(14), dp(5));
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
             bg.setCornerRadius(dp(20));
-            bg.setColor(isNext ? 0xFFFFFFFF : 0xFF2B2D35);
+            bg.setColor(isNext ? accent() : 0xFF2B2D35);
             chip.setBackground(bg);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMarginEnd(dp(8));
@@ -1576,7 +1617,7 @@ public class HomeActivity extends Activity {
             View d = new View(this);
             GradientDrawable g = new GradientDrawable();
             g.setCornerRadius(dp(3));
-            g.setColor(i == at ? 0xFFFFFFFF : 0x66FFFFFF);
+            g.setColor(i == at ? accent() : 0x66FFFFFF);
             d.setBackground(g);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(i == at ? 18 : 6), dp(6));
             lp.setMarginEnd(dp(5));

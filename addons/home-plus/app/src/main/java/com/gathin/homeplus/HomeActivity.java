@@ -456,16 +456,36 @@ public class HomeActivity extends Activity {
     private void applyAccent() {
         int c = accent();
         TextView av = findViewById(R.id.avatar);
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        g.setColor(c);
-        av.setBackground(g);
+        if (!avatarPhoto()) {
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setColor(c);
+            av.setBackground(g);
+        }
         islamicDay.setTextColor(c);
         GradientDrawable pill = new GradientDrawable();
         pill.setCornerRadius(dp(20));
         pill.setColor(c);
         findViewById(R.id.heroOpen).setBackground(pill);
         if (chipPrayers != null) showPrayerChips(null, null);
+    }
+
+    /** Your photo (assets/avatar.jpg, kept out of git) as a round avatar; false when the file is not there. */
+    private boolean avatarPhoto() {
+        TextView av = findViewById(R.id.avatar);
+        try (java.io.InputStream in = getAssets().open("avatar.jpg")) {
+            android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeStream(in);
+            if (bmp == null) return false;
+            av.setBackground(new android.graphics.drawable.BitmapDrawable(getResources(), bmp));
+            av.setOutlineProvider(new ViewOutlineProvider() {
+                @Override public void getOutline(View v, Outline o) { o.setOval(0, 0, v.getWidth(), v.getHeight()); }
+            });
+            av.setClipToOutline(true);
+            av.setText("");
+            return true;
+        } catch (java.io.IOException noPhoto) {
+            return false;
+        }
     }
 
     private void setupAccent() {
@@ -1032,7 +1052,8 @@ public class HomeActivity extends Activity {
         String hello = h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 21 ? "Good evening" : "Good night";
         String who = prefs.getString("user_name", "Sarfaraz");
         hello += ", " + who;
-        ((TextView) findViewById(R.id.avatar)).setText(who.substring(0, 1).toUpperCase(Locale.ENGLISH));
+        TextView avTxt = findViewById(R.id.avatar);
+        if (avTxt.getBackground() instanceof GradientDrawable) avTxt.setText(who.substring(0, 1).toUpperCase(Locale.ENGLISH));
         String na = nextAdhan;
         if (!adhanOn) hello += "  ·  Adhan off";
         else if (na != null) {

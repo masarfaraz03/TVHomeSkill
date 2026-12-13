@@ -248,6 +248,9 @@
                         android:background="@drawable/hero_open" />
                     <LinearLayout android:id="@+id/heroDots" android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:orientation="horizontal" android:layout_marginStart="16dp" android:gravity="center_vertical" />
+                    <TextView android:id="@+id/heroNext" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp" android:textColor="#B3FFFFFF" android:textSize="12sp" android:singleLine="true"
+                        android:maxWidth="260dp" android:ellipsize="end" />
                 </LinearLayout>
             </LinearLayout>
         </FrameLayout>

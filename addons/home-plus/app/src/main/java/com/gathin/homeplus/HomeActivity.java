@@ -97,6 +97,9 @@ public class HomeActivity extends Activity {
     private ImageView heroImg;
     private TextView heroTitle, heroSub, heroBadge;
     private String heroKey = "";
+    private final List<String[]> heroQueue = new ArrayList<>();
+    private boolean heroSlide;
+    private final Runnable suggestNext = () -> advanceHero();
     private android.animation.ObjectAnimator heroMotion;
     private android.webkit.WebView heroWeb;
     private final Runnable trailerStart = this::startTrailer;
@@ -1650,6 +1653,11 @@ public class HomeActivity extends Activity {
             else if (p[2].startsWith("Hollywood")) hollywood.add(tile);
             else india.add(tile);
         }
+        heroQueue.clear();
+        for (String pk : picks) {
+            String[] p = pk.split("\\|", -1);
+            if (p.length >= 5 && !"spotify".equals(p[0]) && !watched.contains(p[0] + "|" + p[1])) heroQueue.add(p);
+        }
         fillLane(netflixLane, netflix);
         fillLane(indiaLane, india);
         fillLane(hollywoodLane, hollywood);
@@ -1659,6 +1667,11 @@ public class HomeActivity extends Activity {
                 String[] p = pk.split("\\|", -1);
                 if (p.length >= 5 && !"spotify".equals(p[0]) && !watched.contains(p[0] + "|" + p[1])) {
                     showHero(platformName(p[0]), p[1], p[2], p[4]);
+                    int at = queueIndex();
+                    if (at >= 0 && heroQueue.size() > 1) {
+                        dotsAt(at, heroQueue.size());
+                        ((TextView) findViewById(R.id.heroNext)).setText("Up next: " + heroQueue.get((at + 1) % heroQueue.size())[1]);
+                    }
                     break;
                 }
             }
@@ -1672,7 +1685,13 @@ public class HomeActivity extends Activity {
         dots.removeAllViews();
         if (!(tile.getParent() instanceof LinearLayout)) return;
         LinearLayout row = (LinearLayout) tile.getParent();
-        int n = row.getChildCount(), at = row.indexOfChild(tile);
+        ((TextView) findViewById(R.id.heroNext)).setText("");
+        dotsAt(row.indexOfChild(tile), row.getChildCount());
+    }
+
+    private void dotsAt(int at, int n) {
+        LinearLayout dots = findViewById(R.id.heroDots);
+        dots.removeAllViews();
         if (n < 2) return;
         int shown = Math.min(n, 10), first = Math.max(0, Math.min(at - shown / 2, n - shown));
         for (int i = first; i < first + shown; i++) {
@@ -1691,6 +1710,7 @@ public class HomeActivity extends Activity {
         String key = badge + "|" + title;
         if (key.equals(heroKey)) return;
         heroKey = key;
+        main.removeCallbacks(suggestNext);
         heroBadge.setText(badge);
         heroTitle.setText(title);
         heroSub.setText(sub);
@@ -1702,14 +1722,21 @@ public class HomeActivity extends Activity {
         heroImg.setScaleX(1f);
         heroImg.setScaleY(1f);
         heroImg.setTranslationX(0f);
+        final boolean slide = heroSlide;
+        heroSlide = false;
+        if (slide) {
+            heroImg.setTranslationX(dp(140));
+            heroImg.animate().translationX(0f).setDuration(520).setInterpolator(new DecelerateInterpolator()).start();
+        }
         for (View v : new View[] {heroBadge, heroTitle, heroSub}) {
             v.animate().cancel();
             v.setAlpha(0f);
-            v.setTranslationY(dp(10));
+            v.setTranslationY(slide ? 0 : dp(10));
+            v.setTranslationX(slide ? dp(90) : 0);
         }
         long d = 0;
         for (View v : new View[] {heroBadge, heroTitle, heroSub}) {
-            v.animate().alpha(1f).translationY(0f).setStartDelay(d).setDuration(420).start();
+            v.animate().alpha(1f).translationY(0f).translationX(0f).setStartDelay(d).setDuration(420).start();
             d += 140;
         }
         heroMotion = android.animation.ObjectAnimator.ofPropertyValuesHolder(heroImg,
@@ -1735,6 +1762,7 @@ public class HomeActivity extends Activity {
         ws.setMediaPlaybackRequiresUserGesture(false);
         ws.setDomStorageEnabled(true);
         heroWeb.setBackgroundColor(Color.BLACK);
+        heroWeb.addJavascriptInterface(this, "TV");
         heroWeb.setFocusable(false);
         heroWeb.setClickable(false);
         heroWeb.setAlpha(0f);
@@ -1776,6 +1804,43 @@ public class HomeActivity extends Activity {
     }
 
     private String trailerLoadedKey;
+
+    private int queueIndex() {
+        for (int i = 0; i < heroQueue.size(); i++) {
+            if ((platformName(heroQueue.get(i)[0]) + "|" + heroQueue.get(i)[1]).equals(heroKey)) return i;
+        }
+        return -1;
+    }
+
+    private boolean played(String title) {
+        return prefs.getBoolean("played:" + title, false);
+    }
+
+    /** The trailer finished (or there is none): slide to the next suggestion. An unseen trailer plays; one already seen
+     *  just shows the suggestion for a few seconds and moves on, until an unseen one turns up (one pass of the list). */
+    private void advanceHero() {
+        if (!resumed || !trailerZone() || heroQueue.size() < 2) return;
+        int at = queueIndex();
+        int n = heroQueue.size();
+        int next = (at + 1) % n;
+        String[] p = heroQueue.get(next);
+        heroSlide = true;
+        showHero(platformName(p[0]), p[1], p[2], p[4]);
+        dotsAt(next, n);
+        String[] after = heroQueue.get((next + 1) % n);
+        ((TextView) findViewById(R.id.heroNext)).setText("Up next: " + after[1]);
+        if (played(p[1])) main.postDelayed(suggestNext, 4000);   // seen already: just the suggestion, then on
+    }
+
+    @android.webkit.JavascriptInterface
+    public void trailerEnded() {
+        main.post(() -> {
+            if (trailerLoadedKey == null || !trailerLoadedKey.equals(heroKey)) return;
+            prefs.edit().putBoolean("played:" + heroTitle.getText(), true).apply();
+            trailerLoadedKey = null;
+            main.postDelayed(suggestNext, 1200);
+        });
+    }
 
     /** The trailer plays while Home is at rest (the default focus) or on the Apps row; anywhere else it pauses where it is. */
     private boolean trailerZone() {
@@ -1827,15 +1892,22 @@ public class HomeActivity extends Activity {
                 }
             }
             final String video = id;
-            if (video == null || video.isEmpty()) return;
+            if (video == null || video.isEmpty()) {
+                if (video != null) main.post(() -> { if (key.equals(heroKey) && trailerZone()) main.postDelayed(suggestNext, 5000); });
+                return;
+            }
             main.post(() -> {
                 if (!key.equals(heroKey) || heroWeb == null || !trailerZone()) return;
                 boolean sound = trailerSound();
                 String html = "<html><body style='margin:0;background:#000;overflow:hidden'>"
                         + "<iframe style='position:absolute;top:50%;left:0;width:100vw;height:56.25vw;transform:translateY(-50%);border:0' "
                         + "src='https://www.youtube.com/embed/" + video + "?autoplay=1&mute=1&enablejsapi=1&controls=0&modestbranding=1&playsinline=1"
-                        + "&rel=0&disablekb=1&fs=0&iv_load_policy=3&loop=1&origin=https://tvhome.example.com&playlist=" + video + "' allow='autoplay' referrerpolicy='strict-origin-when-cross-origin'></iframe>"
+                        + "&rel=0&disablekb=1&fs=0&iv_load_policy=3&origin=https://tvhome.example.com' allow='autoplay' referrerpolicy='strict-origin-when-cross-origin'></iframe>"
                         + "<script>var f=document.querySelector('iframe');function c(fn,a){f.contentWindow.postMessage(JSON.stringify({event:'command',func:fn,args:a||[]}),'*');}"
+                        + "var done=false;function end(){if(!done){done=true;TV.trailerEnded();}}"
+                        + "window.addEventListener('message',function(e){try{var d=typeof e.data==='string'?JSON.parse(e.data):e.data;"
+                        + "if((d.event==='onStateChange'&&d.info===0)||(d.event==='infoDelivery'&&d.info&&d.info.playerState===0))end();}catch(x){}});"
+                        + "var n=0,t=setInterval(function(){f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');if(++n>10)clearInterval(t);},600);"
                         + (sound ? "setTimeout(function(){c('unMute');c('setVolume',[100]);c('playVideo');},2500);" : "") + "</script>"
                         + "</body></html>";
                 heroWeb.loadDataWithBaseURL("https://tvhome.example.com/", html, "text/html", "utf-8", null);

@@ -77,7 +77,7 @@
                         android:textColor="#E6FFFFFF"
                         android:textSize="12sp"
                         android:fontFamily="@font/outfit_medium" />
-                    <TextView android:id="@+id/dZone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:singleLine="true" android:textColor="#FF7DD3FC" android:textSize="11sp" android:letterSpacing="0.06" android:fontFamily="@font/outfit_medium" />
+                    <TextView android:id="@+id/dZone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:singleLine="true" android:textColor="#CCFFFFFF" android:textSize="11sp" android:letterSpacing="0.06" android:fontFamily="@font/outfit_medium" />
                     <TextView android:id="@+id/dHijri" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="#FFFFFFFF" android:textSize="15sp" />
                     <TextView android:id="@+id/dEvent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textColor="#FFE9C46A" android:textSize="12sp" android:fontFamily="@font/outfit_medium" />
                 </LinearLayout>
@@ -105,8 +105,8 @@
                         </LinearLayout>
                     </LinearLayout>
                     <TextView android:id="@+id/dWifi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:singleLine="true" android:ellipsize="end" android:textColor="#B3FFFFFF" android:textSize="12sp" />
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="7dp" android:layout_marginBottom="6dp" android:background="#26FFFFFF" />
-                    <TextView android:id="@+id/dPrayerLabel" android:text="PRAYER TIMES" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FF34D399" android:textSize="10sp" android:letterSpacing="0.2" android:fontFamily="@font/outfit_medium" />
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="7dp" android:layout_marginBottom="6dp" android:background="#1FFFFFFF" />
+                    <TextView android:id="@+id/dPrayerLabel" android:text="PRAYER TIMES" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#CCFFFFFF" android:textSize="10sp" android:letterSpacing="0.2" android:fontFamily="@font/outfit_medium" />
                     <TextView android:id="@+id/dNextPrayer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="#FFFFFFFF" android:textSize="15sp" android:fontFamily="@font/outfit_medium" />
                     <TextView android:id="@+id/dPrayers" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="#B3FFFFFF" android:textSize="12sp" android:lineSpacingExtra="2dp" />
                 </LinearLayout>
@@ -124,7 +124,7 @@
                     android:paddingTop="10dp"
                     android:paddingBottom="10dp"
                     android:visibility="gone">
-                    <TextView android:id="@+id/dNowApp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FF34D399" android:textSize="10sp" android:letterSpacing="0.2" android:fontFamily="@font/outfit_medium" />
+                    <TextView android:id="@+id/dNowApp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#CCFFFFFF" android:textSize="10sp" android:letterSpacing="0.2" android:fontFamily="@font/outfit_medium" />
                     <TextView android:id="@+id/dNowTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="2" android:textDirection="ltr" android:textColor="#FFFFFFFF" android:textSize="15sp" android:fontFamily="@font/outfit_medium" />
                     <TextView android:id="@+id/dNowArtist" android:layout_width="match_parent" android:layout_height="wrap_content" android:textDirection="ltr" android:textColor="#B3FFFFFF" android:textSize="13sp" />
                 </LinearLayout>
@@ -142,7 +142,7 @@
                 android:paddingEnd="22dp"
                 android:paddingTop="16dp"
                 android:paddingBottom="16dp">
-                <TextView android:text="TOP STORIES" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFF87171" android:textSize="11sp" android:letterSpacing="0.2" android:fontFamily="@font/outfit_medium" />
+                <TextView android:text="TOP STORIES" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFFFF" android:textSize="11sp" android:letterSpacing="0.2" android:fontFamily="@font/outfit_medium" />
                 <FrameLayout
                     android:id="@+id/dNewsWindow"
                     android:layout_width="match_parent"

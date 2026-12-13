@@ -95,6 +95,9 @@ public class HomeActivity extends Activity {
     private TextView wordArabic, wordMeaning, quranArabic, quranRef, quranMeaning;
     private ImageView nowArt;
     private View markets;
+    private ImageView heroImg;
+    private TextView heroTitle, heroSub, heroBadge;
+    private String heroKey = "";
     private LinearLayout marketItems;
     // Media rows and the futuristic touches: the sweeping scan line, the markets ticker and the words pane.
     private static final Uri POSTER = Uri.parse("content://com.gathin.homeinfo/poster/");
@@ -290,6 +293,15 @@ public class HomeActivity extends Activity {
         quranMeaning = findViewById(R.id.quranMeaning);
         nowArt = findViewById(R.id.nowArt);
         markets = findViewById(R.id.markets);
+        heroImg = findViewById(R.id.heroImg);
+        heroTitle = findViewById(R.id.heroTitle);
+        heroSub = findViewById(R.id.heroSub);
+        heroBadge = findViewById(R.id.heroBadge);
+        View heroBox = findViewById(R.id.hero);
+        heroBox.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(28)); }
+        });
+        heroBox.setClipToOutline(true);
         marketItems = findViewById(R.id.marketItems);
         contentScroll = findViewById(R.id.contentScroll);
         storiesLane = makeLane("Top stories", "World · India · US · Tech, with pictures · OK opens the story", -1);
@@ -1272,7 +1284,7 @@ public class HomeActivity extends Activity {
             t.setTextColor(Color.WHITE);
             marketItems.addView(t);
         }
-        markets.setVisibility(marketItems.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+        markets.setVisibility(View.GONE);   // markets live in the screensaver now, not on Home
         if (marketItems.getChildCount() == 0) return;
         marketItems.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         int setWidth = marketItems.getMeasuredWidth() + dp(48 * marketScale);
@@ -1374,11 +1386,32 @@ public class HomeActivity extends Activity {
         fillLane(indiaLane, india);
         fillLane(hollywoodLane, hollywood);
         fillLane(spotifyLane, spotify);
+        if (heroKey.isEmpty()) {
+            for (String pk : picks) {
+                String[] p = pk.split("\\|", -1);
+                if (p.length >= 5 && !"spotify".equals(p[0]) && !watched.contains(p[0] + "|" + p[1])) {
+                    showHero(platformName(p[0]), p[1], p[2], p[4]);
+                    break;
+                }
+            }
+        }
+    }
+
+    /** The big card at the top: the focused pick's name, what it is, and its picture. */
+    private void showHero(String badge, String title, String sub, String picture) {
+        String key = badge + "|" + title;
+        if (key.equals(heroKey)) return;
+        heroKey = key;
+        heroBadge.setText(badge);
+        heroTitle.setText(title);
+        heroSub.setText(sub);
+        heroImg.setImageDrawable(null);
+        if (picture != null && !picture.isEmpty()) loadPicture(heroImg, Uri.withAppendedPath(POSTER, picture), dp(400));
     }
 
     /** A Spotify playlist: its square cover on the left, the name and kind on dark glass beside it. */
     private View spotifyTile(String title, String tag, String link, String cover) {
-        int h = dp(52), w = dp(150);
+        int h = dp(74), w = dp(200);
         FrameLayout tile = baseTile(w, h, 0xFF1DB954);
         tile.setContentDescription(title + ", Spotify");
         LinearLayout inner = new LinearLayout(this);
@@ -1393,14 +1426,14 @@ public class HomeActivity extends Activity {
         text.setPadding(dp(8), 0, dp(6), 0);
         TextView name = new TextView(this);
         name.setText(title);
-        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         name.setTextColor(Color.WHITE);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         name.setTypeface(getResources().getFont(R.font.outfit_medium));
         TextView sub = new TextView(this);
         sub.setText(tag);
-        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 7.5f);
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
         sub.setTextColor(0xFF1ED760);
         sub.setSingleLine(true);
         sub.setEllipsize(TextUtils.TruncateAt.END);
@@ -1409,6 +1442,11 @@ public class HomeActivity extends Activity {
         inner.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         tile.addView(inner, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         addFrame(tile);
+        View.OnFocusChangeListener baseFocus = tile.getOnFocusChangeListener();
+        tile.setOnFocusChangeListener((v, f) -> {
+            if (baseFocus != null) baseFocus.onFocusChange(v, f);
+            if (f) showHero("Spotify", title, tag, cover);
+        });
         tile.setOnClickListener(v -> openPick("spotify", link));
         if (!cover.isEmpty()) loadPicture(art, Uri.withAppendedPath(POSTER, cover), h);
         return tile;
@@ -1465,7 +1503,7 @@ public class HomeActivity extends Activity {
     }
 
     private View pickTile(String platform, String title, String tag, String link, String poster) {
-        int w = dp(92), h = dp(52);
+        int w = dp(132), h = dp(74);
         FrameLayout tile = new FrameLayout(this);
         tile.setFocusable(true);
         tile.setClickable(true);
@@ -1488,7 +1526,7 @@ public class HomeActivity extends Activity {
 
         TextView badge = new TextView(this);
         badge.setText(platformBadge(platform));
-        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 7.5f);
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
         badge.setLetterSpacing(0.08f);
         badge.setTextColor(Color.WHITE);
         badge.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
@@ -1506,14 +1544,14 @@ public class HomeActivity extends Activity {
         text.setPadding(dp(7), 0, dp(7), dp(5));
         TextView name = new TextView(this);
         name.setText(title);
-        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         name.setTextColor(Color.WHITE);
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         name.setTypeface(getResources().getFont(R.font.outfit_medium));
         TextView sub = new TextView(this);
         sub.setText(tag);
-        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 7.5f);
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
         sub.setTextColor(0xCC67E8F9);
         sub.setSingleLine(true);
         sub.setEllipsize(TextUtils.TruncateAt.END);
@@ -1540,6 +1578,7 @@ public class HomeActivity extends Activity {
             v.animate().scaleX(focused ? 1.12f : 1f).scaleY(focused ? 1.12f : 1f)
                     .translationZ(focused ? dp(10) : 0).setDuration(180).setInterpolator(new DecelerateInterpolator()).start();
             hint.setVisibility(focused ? View.VISIBLE : View.GONE);
+            if (focused) showHero(platformName(platform), title, tag, poster);
         });
         tile.setOnClickListener(v -> openPick(platform, link));
         tile.setOnLongClickListener(v -> {
@@ -1817,13 +1856,13 @@ public class HomeActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.setPadding(dp(4), 0, 0, 0);
+        head.setPadding(dp(4), dp(4), 0, dp(2));
         View dot = new View(this);
         dot.setVisibility(View.GONE);
         head.addView(dot, new LinearLayout.LayoutParams(dp(6), dp(6)));
         TextView t = new TextView(this);
         t.setText(title);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
         t.setLetterSpacing(0f);
         t.setTextColor(0xFFFFFFFF);
         t.setTypeface(getResources().getFont(R.font.outfit_medium));
@@ -1832,6 +1871,7 @@ public class HomeActivity extends Activity {
         head.addView(t, tl);
         TextView h = new TextView(this);
         h.setText(hint);
+        h.setVisibility(View.GONE);
         h.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
         h.setTextColor(0x80E6FBFF);
         h.setSingleLine(true);
@@ -1866,6 +1906,7 @@ public class HomeActivity extends Activity {
 
     /** Fills a lane, keeping the first tile at the start; the right-to-left rows start at 0, the other a tile in. */
     private void fillLane(Lane lane, List<View> tiles) {
+        if (lane == storiesLane) { lane.block.setVisibility(View.GONE); return; }   // stories live in the screensaver now
         boolean hadFocus = lane.row.hasFocus();
         lane.row.removeAllViews();
         for (View v : tiles) lane.row.addView(v);

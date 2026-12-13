@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The hero's tonal surface fading into the picture on its right. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="0" android:startColor="#FF262830" android:centerColor="#F2262830" android:endColor="#00262830" />
+</shape>

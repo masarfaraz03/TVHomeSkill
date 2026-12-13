@@ -362,6 +362,8 @@ public class HomeActivity extends Activity {
         findViewById(R.id.nowOpen).setOnClickListener(v -> openPlayer());
         btnPin.setOnClickListener(v -> setPinned(!pinned));
 
+        setupQuickSettings();
+
         // Every focusable in the content gently scales up, the "selected" cue across the screen.
         for (int id : new int[] {R.id.btnApps, R.id.btnAssistant, R.id.btnAdhan, R.id.btnDream, R.id.btnInputs, R.id.btnCast, R.id.btnWifi, R.id.btnSettings,
                 R.id.nowPrev, R.id.nowPlay, R.id.nowNext, R.id.nowOpen, R.id.btnPin}) {
@@ -441,6 +443,45 @@ public class HomeActivity extends Activity {
         if (getCurrentFocus() == null) focusDefault();
         armAmbient();
     }
+
+    // ---- quick settings strip ----------------------------------------------------------------------------
+
+    private void setupQuickSettings() {
+        android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        TextView level = findViewById(R.id.qsVol), mute = findViewById(R.id.qsMute);
+        Runnable refresh = () -> {
+            int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
+            boolean m = am.isStreamMute(android.media.AudioManager.STREAM_MUSIC);
+            level.setText("🔊  " + Math.round(100f * am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) / max));
+            mute.setText(m ? "🔈  Unmute" : "🔇  Mute");
+        };
+        View.OnClickListener step = v -> {
+            am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC,
+                    v.getId() == R.id.qsVolUp ? android.media.AudioManager.ADJUST_RAISE : android.media.AudioManager.ADJUST_LOWER,
+                    android.media.AudioManager.FLAG_SHOW_UI);
+            refresh.run();
+        };
+        findViewById(R.id.qsVolUp).setOnClickListener(step);
+        findViewById(R.id.qsVolDown).setOnClickListener(step);
+        level.setOnClickListener(v -> refresh.run());
+        mute.setOnClickListener(v -> {
+            boolean m = am.isStreamMute(android.media.AudioManager.STREAM_MUSIC);
+            am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC,
+                    m ? android.media.AudioManager.ADJUST_UNMUTE : android.media.AudioManager.ADJUST_MUTE,
+                    android.media.AudioManager.FLAG_SHOW_UI);
+            refresh.run();
+        });
+        findViewById(R.id.qsPicture).setOnClickListener(v -> start(new Intent("android.settings.PICTURE_MODE_SETTINGS")));
+        findViewById(R.id.qsSound).setOnClickListener(v -> start(new Intent(Settings.ACTION_SOUND_SETTINGS)));
+        refresh.run();
+        quickRefresh = refresh;
+        for (int id : new int[] {R.id.qsVolDown, R.id.qsVol, R.id.qsVolUp, R.id.qsMute, R.id.qsPicture, R.id.qsSound}) {
+            findViewById(id).setOnFocusChangeListener((view, focused) -> view.animate().scaleX(focused ? 1.08f : 1f)
+                    .scaleY(focused ? 1.08f : 1f).setDuration(160).start());
+        }
+    }
+
+    private Runnable quickRefresh;
 
     // ---- ambient clock mode ------------------------------------------------------------------------------
 

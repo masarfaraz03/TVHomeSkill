@@ -261,6 +261,21 @@
             </HorizontalScrollView>
         </LinearLayout>
 
+        <!-- Quick settings: volume, mute, picture mode and sound as pills. -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="10dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+                android:text="Quick settings" android:textColor="#FFFFFFFF" android:textSize="15sp" android:fontFamily="@font/outfit_medium" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+                android:paddingStart="4dp" android:paddingTop="6dp" android:clipChildren="false">
+            <TextView android:id="@+id/qsVolDown" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🔉  Vol −" android:contentDescription="Volume down" />
+            <TextView android:id="@+id/qsVol" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🔊  Volume" android:contentDescription="Volume" />
+            <TextView android:id="@+id/qsVolUp" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🔊  Vol +" android:contentDescription="Volume up" />
+            <TextView android:id="@+id/qsMute" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🔇  Mute" android:contentDescription="Mute" />
+            <TextView android:id="@+id/qsPicture" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🖼  Picture mode" android:contentDescription="Picture mode" />
+            <TextView android:id="@+id/qsSound" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🎵  Sound" android:contentDescription="Sound settings" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- Media rows, built in code: top stories with pictures (gliding left to right), then three rows of picks
              (Netflix India Top 10, Indian series on Prime Video and YouTube, Hollywood greats; right to left). Every row
              drifts at a speed that changes now and then, sometimes turning back; it holds still while the remote is in

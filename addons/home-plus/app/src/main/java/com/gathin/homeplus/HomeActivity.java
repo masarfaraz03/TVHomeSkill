@@ -989,6 +989,9 @@ public class HomeActivity extends Activity {
     private void updateDates() {
         int h = LocalTime.now().getHour();
         String hello = h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 21 ? "Good evening" : "Good night";
+        String who = prefs.getString("user_name", "Sarfaraz");
+        hello += ", " + who;
+        ((TextView) findViewById(R.id.avatar)).setText(who.substring(0, 1).toUpperCase(Locale.ENGLISH));
         String na = nextAdhan;
         if (!adhanOn) hello += "  ·  Adhan off";
         else if (na != null) {

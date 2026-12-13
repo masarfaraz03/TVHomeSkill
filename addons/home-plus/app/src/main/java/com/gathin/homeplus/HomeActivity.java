@@ -362,8 +362,6 @@ public class HomeActivity extends Activity {
         findViewById(R.id.nowOpen).setOnClickListener(v -> openPlayer());
         btnPin.setOnClickListener(v -> setPinned(!pinned));
 
-        setupQuickSettings();
-
         // Every focusable in the content gently scales up, the "selected" cue across the screen.
         for (int id : new int[] {R.id.btnApps, R.id.btnAssistant, R.id.btnAdhan, R.id.btnDream, R.id.btnInputs, R.id.btnCast, R.id.btnWifi, R.id.btnSettings,
                 R.id.nowPrev, R.id.nowPlay, R.id.nowNext, R.id.nowOpen, R.id.btnPin}) {
@@ -443,47 +441,6 @@ public class HomeActivity extends Activity {
         if (getCurrentFocus() == null) focusDefault();
         armAmbient();
     }
-
-    // ---- quick settings strip ----------------------------------------------------------------------------
-
-    private void setupQuickSettings() {
-        android.media.AudioManager am = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        TextView level = findViewById(R.id.qsVol), mute = findViewById(R.id.qsMute);
-        Runnable refresh = () -> {
-            int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC);
-            boolean m = am.isStreamMute(android.media.AudioManager.STREAM_MUSIC);
-            level.setText("🔊  " + Math.round(100f * am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) / max));
-            mute.setText(m ? "🔈  Unmute" : "🔇  Mute");
-        };
-        View.OnClickListener step = v -> {
-            am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC,
-                    v.getId() == R.id.qsVolUp ? android.media.AudioManager.ADJUST_RAISE : android.media.AudioManager.ADJUST_LOWER,
-                    android.media.AudioManager.FLAG_SHOW_UI);
-            refresh.run();
-        };
-        findViewById(R.id.qsVolUp).setOnClickListener(step);
-        findViewById(R.id.qsVolDown).setOnClickListener(step);
-        level.setOnClickListener(v -> refresh.run());
-        mute.setOnClickListener(v -> {
-            boolean m = am.isStreamMute(android.media.AudioManager.STREAM_MUSIC);
-            am.adjustStreamVolume(android.media.AudioManager.STREAM_MUSIC,
-                    m ? android.media.AudioManager.ADJUST_UNMUTE : android.media.AudioManager.ADJUST_MUTE,
-                    android.media.AudioManager.FLAG_SHOW_UI);
-            refresh.run();
-        });
-        findViewById(R.id.qsSleep).setOnClickListener(v -> start(new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName(
-                "io.github.luyzfernando08.sleeptimer", "io.github.luyzfernando08.sleeptimer.TimerActivity"))));
-        findViewById(R.id.qsPicture).setOnClickListener(v -> start(new Intent("android.settings.PICTURE_MODE_SETTINGS")));
-        findViewById(R.id.qsSound).setOnClickListener(v -> start(new Intent(Settings.ACTION_SOUND_SETTINGS)));
-        refresh.run();
-        quickRefresh = refresh;
-        for (int id : new int[] {R.id.qsVolDown, R.id.qsVol, R.id.qsVolUp, R.id.qsMute, R.id.qsSleep, R.id.qsPicture, R.id.qsSound}) {
-            findViewById(id).setOnFocusChangeListener((view, focused) -> view.animate().scaleX(focused ? 1.08f : 1f)
-                    .scaleY(focused ? 1.08f : 1f).setDuration(160).start());
-        }
-    }
-
-    private Runnable quickRefresh;
 
     // ---- ambient clock mode ------------------------------------------------------------------------------
 
@@ -1603,6 +1560,27 @@ public class HomeActivity extends Activity {
     }
 
     /** The big card at the top: the focused pick's name, what it is, and its picture. */
+    /** Dots under the hero: where the focused pick sits in its row (at most 10 shown, the current one wide and white). */
+    private void heroDots(View tile) {
+        LinearLayout dots = findViewById(R.id.heroDots);
+        dots.removeAllViews();
+        if (!(tile.getParent() instanceof LinearLayout)) return;
+        LinearLayout row = (LinearLayout) tile.getParent();
+        int n = row.getChildCount(), at = row.indexOfChild(tile);
+        if (n < 2) return;
+        int shown = Math.min(n, 10), first = Math.max(0, Math.min(at - shown / 2, n - shown));
+        for (int i = first; i < first + shown; i++) {
+            View d = new View(this);
+            GradientDrawable g = new GradientDrawable();
+            g.setCornerRadius(dp(3));
+            g.setColor(i == at ? 0xFFFFFFFF : 0x66FFFFFF);
+            d.setBackground(g);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(i == at ? 18 : 6), dp(6));
+            lp.setMarginEnd(dp(5));
+            dots.addView(d, lp);
+        }
+    }
+
     private void showHero(String badge, String title, String sub, String picture) {
         String key = badge + "|" + title;
         if (key.equals(heroKey)) return;
@@ -1747,7 +1725,7 @@ public class HomeActivity extends Activity {
         View.OnFocusChangeListener baseFocus = tile.getOnFocusChangeListener();
         tile.setOnFocusChangeListener((v, f) -> {
             if (baseFocus != null) baseFocus.onFocusChange(v, f);
-            if (f) showHero("Spotify", title, tag, cover);
+            if (f) { showHero("Spotify", title, tag, cover); heroDots(v); }
         });
         tile.setOnClickListener(v -> openPick("spotify", link));
         if (!cover.isEmpty()) loadPicture(art, Uri.withAppendedPath(POSTER, cover), h);
@@ -1880,7 +1858,7 @@ public class HomeActivity extends Activity {
             v.animate().scaleX(focused ? 1.12f : 1f).scaleY(focused ? 1.12f : 1f)
                     .translationZ(focused ? dp(10) : 0).setDuration(180).setInterpolator(new DecelerateInterpolator()).start();
             hint.setVisibility(focused ? View.VISIBLE : View.GONE);
-            if (focused) showHero(platformName(platform), title, tag, poster);
+            if (focused) { showHero(platformName(platform), title, tag, poster); heroDots(v); }
         });
         tile.setOnClickListener(v -> openPick(platform, link));
         tile.setOnLongClickListener(v -> {

@@ -229,6 +229,15 @@
                     android:textSize="28sp" android:fontFamily="@font/outfit_medium" />
                 <TextView android:id="@+id/heroSub" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="4dp" android:singleLine="true" android:textColor="#B3FFFFFF" android:textSize="13sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+                    android:layout_marginTop="10dp" android:gravity="center_vertical">
+                    <TextView android:id="@+id/heroOpen" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="▶  OK to open" android:textColor="#FF1B1C22" android:textSize="12sp" android:fontFamily="@font/outfit_medium"
+                        android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="5dp" android:paddingBottom="5dp"
+                        android:background="@drawable/hero_open" />
+                    <LinearLayout android:id="@+id/heroDots" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:layout_marginStart="16dp" android:gravity="center_vertical" />
+                </LinearLayout>
             </LinearLayout>
         </FrameLayout>
 
@@ -259,22 +268,6 @@
                 <LinearLayout android:id="@+id/recentRow" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:orientation="horizontal" android:clipChildren="false" android:paddingStart="4dp" android:paddingTop="4dp" />
             </HorizontalScrollView>
-        </LinearLayout>
-
-        <!-- Quick settings: volume, mute, picture mode and sound as pills. -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="10dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
-                android:text="Quick settings" android:textColor="#FFFFFFFF" android:textSize="15sp" android:fontFamily="@font/outfit_medium" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
-                android:paddingStart="4dp" android:paddingTop="6dp" android:clipChildren="false">
-            <TextView android:id="@+id/qsVolDown" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🔉  Vol −" android:contentDescription="Volume down" />
-            <TextView android:id="@+id/qsVol" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🔊  Volume" android:contentDescription="Volume" />
-            <TextView android:id="@+id/qsVolUp" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🔊  Vol +" android:contentDescription="Volume up" />
-            <TextView android:id="@+id/qsMute" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🔇  Mute" android:contentDescription="Mute" />
-            <TextView android:id="@+id/qsSleep" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="😴  Sleep timer" android:contentDescription="Sleep timer" />
-            <TextView android:id="@+id/qsPicture" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🖼  Picture mode" android:contentDescription="Picture mode" />
-            <TextView android:id="@+id/qsSound" style="@style/Pill" android:layout_height="34dp" android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:textSize="13sp" android:text="🎵  Sound" android:contentDescription="Sound settings" />
-            </LinearLayout>
         </LinearLayout>
 
         <!-- Media rows, built in code: top stories with pictures (gliding left to right), then three rows of picks

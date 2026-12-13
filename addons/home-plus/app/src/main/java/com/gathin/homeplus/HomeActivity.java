@@ -98,6 +98,9 @@ public class HomeActivity extends Activity {
     private TextView heroTitle, heroSub, heroBadge;
     private String heroKey = "";
     private android.animation.ObjectAnimator heroMotion;
+    private android.webkit.WebView heroWeb;
+    private final Runnable trailerStart = this::startTrailer;
+    private long trailerBackoffUntil;
     private LinearLayout marketItems;
     // Media rows and the futuristic touches: the sweeping scan line, the markets ticker and the words pane.
     private static final Uri POSTER = Uri.parse("content://com.gathin.homeinfo/poster/");
@@ -303,6 +306,7 @@ public class HomeActivity extends Activity {
             @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(28)); }
         });
         heroBox.setClipToOutline(true);
+        setupTrailerView((FrameLayout) heroBox);
         marketItems = findViewById(R.id.marketItems);
         contentScroll = findViewById(R.id.contentScroll);
         storiesLane = makeLane("Top stories", "World · India · US · Tech, with pictures · OK opens the story", -1);
@@ -439,6 +443,7 @@ public class HomeActivity extends Activity {
 
     @Override
     protected void onPause() {
+        stopTrailer();
         super.onPause();
         resumed = false;
         getContentResolver().unregisterContentObserver(nowObserver);
@@ -1433,6 +1438,79 @@ public class HomeActivity extends Activity {
         heroMotion.setDuration(14000);
         heroMotion.setInterpolator(new android.view.animation.LinearInterpolator());
         heroMotion.start();
+        stopTrailer();
+        main.postDelayed(trailerStart, 1800);
+    }
+
+    // ---- hero trailer: a muted YouTube trailer in the hero after resting on a pick, if an API key was built in ----
+
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    private void setupTrailerView(FrameLayout hero) {
+        if (BuildConfig.YOUTUBE_API_KEY.isEmpty()) return;
+        heroWeb = new android.webkit.WebView(this);
+        android.webkit.WebSettings ws = heroWeb.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        ws.setDomStorageEnabled(true);
+        heroWeb.setBackgroundColor(Color.BLACK);
+        heroWeb.setFocusable(false);
+        heroWeb.setClickable(false);
+        heroWeb.setAlpha(0f);
+        heroWeb.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override public void onPageFinished(android.webkit.WebView v, String url) {
+                if (url != null && url.startsWith("about:")) return;
+                v.animate().alpha(1f).setStartDelay(1200).setDuration(500).start();
+            }
+        });
+        hero.addView(heroWeb, 1, new FrameLayout.LayoutParams(dp(430), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
+    }
+
+    private void stopTrailer() {
+        main.removeCallbacks(trailerStart);
+        if (heroWeb == null) return;
+        heroWeb.animate().cancel();
+        heroWeb.setAlpha(0f);
+        heroWeb.loadUrl("about:blank");
+    }
+
+    private void startTrailer() {
+        if (heroWeb == null || heroTitle.getText().length() == 0) return;
+        final String title = heroTitle.getText().toString();
+        final String key = heroKey;
+        io.execute(() -> {
+            String id = prefs.getString("trailer:" + title, null);
+            if (id == null && System.currentTimeMillis() > trailerBackoffUntil) {
+                try {
+                    String q = java.net.URLEncoder.encode(title + " official trailer", "UTF-8");
+                    java.net.URL u = new java.net.URL("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video"
+                            + "&videoEmbeddable=true&maxResults=1&q=" + q + "&key=" + BuildConfig.YOUTUBE_API_KEY);
+                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) u.openConnection();
+                    c.setConnectTimeout(6000);
+                    c.setReadTimeout(8000);
+                    if (c.getResponseCode() == 200) {
+                        try (java.io.InputStream in = c.getInputStream()) {
+                            String body = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                            org.json.JSONArray items = new org.json.JSONObject(body).getJSONArray("items");
+                            id = items.length() == 0 ? "" : items.getJSONObject(0).getJSONObject("id").getString("videoId");
+                            prefs.edit().putString("trailer:" + title, id).apply();
+                        }
+                    } else {
+                        trailerBackoffUntil = System.currentTimeMillis() + 3600_000L;   // quota or bad key: try again in an hour
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+            final String video = id;
+            if (video == null || video.isEmpty()) return;
+            main.post(() -> {
+                if (!key.equals(heroKey) || heroWeb == null) return;
+                String html = "<html><body style='margin:0;background:#000;overflow:hidden'>"
+                        + "<iframe style='position:absolute;top:50%;left:0;width:100vw;height:56.25vw;transform:translateY(-50%);border:0' "
+                        + "src='https://www.youtube.com/embed/" + video + "?autoplay=1&mute=1&controls=0&modestbranding=1&playsinline=1"
+                        + "&rel=0&disablekb=1&fs=0&iv_load_policy=3&loop=1&playlist=" + video + "' allow='autoplay'></iframe></body></html>";
+                heroWeb.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "utf-8", null);
+            });
+        });
     }
 
     /** A Spotify playlist: its square cover on the left, the name and kind on dark glass beside it. */

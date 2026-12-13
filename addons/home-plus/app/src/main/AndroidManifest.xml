@@ -3,6 +3,7 @@
 
     <!-- The Wi-Fi pill names the network, which Android shows only to apps with location access (granted by
          build-and-install.sh). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Granted over ADB only: puts the remote-key and TV Agent helpers back on if standby switched them off. -->

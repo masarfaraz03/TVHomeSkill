@@ -2,6 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
+def localProps = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) localFile.withInputStream { localProps.load(it) }
+
 android {
     namespace 'com.gathin.homeplus'
     compileSdk 34
@@ -12,6 +16,12 @@ android {
         targetSdk 34
         versionCode 1
         versionName '1.0'
+        // Optional YouTube Data API key for hero trailers: youtube.api.key=... in addons/home-plus/local.properties (git-ignored).
+        buildConfigField 'String', 'YOUTUBE_API_KEY', '"' + localProps.getProperty('youtube.api.key', '') + '"'
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {

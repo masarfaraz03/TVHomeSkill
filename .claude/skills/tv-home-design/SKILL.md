@@ -111,3 +111,11 @@ Every rule below came from the owner. Do not undo one without being asked.
 1. Screenshot the first screen and check the budget above (capsule on the edge, markets just above it).
 2. Move the remote into a row and confirm it stops; out again and it moves.
 3. Update `addons/home-plus/README.md` in the same words the owner would use.
+
+## Android 14 restyle (owner asked 2026-12-13) — supersedes the glass rules above where they differ
+
+- The TV itself is Android 11 (Hisense); only Home Plus can look like Android 14 / Google TV.
+- Surfaces are solid tonal greys (`#262830`/`#2B2D35`), radius 28dp panes, 20dp pills, 16dp tiles; no sheen, no hairline.
+  Focus is white: white fill + dark text on pills/buttons, a 3dp white rim on tiles and cards.
+- Background is a near-black neutral with one soft blue-violet glow (`bg.xml`); HudView grid and scan line are hidden.
+- Row titles are sentence case, white, 11sp, no cyan dot. The 960×540 budget above is unchanged.

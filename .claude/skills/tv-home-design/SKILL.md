@@ -135,3 +135,10 @@ Every rule below came from the owner. Do not undo one without being asked.
   no-op; default focus is the 🎙 button). The earlier "Left opens the rail" rule no longer applies.
 - **Billboard hero**: on each pick the details slide in, then the picture zooms and drifts for 14 s (`showHero`). No video,
   no sound — Netflix trailers are not available, and nothing may sound during the Adhan.
+
+### Closing changes (2026-12-13)
+
+- The **"Scroll down for apps" capsule is removed** (`appsHint` GONE). Every app is listed as a normal **All apps** section
+  at the end of the page, under the Apps row and the picks rows.
+- **TV Agent was uninstalled** at the owner's request (APK backup: `~/Personal/AndriodTV/backups/tvagent-base.apk`). The 🎙 button and a
+  **Google Assistant tile** (first in the Apps row) open the TV's default assistant; there is no TV Agent fallback.

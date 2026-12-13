@@ -439,10 +439,99 @@ public class HomeActivity extends Activity {
         content.postOnAnimation(laneTick);
         if (words != null && words.isPaused()) words.resume();
         if (getCurrentFocus() == null) focusDefault();
+        armAmbient();
+    }
+
+    // ---- ambient clock mode ------------------------------------------------------------------------------
+
+    private static final long AMBIENT_MS = 5 * 60 * 1000;
+    private FrameLayout ambient;
+    private TextView ambClock, ambDate, ambPrayer;
+    private final Runnable ambientOn = this::showAmbient;
+    private final Runnable ambientTick = new Runnable() {
+        @Override public void run() {
+            if (ambient == null || ambient.getVisibility() != View.VISIBLE) return;
+            fillAmbient();
+            main.postDelayed(this, 30000);
+        }
+    };
+
+    /** (Re)start the idle timer; any key, or coming back to Home, hides the ambient clock. */
+    private void armAmbient() {
+        if (ambient != null && ambient.getVisibility() == View.VISIBLE) {
+            ambient.setVisibility(View.GONE);
+            main.removeCallbacks(ambientTick);
+        }
+        main.removeCallbacks(ambientOn);
+        if (resumed) main.postDelayed(ambientOn, AMBIENT_MS);
+    }
+
+    private void showAmbient() {
+        if (!resumed) return;
+        if (ambient == null) {
+            ambient = new FrameLayout(this);
+            ambient.setBackgroundColor(0xFF0A0B0E);
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setGravity(Gravity.CENTER_HORIZONTAL);
+            ambClock = new TextView(this);
+            ambClock.setTextColor(0xFFFFFFFF);
+            ambClock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 110);
+            ambClock.setTypeface(getResources().getFont(R.font.outfit_medium));
+            ambClock.setIncludeFontPadding(false);
+            ambDate = new TextView(this);
+            ambDate.setTextColor(0xCCFFFFFF);
+            ambDate.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+            ambDate.setPadding(0, dp(6), 0, 0);
+            ambPrayer = new TextView(this);
+            ambPrayer.setTextColor(0xFFE9C46A);
+            ambPrayer.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+            ambPrayer.setPadding(0, dp(22), 0, 0);
+            for (TextView t : new TextView[] {ambClock, ambDate, ambPrayer}) {
+                t.setGravity(Gravity.CENTER);
+                col.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
+            ambient.addView(col, new FrameLayout.LayoutParams(dp(900), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+            ((FrameLayout) findViewById(R.id.root)).addView(ambient, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        stopTrailer();
+        fillAmbient();
+        ambient.setAlpha(0f);
+        ambient.setVisibility(View.VISIBLE);
+        ambient.animate().alpha(1f).setDuration(1500).start();
+        main.removeCallbacks(ambientTick);
+        main.postDelayed(ambientTick, 30000);
+    }
+
+    private void fillAmbient() {
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        int h = now.getHour();
+        ambClock.setText(String.format(Locale.ENGLISH, "%d:%02d", h % 12 == 0 ? 12 : h % 12, now.getMinute()));
+        ambDate.setText(now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)) + "  ·  "
+                + Hijri.today(prefs.getInt("hijri_adjust", getResources().getInteger(R.integer.hijri_adjust))));
+        String line = "";
+        if (chipPrayers != null && !chipPrayers.isEmpty()) {
+            String[] pick = null;
+            boolean tomorrow = false;
+            for (String[] p : chipPrayers) {
+                if (java.time.LocalTime.parse(p[1]).isAfter(now.toLocalTime())) { pick = p; break; }
+            }
+            if (pick == null) { pick = chipFajrTomorrow != null ? chipFajrTomorrow : chipPrayers.get(0); tomorrow = true; }
+            long mins = java.time.Duration.between(now.toLocalTime(), java.time.LocalTime.parse(pick[1])).toMinutes();
+            if (tomorrow) mins += 24 * 60;
+            line = pick[0] + " in " + (mins >= 60 ? (mins / 60) + "h " + (mins % 60) + "m" : mins + "m");
+        }
+        ambPrayer.setText(line);
+        // drift a few dp every refresh so no pixel stays lit
+        ambient.getChildAt(0).setTranslationX(dp((now.getMinute() % 5 - 2) * 14));
+        ambient.getChildAt(0).setTranslationY(dp((now.getMinute() % 3 - 1) * 12));
     }
 
     @Override
     protected void onPause() {
+        main.removeCallbacks(ambientOn);
+        main.removeCallbacks(ambientTick);
+        if (ambient != null) ambient.setVisibility(View.GONE);
         stopTrailer();
         super.onPause();
         resumed = false;
@@ -489,6 +578,9 @@ public class HomeActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
+        boolean wasAmbient = ambient != null && ambient.getVisibility() == View.VISIBLE;
+        armAmbient();
+        if (wasAmbient) return true;   // the first key only wakes Home
         if (movingPkg != null && e.getAction() == KeyEvent.ACTION_DOWN) {
             switch (e.getKeyCode()) {
                 case KeyEvent.KEYCODE_DPAD_LEFT: moveBy(-1); return true;

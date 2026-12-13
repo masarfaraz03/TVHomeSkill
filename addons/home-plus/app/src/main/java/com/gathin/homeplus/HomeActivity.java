@@ -1471,7 +1471,7 @@ public class HomeActivity extends Activity {
         tile.setClickable(true);
         tile.setContentDescription(title + ", " + platformName(platform));
         tile.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(12)); }
+            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(16)); }
         });
         tile.setClipToOutline(true);
         // Until (or unless) a poster arrives: a deep gradient in the platform's colour, with the title on it.
@@ -1819,13 +1819,13 @@ public class HomeActivity extends Activity {
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(dp(4), 0, 0, 0);
         View dot = new View(this);
-        dot.setBackgroundResource(R.drawable.round_cyan);
+        dot.setVisibility(View.GONE);
         head.addView(dot, new LinearLayout.LayoutParams(dp(6), dp(6)));
         TextView t = new TextView(this);
-        t.setText(title.toUpperCase(Locale.ROOT));
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f);
-        t.setLetterSpacing(0.2f);
-        t.setTextColor(0xFF67E8F9);
+        t.setText(title);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        t.setLetterSpacing(0f);
+        t.setTextColor(0xFFFFFFFF);
         t.setTypeface(getResources().getFont(R.font.outfit_medium));
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tl.setMarginStart(dp(8));
@@ -1934,11 +1934,11 @@ public class HomeActivity extends Activity {
         tile.setFocusable(true);
         tile.setClickable(true);
         tile.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(12)); }
+            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(16)); }
         });
         tile.setClipToOutline(true);
         tile.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[] {colour & 0x00FFFFFF | 0x99000000, 0xFF0A1222}));
+                new int[] {colour & 0x00FFFFFF | 0x66000000, 0xFF23252C}));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, h);
         lp.setMarginEnd(dp(14));
         tile.setLayoutParams(lp);

@@ -1,21 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Deep night blue into black, with a soft teal light at the top left behind the clock. -->
+<!-- Android 14 / Google TV look: a calm near-black with a soft tonal blue-violet glow, no teal or gold wash. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><gradient android:angle="270" android:startColor="#FF1B1C22" android:endColor="#FF0C0D10" /></shape></item>
     <item>
         <shape>
-            <gradient android:angle="315" android:startColor="#FF0E1A2E" android:centerColor="#FF070B14" android:endColor="#FF000000" />
-        </shape>
-    </item>
-    <item>
-        <shape>
-            <gradient android:type="radial" android:gradientRadius="900" android:centerX="0.15" android:centerY="0.05"
-                android:startColor="#3314B8A6" android:endColor="#00000000" />
-        </shape>
-    </item>
-    <item>
-        <shape>
-            <gradient android:type="radial" android:gradientRadius="800" android:centerX="0.95" android:centerY="1.0"
-                android:startColor="#22E9C46A" android:endColor="#00000000" />
+            <gradient android:type="radial" android:gradientRadius="1100" android:centerX="0.2" android:centerY="0.0"
+                android:startColor="#3A5B6BC4" android:endColor="#00000000" />
         </shape>
     </item>
 </layer-list>

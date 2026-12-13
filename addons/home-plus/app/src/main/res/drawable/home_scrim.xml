@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Darker at the top and bottom where the text is; the picture shows through in the middle. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient android:angle="270" android:startColor="#D9060A12" android:centerColor="#8C060A12" android:endColor="#E6060A12" />
+    <gradient android:angle="270" android:startColor="#E60C0D10" android:centerColor="#B30C0D10" android:endColor="#F20C0D10" />
 </shape>

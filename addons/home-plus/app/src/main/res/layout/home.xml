@@ -11,8 +11,8 @@
     <ImageView android:id="@+id/bgB" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:alpha="0" />
     <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/home_scrim" />
     <!-- Futuristic layer: faint grid and corner brackets, and a band of light that sweeps down now and then. -->
-    <com.gathin.homeplus.HudView android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" />
-    <View android:id="@+id/scan" android:layout_width="match_parent" android:layout_height="140dp" android:background="@drawable/scanline" android:importantForAccessibility="no" />
+    <com.gathin.homeplus.HudView android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:importantForAccessibility="no" />
+    <View android:id="@+id/scan" android:layout_width="match_parent" android:layout_height="140dp" android:background="@drawable/scanline" android:visibility="gone" android:importantForAccessibility="no" />
 
     <!-- The page scrolls: the media rows and cards first, the markets, then every app below. -->
     <ScrollView

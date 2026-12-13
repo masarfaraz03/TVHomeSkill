@@ -119,3 +119,11 @@ Every rule below came from the owner. Do not undo one without being asked.
   Focus is white: white fill + dark text on pills/buttons, a 3dp white rim on tiles and cards.
 - Background is a near-black neutral with one soft blue-violet glow (`bg.xml`); HudView grid and scan line are hidden.
 - Row titles are sentence case, white, 11sp, no cyan dot. The 960×540 budget above is unchanged.
+
+### Google TV layout (owner chose "remove them from Home", 2026-12-13) — supersedes the first-screen budget and rows above
+
+- Home is now: slim header (greeting, clock, dates, buttons) → **hero card** (150dp, follows the focused pick: platform,
+  title, tag, picture fading in from the right; `showHero`) → rows Netflix / Indian series / Hollywood / Spotify with
+  larger tiles (picks 132×74, Spotify 200×74, titles 15sp) → Apps below. The page scrolls.
+- **Top stories, Markets and the words pane are no longer on Home** (stories lane never fills, markets forced GONE,
+  words pane INVISIBLE to keep the header spacing). They still show in the screensaver (stories, markets).

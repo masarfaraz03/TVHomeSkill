@@ -76,8 +76,7 @@ public class HomeActivity extends Activity {
     private static final Set<String> HIDDEN = new LinkedHashSet<>(Arrays.asList(
             "com.gathin.homeplus", "com.gathin.tvhome"));
     /** The remote-button helper and TV Agent: put back on when standby or a force stop switched them off. */
-    private static final String[] HELPERS = {"com.gathin.tvhome/.InputKeyService",
-            "com.gathin.tvagent/com.gathin.tvagent.AgentService"};
+    private static final String[] HELPERS = {"com.gathin.tvhome/.InputKeyService"};
 
     private static final long STEP_MS = 7000, STEP_ANIM_MS = 1500, MINUTE_MS = 60_000;
 
@@ -1484,7 +1483,7 @@ public class HomeActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_ASSIST).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (RuntimeException noAssistant) {
-            start(new Intent().setComponent(new ComponentName("com.gathin.tvagent", "com.gathin.tvagent.ListenActivity")));
+            Toast.makeText(this, "No assistant on this TV", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -2153,6 +2152,7 @@ public class HomeActivity extends Activity {
     private void showAppsGrid(List<App> apps, List<String> favs) {
         LinearLayout topRow = findViewById(R.id.appsRow);
         topRow.removeAllViews();
+        topRow.addView(assistantTile());
         for (int i = 0; i < Math.min(14, apps.size()); i++) {
             View cell = gridApp(apps.get(i), favs.contains(apps.get(i).pkg));
             topRow.addView(cell);
@@ -2171,6 +2171,37 @@ public class HomeActivity extends Activity {
             }
             line.addView(gridApp(apps.get(i), favs.contains(apps.get(i).pkg)));
         }
+    }
+
+    /** Google Assistant as the first Apps-row tile: opens the TV's default assistant, same as the mic button. */
+    private View assistantTile() {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setClipChildren(false);
+        FrameLayout tile = baseTile(dp(124), dp(70), 0xFF4285F4);
+        ImageView art = new ImageView(this);
+        try {
+            art.setImageDrawable(getPackageManager().getApplicationIcon("com.google.android.katniss"));
+        } catch (PackageManager.NameNotFoundException e) {
+            art.setImageResource(android.R.drawable.ic_btn_speak_now);
+        }
+        art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        art.setPadding(dp(12), dp(12), dp(12), dp(12));
+        tile.setBackgroundColor(0xFFF1F3F4);
+        tile.addView(art, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        addFrame(tile);
+        tile.setContentDescription("Google Assistant");
+        tile.setOnClickListener(v -> openAssistant());
+        cell.addView(tile);
+        TextView label = new TextView(this);
+        label.setText("Google Assistant");
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        label.setTextColor(0xCCE6FBFF);
+        label.setSingleLine(true);
+        label.setEllipsize(TextUtils.TruncateAt.END);
+        label.setPadding(dp(2), dp(4), dp(14), 0);
+        cell.addView(label, new LinearLayout.LayoutParams(dp(138), ViewGroup.LayoutParams.WRAP_CONTENT));
+        return cell;
     }
 
     private View gridApp(App a, boolean favourite) {

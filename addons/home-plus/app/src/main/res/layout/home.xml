@@ -474,6 +474,7 @@
         <!-- Scroll down for every app: a grid of banners, OK opens, hold OK keeps an app at the top (★). -->
         <TextView
             android:id="@+id/appsHint"
+            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="22dp"
             android:layout_gravity="center_horizontal"
@@ -492,7 +493,7 @@
             android:id="@+id/appsBlock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="10dp"
             android:orientation="vertical"
             android:clipChildren="false">
 
@@ -502,15 +503,8 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <View android:layout_width="6dp" android:layout_height="6dp" android:background="@drawable/round_cyan" />
-                <TextView style="@style/Kicker" android:layout_marginStart="8dp" android:textColor="#FF67E8F9" android:text="Apps" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:textColor="#80E6FBFF"
-                    android:textSize="11sp"
-                    android:text="Hold OK to keep an app at the top" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+                    android:text="All apps" android:textColor="#FFFFFFFF" android:textSize="15sp" android:fontFamily="@font/outfit_medium" />
             </LinearLayout>
 
             <LinearLayout

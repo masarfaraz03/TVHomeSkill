@@ -40,6 +40,9 @@ public class AdhanService extends Service {
     private PowerManager.WakeLock wake;
     /** Something was playing before the adhan: resume it after. */
     private boolean resumeAfter;
+    /** Media volume before the adhan raised it, and what it was raised to; -1 when it was loud enough already. */
+    private int volumeBefore = -1;
+    private int volumeRaised = -1;
 
     /** Started by the alarm. */
     public static class AdhanReceiver extends BroadcastReceiver {
@@ -130,6 +133,7 @@ public class AdhanService extends Service {
         // Give the paused app a moment to fall silent so the adhan starts clean.
         main.postDelayed(() -> {
             if (player == null) return;
+            raiseVolume(prayer);
             player.start();
             Log.e(Fetch.TAG, "adhan playing: " + prayer + (resumeAfter ? " (paused other audio)" : ""));
             main.postDelayed(this::watchForNewPlayers, 1500);
@@ -141,6 +145,27 @@ public class AdhanService extends Service {
             // The panel is a nicety; the adhan plays either way.
         }
         return START_NOT_STICKY;
+    }
+
+    /** A TV left turned down would make the adhan inaudible: lift it to the set minimum, never lower it. */
+    private void raiseVolume(String prayer) {
+        int percent = getResources().getInteger("Fajr".equals(prayer) ? R.integer.adhan_min_volume_fajr
+                : R.integer.adhan_min_volume);
+        int want = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * percent / 100;
+        int now = am.getStreamVolume(AudioManager.STREAM_MUSIC);
+        if (now >= want) return;
+        volumeBefore = now;
+        volumeRaised = want;
+        am.setStreamVolume(AudioManager.STREAM_MUSIC, want, 0);
+    }
+
+    /** Back to the volume from before, unless someone changed it with the remote meanwhile. */
+    private void restoreVolume() {
+        if (volumeBefore < 0 || am == null) return;
+        if (am.getStreamVolume(AudioManager.STREAM_MUSIC) == volumeRaised) {
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, volumeBefore, 0);
+        }
+        volumeBefore = -1;
     }
 
     /**
@@ -207,6 +232,7 @@ public class AdhanService extends Service {
             player.release();
             player = null;
         }
+        restoreVolume();   // before anything resumes
         if (focus != null && am != null) am.abandonAudioFocusRequest(focus);
         // 3. Bring back what the adhan interrupted. PLAY (not play/pause), so an app that already resumed on
         //    regaining focus is left playing.

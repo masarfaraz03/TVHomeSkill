@@ -31,6 +31,7 @@ TV_HOST=192.168.1.50 TV_ADB_BINARY=~/platform-tools/adb addons/home-info/build-a
   button, the remote's Play) is paused again within about a second. A small panel shows Stop, the only way to cut
   it short; Back just hides the panel. An alarm more than 10 minutes late (TV was off) is skipped.
 - Test it now: `adb shell "am broadcast -n 'com.gathin.homeinfo/.AdhanService\$TestReceiver'"` (adb only).
-- Sound: `app/src/main/res/raw/adhan.ogg`, "Beautiful adhan.ogg" from Wikimedia Commons, CC0. Replace the file with
-  any adhan (same name) and reinstall to change it.
+- Sound: `app/src/main/res/raw/adhan.ogg`, "Beautiful adhan.ogg" from Wikimedia Commons, CC0. To use your own, add
+  `adhan_voice.ogg` (all prayers) and optionally `adhan_voice_fajr.ogg` (Fajr, with its extra line) next to it and
+  reinstall. Those two are git-ignored, so a recording without a free licence stays on your machine.
 - Weather: the town from the internet connection (ipwho.is, once a day), then Open-Meteo every 30 minutes, °F.

@@ -121,7 +121,7 @@ public class AdhanService extends Service {
                 .build();
         am.requestAudioFocus(focus);
 
-        player = MediaPlayer.create(this, R.raw.adhan, attrs, am.generateAudioSessionId());
+        player = MediaPlayer.create(this, sound(prayer), attrs, am.generateAudioSessionId());
         if (player == null) {
             stopSelf();
             return START_NOT_STICKY;
@@ -141,6 +141,17 @@ public class AdhanService extends Service {
             // The panel is a nicety; the adhan plays either way.
         }
         return START_NOT_STICKY;
+    }
+
+    /**
+     * The recording for this prayer: the owner's local adhan_voice / adhan_voice_fajr when the build has them (they
+     * are git-ignored), else the bundled CC0 adhan. Looked up by name so the project builds without the local files.
+     */
+    private int sound(String prayer) {
+        int id = 0;
+        if ("Fajr".equals(prayer)) id = getResources().getIdentifier("adhan_voice_fajr", "raw", getPackageName());
+        if (id == 0) id = getResources().getIdentifier("adhan_voice", "raw", getPackageName());
+        return id == 0 ? R.raw.adhan : id;
     }
 
     /**

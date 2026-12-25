@@ -29,3 +29,5 @@ addons/*/app/build/
 addons/*/local.properties
 # personal photo for the Home avatar: never published
 addons/home-plus/app/src/main/assets/avatar.jpg
+# personal adhan recordings: no free licence, never published
+addons/home-info/app/src/main/res/raw/adhan_voice*

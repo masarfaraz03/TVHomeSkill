@@ -23,6 +23,36 @@ public class AdhanActivity extends Activity {
         @Override public void onReceive(Context c, Intent i) { finish(); }
     };
 
+    /** The panel on screen, if any (main thread only). */
+    private static AdhanActivity shown;
+    private boolean covering;
+
+    /** Hides the app behind the panel completely, so it is stopped and not just paused. False when no panel is up. */
+    static boolean cover() {
+        if (shown == null) return false;
+        shown.coverBehind();
+        return true;
+    }
+
+    private void coverBehind() {
+        if (covering || android.os.Build.VERSION.SDK_INT < 30) return;
+        covering = setTranslucent(false);
+        android.util.Log.e(Fetch.TAG, "adhan panel covers the app behind: " + covering);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        shown = this;
+        if (getIntent().getBooleanExtra("cover", false)) coverBehind();
+    }
+
+    @Override
+    protected void onStop() {
+        if (shown == this) shown = null;
+        super.onStop();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -109,8 +139,14 @@ public class AdhanActivity extends Activity {
      */
     @Override
     public void onBackPressed() {
-        if (getIntent().getBooleanExtra("test", false)) stopAdhan();
-        else finish();
+        if (getIntent().getBooleanExtra("test", false)) {
+            stopAdhan();
+            return;
+        }
+        // The covered app would sound again as soon as it is back on screen: go to Home instead.
+        if (covering) startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        finish();
     }
 
     private void stopAdhan() {

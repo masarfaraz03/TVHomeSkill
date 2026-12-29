@@ -41,6 +41,7 @@ public class AdhanService extends Service {
     /** A silent run for checking the panel: no sound, and nothing else on the TV is touched. */
     private boolean silent;
     private AudioManager am;
+    private Intent panel;
     private AudioFocusRequest focus;
     private AudioManager.AudioPlaybackCallback watcher;
     private PowerManager.WakeLock wake;
@@ -49,6 +50,9 @@ public class AdhanService extends Service {
     /** Media volume before the adhan raised it, and what it was raised to; -1 when it was loud enough already. */
     private int volumeBefore = -1;
     private int volumeRaised = -1;
+    /** Once-a-second checks in a row that found another app still sounding, and how often the screen was covered. */
+    private int stubborn;
+    private int covers;
 
     /** Started by the alarm. */
     public static class AdhanReceiver extends BroadcastReceiver {
@@ -153,17 +157,20 @@ public class AdhanService extends Service {
         // Give the paused app a moment to fall silent so the adhan starts clean.
         main.postDelayed(() -> {
             if (player == null) return;
+            // Still sounding after the PAUSE key and the focus request: it will not pause by itself.
+            if (resumeAfter && am.getActivePlaybackConfigurations().size() > 0) coverOthers();
             if (!silent) raiseVolume(prayer);
             player.start();
             Log.e(Fetch.TAG, "adhan playing: " + prayer + (resumeAfter ? " (paused other audio)" : ""));
             if (!silent) main.postDelayed(this::watchForNewPlayers, 1500);
         }, resumeAfter ? 600 : 0);
+        panel = new Intent(this, AdhanActivity.class).putExtra("prayer", prayer)
+                .putExtra("recording", getResources().getResourceEntryName(sound))
+                .putExtra("test", intent != null && intent.getBooleanExtra("test", false))
+                // Clear: a panel left behind when the app was killed would come back without its prayer.
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         try {
-            startActivity(new Intent(this, AdhanActivity.class).putExtra("prayer", prayer)
-                    .putExtra("recording", getResources().getResourceEntryName(sound))
-                    .putExtra("test", intent != null && intent.getBooleanExtra("test", false))
-                    // Clear: a panel left behind when the app was killed would come back without its prayer.
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            startActivity(panel);
         } catch (RuntimeException blocked) {
             // The panel is a nicety; the adhan plays either way.
         }
@@ -232,7 +239,10 @@ public class AdhanService extends Service {
         @Override
         public void run() {
             if (player == null || am == null) return;
-            checkOthers(am.getActivePlaybackConfigurations().size());
+            int active = am.getActivePlaybackConfigurations().size();
+            checkOthers(active);
+            stubborn = active > 1 ? stubborn + 1 : 0;
+            if (stubborn >= 2) coverOthers();
             main.postDelayed(this, 1000);
         }
     };
@@ -242,6 +252,23 @@ public class AdhanService extends Service {
         if (player == null || active <= 1) return;
         Log.e(Fetch.TAG, "adhan: " + (active - 1) + " other player(s) active, pausing");
         silenceOthers();
+    }
+
+    /**
+     * 2b. An app that ignores both the PAUSE key and the focus (StarShare: no media session, plays on) is only paused
+     *     behind the pop-up, not stopped, so it keeps sounding. Hiding it completely stops its screen, which is when
+     *     players fall silent; it comes back when the panel closes.
+     */
+    private void coverOthers() {
+        if (AdhanActivity.cover() || covers >= 3) return;
+        covers++;
+        stubborn = 0;   // give it time to stop before trying again
+        Log.e(Fetch.TAG, "adhan: another app ignores the pause, covering it");
+        try {
+            startActivity(panel.putExtra("cover", true));
+        } catch (RuntimeException blocked) {
+            // Without the panel only the pause key and the focus are left.
+        }
     }
 
     private void silenceOthers() {

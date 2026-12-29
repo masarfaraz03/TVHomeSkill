@@ -6,14 +6,9 @@ settings.
 
 ## What it gives
 
-| Part | App / file | What you see |
-|---|---|---|
-| Debloat | `PROMPT.md`, `tools/disable.sh`, the TV's `examples/<model>/debloat.txt` | Ads, tracking and unused apps disabled (never uninstalled), reversible with `tools/restore.sh` |
-| Home screen | `addons/home-plus` (Home Plus) | No app grid. Clock, Gregorian + Hijri date and the next Islamic day with its calendar date, greeting with the next adhan; round buttons ☰ Apps, 🎙 Assistant, 🕌 Adhan on/off, 🌙 Screensaver, Inputs, Wi-Fi, ⚙ Settings; Top stories (4 at a time, gliding); player card; two Arabic words (one from the Quran); markets strip; Makkah / Madinah / Al-Aqsa pictures crossfading behind it all; apps in a left rail (Left or ☰, Pin, hold OK to keep an app on top) |
-| Screensaver | Home Plus `HomeDream` | After 10 idle minutes (or 🌙): the holy-place pictures behind tiles: date and Hijri calendar, weather + Wi-Fi + prayer times, what is playing, and a large Top stories tile with every headline in full; markets along the bottom |
-| Now playing | `addons/now-playing` | What plays in Spotify/YouTube Music/YouTube: card with ⏮ ⏯ ⏭, a scrolling synced lyric line (LRCLIB), Continue watching with the video's picture; hides one minute after music stops |
-| Today | `addons/home-info` | News (World, India, US, Tech, Geopolitics), USD/INR and chosen stocks, Arabic word of the day and Quran word of the day, weather, prayer times and the adhan at each prayer's start time |
-| Voice (optional) | `addons/tv-agent` | Hold a remote button and speak: opens apps, searches, selects, volume, turns the TV off; works offline, uses Claude only when asked ("Ask Claude …") |
+See the [features](https://github.com/masarfaraz03/TVHomeSkill/blob/main/docs/FEATURES.md),
+[screens](https://github.com/masarfaraz03/TVHomeSkill/blob/main/docs/UI.md) and
+[setup](https://github.com/masarfaraz03/TVHomeSkill/blob/main/docs/SETUP.md) pages on the `main` branch.
 
 ## The personal settings (change these for a new home)
 

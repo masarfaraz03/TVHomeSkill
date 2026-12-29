@@ -36,8 +36,8 @@ addons/home-info/build-and-install.sh
 step "4/6 Home Plus (the home screen and the screensaver)"
 addons/home-plus/build-and-install.sh
 
-step "5/6 Screensaver: Home Plus after 10 idle minutes"
-tv "settings put secure screensaver_components com.gathin.homeplus/.HomeDream; settings put secure screensaver_enabled 1; settings put secure screensaver_activate_on_sleep 1; settings put system screen_off_timeout 600000; echo screensaver-set"
+step "5/6 Screensaver: the prayer calendar after 10 idle minutes"
+tv "settings put secure screensaver_components com.gathin.homeplus/.CalendarDream; settings put secure screensaver_enabled 1; settings put secure screensaver_activate_on_sleep 1; settings put system screen_off_timeout 600000; echo screensaver-set"
 
 if [ "${WITH_AGENT:-0}" = 1 ]; then
   step "6/6 TV Agent (voice assistant; Claude only with permission)"

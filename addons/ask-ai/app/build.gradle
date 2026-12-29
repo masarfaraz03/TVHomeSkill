@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.askai.tv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.askai.tv'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.1'
+        // Never a key here: keys are typed in on the TV and stay on the TV (Store.java).
+        buildConfigField 'String', 'TEST_SERVER', '""'
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        debug {
+            // tools/mock.py on the Mac, seen from the emulator
+            applicationIdSuffix '.debug'
+            buildConfigField 'String', 'TEST_SERVER', '"http://10.0.2.2:8099"'
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            // Sideloaded over adb, never published: signed with the debug key.
+            signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3'   // draws the QR code
+}

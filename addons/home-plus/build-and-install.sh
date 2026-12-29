@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build Home Plus, install it, grant what it needs, and make it the TV's Home. The old launcher (com.gathin.tvhome)
-# stays installed: its InputKeyService still serves the remote's app buttons, and it is the way back.
+# stays installed as the way back; the remote's app buttons are KeyService here now, not its InputKeyService.
 #
 # Usage: TV_HOST=192.168.1.50 addons/home-plus/build-and-install.sh
 #        TV_HOST=192.168.1.50 addons/home-plus/build-and-install.sh --back   # the old launcher as Home again

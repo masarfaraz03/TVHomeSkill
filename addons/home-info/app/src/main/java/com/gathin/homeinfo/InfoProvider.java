@@ -26,6 +26,16 @@ public class InfoProvider extends ContentProvider {
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
         MatrixCursor c = new MatrixCursor(new String[] {"kind", "text"});
         if (getContext() == null) return c;
+        // content://com.gathin.homeinfo/prayers/2027-01-15: the stored times of one day, to check them over adb.
+        java.util.List<String> path = uri.getPathSegments();
+        if (path.size() == 2 && path.get(0).equals("prayers")) {
+            try {
+                java.util.List<String[]> day = Prayers.day(getContext(), java.time.LocalDate.parse(path.get(1)));
+                if (day != null) for (String[] t : day) c.addRow(new Object[] {"prayer", t[0] + "|" + t[1] + "|" + t[2]});
+            } catch (java.time.format.DateTimeParseException ignored) {
+            }
+            return c;
+        }
         SharedPreferences p = Fetch.prefs(getContext());
         try {
             JSONArray news = new JSONArray(p.getString("news", "[]"));
@@ -52,6 +62,7 @@ public class InfoProvider extends ContentProvider {
         }
         String weather = p.getString("weather", "");
         if (!weather.isEmpty()) c.addRow(new Object[] {"weather", weather});
+        Prayers.keepScheduled(getContext());
         // Today's IACC times as "name|begins|iqama", tomorrow's Fajr, and the next adhan.
         java.util.List<String[]> today = Prayers.day(getContext(), java.time.LocalDate.now());
         if (today != null) for (String[] t : today) c.addRow(new Object[] {"prayer", t[0] + "|" + t[1] + "|" + t[2]});
@@ -63,6 +74,7 @@ public class InfoProvider extends ContentProvider {
         c.addRow(new Object[] {"prayer_label", getContext().getString(R.string.prayer_label)});
         boolean on = Prayers.enabled(getContext());
         c.addRow(new Object[] {"adhan_enabled", on ? "1" : "0"});
+        c.addRow(new Object[] {"adhan_test", "1"});   // call("test_adhan") works
         String next = Prayers.next(getContext());
         if (on && !next.isEmpty()) c.addRow(new Object[] {"adhan_next", next});
         c.setNotificationUri(getContext().getContentResolver(), ITEMS);
@@ -70,7 +82,12 @@ public class InfoProvider extends ContentProvider {
         return c;
     }
 
-    /** call("set_adhan", "1" or "0"): Home's adhan switch. */
+    private static final String HOME = "com.gathin.homeplus";
+
+    /**
+     * call("set_adhan", "1" or "0"): Home's adhan switch.
+     * call("test_adhan"): plays the adhan once now; "started" false with a "reason" (playing or prayer) when it may not.
+     */
     @Override
     public android.os.Bundle call(String method, String arg, android.os.Bundle extras) {
         android.os.Bundle out = new android.os.Bundle();
@@ -78,6 +95,13 @@ public class InfoProvider extends ContentProvider {
             Prayers.setEnabled(getContext(), "1".equals(arg));
             getContext().getContentResolver().notifyChange(ITEMS, null);
             out.putBoolean("enabled", Prayers.enabled(getContext()));
+        }
+        if ("test_adhan".equals(method) && getContext() != null) {
+            // Sounds on the TV, so only Home may ask (getCallingPackage is checked by the system against the caller).
+            if (!HOME.equals(getCallingPackage())) throw new SecurityException("test_adhan is for " + HOME);
+            String no = AdhanService.startTest(getContext());
+            out.putBoolean("started", no == null);
+            if (no != null) out.putString("reason", no);
         }
         return out;
     }

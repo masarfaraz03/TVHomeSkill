@@ -11,10 +11,11 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** A small panel while the adhan plays: the prayer's name and a Stop button. Back hides the panel; the adhan plays on. */
+/** The panel while the adhan plays: the prayer's name, a guide that follows the voice (AdhanGuide) and a Stop button. Back hides the panel; the adhan plays on. */
 public class AdhanActivity extends Activity {
     static final String CLOSE = "com.gathin.homeinfo.ADHAN_DONE";
 
@@ -52,26 +53,64 @@ public class AdhanActivity extends Activity {
         stop.setOnClickListener(v -> stopAdhan());
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.topMargin = Math.round(16 * d);
-        panel.addView(kicker);
-        panel.addView(arabic);
-        panel.addView(name);
-        panel.addView(stop, lp);
+        // The guide follows the bundled recording; without one for it, the small panel stays as it was.
+        AdhanGuide guide = AdhanGuide.create(this, getIntent().getStringExtra("recording"));
+        int percent = Math.max(50, Math.min(90, getResources().getInteger(R.integer.adhan_panel_percent)));
+        if (guide != null) {
+            // A pop-up over the app on screen, sized by adhan_panel_percent. The guide fills it; the title and Stop lie
+            // on its empty top left, clear of the caller's column.
+            float k = percent / 100f * 960 / AdhanGuide.WIDTH;
+            panel.setPadding(0, 0, 0, 0);
+            bg.setColor(0xFF0B1A14);
+            LinearLayout head = new LinearLayout(this);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            kicker.setText("ADHAN · " + getIntent().getStringExtra("prayer") + " · " + getString(R.string.prayer_label));
+            kicker.setGravity(Gravity.START);
+            kicker.setLetterSpacing(0.12f);
+            stop.setPadding(Math.round(20 * d), Math.round(5 * d), Math.round(20 * d), Math.round(5 * d));
+            head.addView(kicker, new LinearLayout.LayoutParams(0, -2, 1));
+            head.addView(stop);
+            FrameLayout all = new FrameLayout(this);
+            all.addView(guide, new FrameLayout.LayoutParams(-1, -1));
+            FrameLayout.LayoutParams hlp = new FrameLayout.LayoutParams(-1, -2);
+            hlp.setMargins(Math.round(22 * d * k), Math.round(10 * d * k), Math.round((AdhanGuide.COLUMN + 18) * d * k), 0);
+            all.addView(head, hlp);
+            panel.addView(all, new LinearLayout.LayoutParams(-1, -1));
+        } else {
+            panel.addView(kicker);
+            panel.addView(arabic);
+            panel.addView(name);
+            panel.addView(stop, lp);
+        }
         setContentView(panel);
 
         Window w = getWindow();
         w.setBackgroundDrawableResource(android.R.color.transparent);
-        w.setLayout(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT);
-        w.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        w.getAttributes().y = Math.round(60 * d);
-        w.addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
-        registerReceiver(done, new IntentFilter(CLOSE));
+        android.util.DisplayMetrics screen = new android.util.DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(screen);
+        if (guide == null) w.setLayout(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT);
+        else w.setLayout(screen.widthPixels * percent / 100, screen.heightPixels * percent / 100);
+        w.setGravity(guide == null ? Gravity.TOP | Gravity.CENTER_HORIZONTAL : Gravity.CENTER);
+        if (guide == null) w.getAttributes().y = Math.round(60 * d);
+        if (guide != null) w.setDimAmount(0.3f);   // the app behind stays easy to see
+        w.addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {   // required there; the TV is older
+            registerReceiver(done, new IntentFilter(CLOSE), RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(done, new IntentFilter(CLOSE));
+        }
         stop.requestFocus();
     }
 
-    /** Back only closes the panel; the adhan plays on to the end. The Stop button is the one way to cut it short. */
+    /**
+     * Back only closes the panel; the adhan plays on to the end, and the Stop button is the one way to cut it short.
+     * A test started from Home is the exception: Back ends it too.
+     */
     @Override
     public void onBackPressed() {
-        finish();
+        if (getIntent().getBooleanExtra("test", false)) stopAdhan();
+        else finish();
     }
 
     private void stopAdhan() {

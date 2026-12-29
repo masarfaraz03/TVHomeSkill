@@ -1,0 +1,58 @@
+# Mosque photos of the calendar screensaver, from Wikimedia Commons, cut to 16:9 and made smaller.
+# file|name|place|photographer|licence|source page|original size
+uzungol.jpg|Uzungöl Mosque|Uzungöl, Trabzon, Türkiye|Alfinkedisi|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Uzungöl_(8).jpg|4561x3040
+dome-of-the-rock.jpg|Dome of the Rock|Jerusalem, Palestine|Godot13|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Jerusalem-2013-Temple_Mount-Dome_of_the_Rock_&_Chain.jpg|10264x6833
+nabawi.jpg|Al-Masjid an-Nabawi|Madinah, Saudi Arabia|King Eliot|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Masjid_e_Nabawi_Courtyard_Umbrellas.jpg|4608x3456
+blue-mosque-dusk.jpg|Sultan Ahmed Mosque|Istanbul, Türkiye|Benh LIEU SONG (Flickr)|CC BY-SA 3.0|https://commons.wikimedia.org/wiki/File:Blue_Mosque_Courtyard_Dusk_Wikimedia_Commons.jpg|7937x5580
+brunei.jpg|Sultan Omar Ali Saifuddin Mosque|Bandar Seri Begawan, Brunei|sam garza from Los Angeles, USA|CC BY 2.0|https://commons.wikimedia.org/wiki/File:Sultan_Omar_Ali_Saifuddin_Mosque_02.jpg|3933x2622
+kota-kinabalu.jpg|Kota Kinabalu City Mosque|Kota Kinabalu, Sabah, Malaysia|CEphoto, Uwe Aranas|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:KotaKinabalu_Sabah_CityMosque-00.jpg|6637x4425
+crystal.jpg|Crystal Mosque|Kuala Terengganu, Malaysia|Dlinemedia|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Crystal_Mosque_in_terrenganu.jpg|7767x4359
+badshahi.jpg|Badshahi Mosque|Lahore, Pakistan|Fassifarooq|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Badshahi_Mosque,_Lahore_I.jpg|5184x3456
+jama-delhi.jpg|Jama Masjid|Delhi, India|Jakub Hałun|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:20191203_Wielki_Meczet_w_Delhi_0700_6459_DxO.jpg|5605x3726
+hagia-sophia.jpg|Hagia Sophia Grand Mosque|Istanbul, Türkiye|Arild Vågen|CC BY-SA 3.0|https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg|5514x3681
+taj-mosque.jpg|Taj Mahal Mosque|Agra, India|Mahi zahidi|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Taj_Mahal_mosque_agra.jpg|5752x3866
+ortakoy.jpg|Ortaköy Mosque|Istanbul, Türkiye|Ank Kumar|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Ortaköy_Mosque_or_Büyük_Mecidiye_Camii_(Grand_Imperial_Mosque_of_Sultan_Abdülmecid)_in_Beşiktaş,_Istanbul,_Türkiye_(Ank_Kumar,_Infosys_Limited)_05.jpg|6000x4000
+muscat.jpg|Sultan Qaboos Grand Mosque|Muscat, Oman|Francesco Bini|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Muscat,_moschea_del_sultano_qaboos,_cortile_01.jpg|6384x4212
+umayyad.jpg|Umayyad Mosque|Damascus, Syria|Vyacheslav Argenberg|CC BY 4.0|https://commons.wikimedia.org/wiki/File:The_Umayyad_Mosque,_Courtyard,_Damascus,_Syria.jpg|4000x3000
+registan.jpg|Registan Square|Samarkand, Uzbekistan|Kraftabbas|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Самарканд._Площадь-Регистан.jpg|4814x2856
+shah-alam.jpg|Sultan Salahuddin Abdul Aziz Shah Mosque|Shah Alam, Malaysia|Adznee Abas|CC BY 2.0|https://commons.wikimedia.org/wiki/File:MSSAS_Shah_Alam.jpg|4507x3010
+blue-mosque.jpg|Sultan Ahmed Mosque|Istanbul, Türkiye|Moonik|CC BY-SA 3.0|https://commons.wikimedia.org/wiki/File:Exterior_of_Sultan_Ahmed_I_Mosque_in_Istanbul,_Turkey_002.jpg|4238x2766
+aqsa-view.jpg|Al-Aqsa Mosque Compound|Jerusalem, Palestine|Godot13|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Jerusalem-2013(2)-View_of_the_Dome_of_the_Rock_&_Temple_Mount_02.jpg|7500x4133
+nasir-molk.jpg|Nasir ol-Molk Mosque|Shiraz, Iran|Hesam.montazeri|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:مسجد_نصیرالملک_در_شیراز.jpg|6000x4000
+nasir-molk-windows.jpg|Nasir ol-Molk Mosque|Shiraz, Iran|Diego Delso|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Mezquita_de_Nasirolmolk,_Shiraz,_Irán,_2016-09-24,_DD_66-68_HDR.jpg|6564x4405
+shah-portal.jpg|Shah Mosque|Isfahan, Iran|Diego Delso|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Mezquita_Shah,_Isfahán,_Irán,_2016-09-20,_DD_64.jpg|7082x4770
+shah-iwan.jpg|Shah Mosque|Isfahan, Iran|Skot|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Shah_Mosque_(Isfahan,_Iran)_2013_02.jpg|4763x3175
+shah-dome.jpg|Shah Mosque|Isfahan, Iran|Skot|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Shah_Mosque_(Isfahan,_Iran)_2013_03.jpg|4896x3264
+wazir-khan.jpg|Wazir Khan Mosque|Lahore, Pakistan|Shahzaib Damn Cruze|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Wazir_Khan_Mosque_2018.jpg|5150x2896
+faisal.jpg|Faisal Mosque|Islamabad, Pakistan|Marsmux|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:National_Faisal_Mosque_Islamabad.jpg|4377x2918
+faisal-sunset.jpg|Faisal Mosque|Islamabad, Pakistan|Tahsin Shah|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:King_Faisal_Mosque.jpg|5624x3600
+thatta.jpg|Shah Jahan Mosque|Thatta, Pakistan|Sadiasarfraz|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Shah_Jahan_Mosque,_Thatta.JPG|4928x3264
+thatta-arches.jpg|Shah Jahan Mosque|Thatta, Pakistan|Rohaan Bhatti|CC BY-SA 3.0|https://commons.wikimedia.org/wiki/File:Shah_Jahan_Mosque,_Thatta_(Inside_view).JPG|5184x3456
+kairouan.jpg|Great Mosque of Kairouan|Kairouan, Tunisia|Elena Tatiana Chis|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Kairouan_-_inner_view.jpg|5820x2329
+kairouan-hall.jpg|Great Mosque of Kairouan|Kairouan, Tunisia|Dennis G. Jarvis|CC BY-SA 2.0|https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Kairouan,_prayer_hall.jpg|4385x2996
+muhammad-ali.jpg|Mosque of Muhammad Ali|Cairo, Egypt|ولاء|Public domain|https://commons.wikimedia.org/wiki/File:Mosque_of_Muhammad_Ali,_Cairo2026_46.jpg|4032x3024
+azhar.jpg|Al-Azhar Mosque|Cairo, Egypt|R Prazeres|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Al-Azhar_Mosque_(R_Prazeres_2019)_DSCF4364.jpg|4000x3000
+ibn-tulun.jpg|Mosque of Ibn Tulun|Cairo, Egypt|Berthold Werner|CC BY 3.0|https://commons.wikimedia.org/wiki/File:Kairo_Ibn_Tulun_Moschee_BW_0.jpg|7190x2161
+sultan-hassan.jpg|Sultan Hassan Mosque|Cairo, Egypt|Hassan Hamdy wahidy|Public domain|https://commons.wikimedia.org/wiki/File:Sultan_Hassan_Mosque,_Cairo,_Egypt_05.jpg|4032x3024
+camlica-dusk.jpg|Grand Çamlıca Mosque|Istanbul, Türkiye|Oumaima Loudini|CC BY 4.0|https://commons.wikimedia.org/wiki/File:Grand_Çamlıca_Mosque.jpg|4000x2252
+camlica-dome.jpg|Grand Çamlıca Mosque|Istanbul, Türkiye|Mondo79 from Freiburg, Germany|CC BY 2.0|https://commons.wikimedia.org/wiki/File:Çamlıca_Mosque,_Istanbul_Interiror.jpg|4896x3264
+camlica.jpg|Grand Çamlıca Mosque|Istanbul, Türkiye|Mohemedşebir Farook|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Büyük_Çamlıca_Camii.jpg|4608x3456
+jumeirah.jpg|Jumeirah Mosque|Dubai, United Arab Emirates|ZI Jony|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Jumeirah_Mosque_Front_View_3.jpg|4080x3060
+singapore.jpg|Sultan Mosque|Singapore|Johan Jönsson (Julle)|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Masjid_Sultan,_Singapore.jpg|4624x3468
+ubudiah.jpg|Ubudiah Mosque|Kuala Kangsar, Malaysia|Mszf 92|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Masjid_Ubudiah,_Kuala_Kangsar.JPG|4608x3072
+federal.jpg|Federal Territory Mosque|Kuala Lumpur, Malaysia|CEphoto, Uwe Aranas|CC BY-SA 3.0|https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_Malaysia_Federal-Territory-Mosque-01.jpg|4877x3484
+zahir.jpg|Zahir Mosque|Alor Setar, Malaysia|Sham Hardy|CC BY-SA 2.0|https://commons.wikimedia.org/wiki/File:Masjid_Zahir.jpg|3888x2592
+tuanku-mizan.jpg|Tuanku Mizan Zainal Abidin Mosque|Putrajaya, Malaysia|CEphoto, Uwe Aranas|CC BY-SA 3.0|https://commons.wikimedia.org/wiki/File:Putrajaya_Malaysia_Tuanku-Mizan-Zainal-Abidin-Mosque-06.jpg|5760x3840
+baiturrahman.jpg|Baiturrahman Grand Mosque|Banda Aceh, Indonesia|Si_Gam|CC BY-SA 3.0|https://commons.wikimedia.org/wiki/File:Meuseujid_Raya_Baiturrahman_.jpg|4208x2368
+grozny.jpg|Akhmad Kadyrov Mosque|Grozny, Russia|Vyacheslav Argenberg|CC BY 4.0|https://commons.wikimedia.org/wiki/File:Akhmad_Kadyrov_Mosque_at_night,_Grozny,_Chechnya,_Russia.jpg|6000x4000
+grozny-hall.jpg|Akhmad Kadyrov Mosque|Grozny, Russia|Vyacheslav Argenberg|CC BY 4.0|https://commons.wikimedia.org/wiki/File:Grozny,_Russia,_Akhmad_Kadyrov_Mosque,_Hall.jpg|6000x4000
+lotfollah.jpg|Sheikh Lotfollah Mosque|Isfahan, Iran|Amirpashaei|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Sheikh_Lotfollah_Mosque2,_Isfahan,_Iran.jpg|8445x6043
+lotfollah-night.jpg|Sheikh Lotfollah Mosque|Isfahan, Iran|Yare zaman2000|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Sheikh_Lotfollah_Mosque_in_night.jpg|5662x3821
+haram.jpg|Al-Masjid al-Haram|Makkah, Saudi Arabia|Ariandra 03|CC BY-SA 3.0|https://commons.wikimedia.org/wiki/File:Mecca.JPG|4608x3456
+hassan-ii.jpg|Hassan II Mosque|Casablanca, Morocco|Signaling dogs|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Inside_the_Masjid.jpg|4096x2304
+yazd.jpg|Jameh Mosque of Yazd|Yazd, Iran|Diego Delso|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Mezquita_del_Viernes,_Yazd,_Irán,_2016-09-21,_DD_15.jpg|5989x4194
+kalyan.jpg|Kalyan Minaret|Bukhara, Uzbekistan|Bgag|CC0|https://commons.wikimedia.org/wiki/File:Kalan_Minaret_02.jpg|4657x3105
+nabawi-hall.jpg|Al-Masjid an-Nabawi|Madinah, Saudi Arabia|King Eliot|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Masjid_e_Nabawi_Interior_2.jpg|4608x3456
+muscat-outside.jpg|Sultan Qaboos Grand Mosque|Muscat, Oman|Francesco Bini|CC BY-SA 4.0|https://commons.wikimedia.org/wiki/File:Muscat,_moschea_del_sultano_qaboos,_esterno_01.jpg|7108x4344
+putra-dome.jpg|Putra Mosque|Putrajaya, Malaysia|CEphoto, Uwe Aranas|CC BY-SA 3.0|https://commons.wikimedia.org/wiki/File:Putrajaya_Malaysia_Putra-Mosque-06.jpg|4888x3311
+suleymaniye.jpg|Süleymaniye Mosque|Istanbul, Türkiye|Arild Vågen|CC BY-SA 3.0|https://commons.wikimedia.org/wiki/File:Süleymaniye_Mosque_February_2013_01.jpg|6008x4408

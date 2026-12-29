@@ -18,6 +18,9 @@ android {
         versionName '1.0'
         // Optional YouTube Data API key for hero trailers: youtube.api.key=... in addons/home-plus/local.properties (git-ignored).
         buildConfigField 'String', 'YOUTUBE_API_KEY', '"' + localProps.getProperty('youtube.api.key', '') + '"'
+        // The stocks view's holdings (StocksActivity): private, so only ever in local.properties. Empty: no stocks view.
+        buildConfigField 'String', 'HOLDINGS', '"' + localProps.getProperty('stocks.holdings', '') + '"'
+        buildConfigField 'String', 'HOLDINGS_AS_OF', '"' + localProps.getProperty('stocks.holdings.asof', '') + '"'
     }
 
     buildFeatures {

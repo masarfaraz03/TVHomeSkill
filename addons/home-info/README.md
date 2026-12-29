@@ -25,12 +25,23 @@ TV_HOST=192.168.1.50 TV_ADB_BINARY=~/platform-tools/adb addons/home-info/build-a
 - Times come from the IACC (Islamic Association of Collin County, Plano) website's monthly table,
   `planomasjid.org/monthly-prayer-schedule-<year>/` (this month and next, refreshed daily). Begins and iqamah times
   for Fajr, Dhuhr, Asr, Maghrib and Isha, plus Sunrise.
-- The adhan plays at each prayer's **start (Begins) time**, all five prayers, from one exact alarm that is set again
-  after every adhan and after a reboot. Nothing else plays until it ends: whatever was playing is paused first (media
+- The adhan plays at each prayer's **start (Begins) time**, all five prayers, from exact alarms for today and the next
+  two days, set again after every adhan, after a reboot and whenever Home reads the times. A TV switched off with
+  the power button cannot start the app, so an adhan in that time is not played; the later ones still are. Nothing else plays until it ends: whatever was playing is paused first (media
   PAUSE key plus exclusive audio focus) and resumed after, and anything started during the adhan (a shortcut
   button, the remote's Play) is paused again within about a second. A small panel shows Stop, the only way to cut
   it short; Back just hides the panel. An alarm more than 10 minutes late (TV was off) is skipped.
+- The IACC site shows the new year's months on an older year's page, so older pages are tried until one's heading matches.
+  A failed try waits an hour and the stored times stay. One day's stored times:
+  `adb shell content query --uri content://com.gathin.homeinfo/prayers/2027-01-15`.
+- `network_security_config.xml` trusts one more public root, for planomasjid.org only: Android 11 does not carry it.
 - Test it now: `adb shell "am broadcast -n 'com.gathin.homeinfo/.AdhanService\$TestReceiver'"` (adb only).
+  Add `--ez silent true` to see the panel without sound, `--es prayer Fajr` for the Fajr recording.
+- Learning guide: the panel follows the recording: the phrase being called, a line for how high the voice is (high,
+  normal, low) and a boy whose mouth opens with it. The line is that muezzin's melody, measured from the recording into
+  `app/src/main/assets/guide_<recording>.json`; a recording without such a file gets the plain small panel. The rules
+  shown come from the sources named in `AdhanGuide.java`. Size: `adhan_panel_percent` in `theme_settings.xml`. The boy is
+  drawn by `tools/adhan_boy.py` (needs Chrome): `uv run --with pillow python tools/adhan_boy.py app/src/main/res/drawable-nodpi 660`.
 - Volume: a TV turned down low is raised for the adhan only, to `adhan_min_volume` (`adhan_min_volume_fajr` for Fajr) in
   `theme_settings.xml`, and put back after.
 - Sound: `app/src/main/res/raw/adhan.ogg`, "Beautiful adhan.ogg" from Wikimedia Commons, CC0. To use your own, add

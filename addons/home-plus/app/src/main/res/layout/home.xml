@@ -32,7 +32,7 @@
         android:paddingStart="64dp"
         android:paddingEnd="48dp"
         android:paddingTop="10dp"
-        android:paddingBottom="0dp"
+        android:paddingBottom="24dp"
         android:clipChildren="false"
         android:clipToPadding="false">
 
@@ -109,7 +109,8 @@
                 <TextView android:id="@+id/btnApps" style="@style/RoundButton" android:visibility="gone" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="☰" android:contentDescription="Apps" />
                 <TextView android:id="@+id/btnAssistant" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🎙" android:contentDescription="Assistant" />
                 <TextView android:id="@+id/btnAdhan" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🕌" android:contentDescription="Adhan on" />
-                <TextView android:id="@+id/btnDream" style="@style/RoundButton" android:visibility="gone" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🌙" android:contentDescription="Start screensaver" />
+                <TextView android:id="@+id/btnDream" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🗓" android:contentDescription="Prayer calendar" />
+                <TextView android:id="@+id/btnAdhanTest" style="@style/RoundButton" android:visibility="gone" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="🔊" android:contentDescription="Test the Azaan" />
                 <TextView android:id="@+id/btnCast" style="@style/Pill" android:layout_height="34dp" android:layout_marginStart="8dp" android:paddingStart="14dp" android:paddingEnd="14dp" android:textSize="13sp" android:text="📲 Cast" android:contentDescription="Mirror a phone or computer" />
                 <TextView android:id="@+id/btnInputs" style="@style/Pill" android:layout_height="34dp" android:layout_marginStart="8dp" android:paddingStart="14dp" android:paddingEnd="14dp" android:textSize="13sp" android:text="Inputs" />
                 <TextView android:id="@+id/btnWifi" style="@style/RoundButton" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="8dp" android:layout_marginEnd="0dp" android:textSize="14sp" android:text="📶" android:contentDescription="Wi-Fi" />
@@ -212,11 +213,108 @@
             android:orientation="horizontal" android:layout_marginTop="8dp" android:layout_marginBottom="2dp"
             android:visibility="gone" />
 
+        <!-- Markets: USD/INR and the NSE holdings against yesterday's close, green up, red down, each followed by its
+             latest headline; the whole strip runs right to left, round and round. Under the prayer times, so it shows on the first screen. -->
+        <LinearLayout
+            android:id="@+id/markets"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/marketsLabel"
+                style="@style/Kicker"
+                android:background="@drawable/ticker_fade"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:textColor="#FF67E8F9"
+                android:text="Markets" />
+
+            <HorizontalScrollView
+                android:id="@+id/tickerScroll"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:scrollbars="none"
+                android:overScrollMode="never"
+                android:focusable="false"
+                android:descendantFocusability="blocksDescendants"
+                android:fadingEdgeLength="40dp"
+                android:requiresFadingEdge="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/marketItems"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+        </LinearLayout>
+
+        <!-- My stocks: each holding's price, change, day gain and overall P/L, then the sum of all (HomeActivity.showStocks). -->
+        <LinearLayout
+            android:id="@+id/stocksCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/card"
+            android:orientation="horizontal"
+            android:baselineAligned="false"
+            android:paddingStart="22dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="8dp"
+            android:focusable="true"
+            android:clickable="true"
+            android:descendantFocusability="blocksDescendants"
+            android:visibility="gone" />
+
+        <!-- US stocks with the gap to each open sell order (HomeActivity.showUsStocks). -->
+        <LinearLayout
+            android:id="@+id/usCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:paddingStart="22dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="7dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone" />
+
+        <!-- Cricket: India, IPL and other notable matches (HomeActivity.showCricket). -->
+        <LinearLayout
+            android:id="@+id/cricketCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/card"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:baselineAligned="false"
+            android:paddingStart="22dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="7dp"
+            android:visibility="gone" />
+
         <!-- Android 14 / Google TV hero: the focused pick, large, with its picture fading in from the right. -->
         <FrameLayout
             android:id="@+id/hero"
             android:layout_width="match_parent"
-            android:layout_height="210dp"
+            android:layout_height="150dp"
             android:layout_marginTop="6dp"
             android:layout_marginBottom="8dp"
             android:background="#FF262830">
@@ -256,7 +354,7 @@
         </FrameLayout>
 
         <!-- Google TV style Apps row: the first apps (favourites first), right under the hero. -->
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+        <TextView android:id="@+id/appsTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
             android:text="Apps" android:textColor="#FFFFFFFF" android:textSize="15sp" android:fontFamily="@font/outfit_medium" />
         <HorizontalScrollView
             android:layout_width="match_parent"
@@ -268,21 +366,8 @@
             android:fadingEdgeLength="36dp"
             android:requiresFadingEdge="horizontal">
             <LinearLayout android:id="@+id/appsRow" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:orientation="horizontal" android:clipChildren="false" android:paddingStart="4dp" android:paddingTop="4dp" />
+                android:orientation="horizontal" android:clipChildren="false" android:clipToPadding="false" android:paddingStart="4dp" android:paddingTop="9dp" />
         </HorizontalScrollView>
-
-        <!-- Continue watching: the apps used most recently. Hidden until there is something to show. -->
-        <LinearLayout android:id="@+id/recentBlock" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="vertical" android:layout_marginTop="10dp" android:visibility="gone">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
-                android:text="Continue watching" android:textColor="#FFFFFFFF" android:textSize="15sp" android:fontFamily="@font/outfit_medium" />
-            <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:scrollbars="none" android:overScrollMode="never" android:clipChildren="false" android:clipToPadding="false"
-                android:fadingEdgeLength="36dp" android:requiresFadingEdge="horizontal">
-                <LinearLayout android:id="@+id/recentRow" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:clipChildren="false" android:paddingStart="4dp" android:paddingTop="4dp" />
-            </HorizontalScrollView>
-        </LinearLayout>
 
         <!-- Media rows, built in code: top stories with pictures (gliding left to right), then three rows of picks
              (Netflix India Top 10, Indian series on Prime Video and YouTube, Hollywood greats; right to left). Every row
@@ -295,54 +380,6 @@
             android:layout_marginTop="0dp"
             android:orientation="vertical"
             android:clipChildren="false" />
-
-        <!-- Markets: USD/INR and the NSE holdings against yesterday's close, green up, red down, each followed by its
-             latest headline; the whole strip runs right to left, round and round. -->
-        <LinearLayout
-            android:id="@+id/markets"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/card"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:visibility="gone">
-
-            <TextView
-                style="@style/Kicker"
-                android:background="@drawable/ticker_fade"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:textColor="#FF67E8F9"
-                android:text="Markets" />
-
-            <HorizontalScrollView
-                android:id="@+id/tickerScroll"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:scrollbars="none"
-                android:overScrollMode="never"
-                android:focusable="false"
-                android:descendantFocusability="blocksDescendants"
-                android:fadingEdgeLength="40dp"
-                android:requiresFadingEdge="horizontal">
-
-                <LinearLayout
-                    android:id="@+id/marketItems"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
-        </LinearLayout>
 
         <!-- The player card (only while something plays or a video can be resumed), under the markets. The headlines
              board is hidden: the Top stories row at the top took its place. -->
@@ -530,23 +567,31 @@
             android:textSize="9.5sp"
             android:fontFamily="@font/outfit_medium" />
 
+    </LinearLayout>
+    </ScrollView>
+
+    <!-- Every app, or the ones used most recently, opened by the last two tiles of the Apps row; Back goes back to Home. -->
+    <ScrollView
+        android:id="@+id/appsPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg"
+        android:scrollbars="none"
+        android:overScrollMode="never"
+        android:visibility="gone">
+
         <LinearLayout
-            android:id="@+id/appsBlock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
             android:orientation="vertical"
-            android:clipChildren="false">
+            android:paddingStart="64dp"
+            android:paddingEnd="48dp"
+            android:paddingTop="24dp"
+            android:clipChildren="false"
+            android:clipToPadding="false">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
-                    android:text="All apps" android:textColor="#FFFFFFFF" android:textSize="15sp" android:fontFamily="@font/outfit_medium" />
-            </LinearLayout>
+            <TextView android:id="@+id/appsPanelTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp"
+                android:text="All apps" android:textColor="#FFFFFFFF" android:textSize="20sp" android:fontFamily="@font/outfit_medium" />
 
             <LinearLayout
                 android:id="@+id/appsGrid"
@@ -556,8 +601,17 @@
                 android:paddingBottom="24dp"
                 android:orientation="vertical"
                 android:clipChildren="false" />
+
+            <LinearLayout
+                android:id="@+id/recentGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:paddingBottom="24dp"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:clipChildren="false" />
         </LinearLayout>
-    </LinearLayout>
     </ScrollView>
 
     <!-- Where the apps are: a slim line and the word set quietly beneath it. Decoration only, never focused. -->

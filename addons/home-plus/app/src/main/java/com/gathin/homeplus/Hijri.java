@@ -75,6 +75,11 @@ final class Hijri {
         cachedFor = now;
     }
 
+    /** "Rajab" for 7. */
+    static String monthName(int month) {
+        return MONTHS[month - 1];
+    }
+
     /** "Sat 16th Jan": the Gregorian day the Islamic date falls on (by the same calendar and adjustment). */
     static String calendarDay(LocalDate d) {
         int n = d.getDayOfMonth();

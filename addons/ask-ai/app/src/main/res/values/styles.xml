@@ -1,0 +1,13 @@
+<resources>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/bg</item>
+        <item name="android:colorAccent">#FFE9B15B</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+    <style name="Panel" parent="App">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+    <string name="press">Lets Ask AI press a button in another app when you say its name. It shows what it is about to press, Back stops it, and it asks for OK before anything that may cost money or can\'t be undone. Nothing on the screen is sent anywhere.</string>
+</resources>

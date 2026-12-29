@@ -272,7 +272,7 @@ public class HomeDream extends DreamService {
                 showWeather(weatherRow);
                 if (lb != null) ((TextView) findViewById(R.id.dPrayerLabel)).setText((lb + " prayer times").toUpperCase(Locale.ROOT));
                 showPrayers(times, tf);
-                showMarkets(stocks);
+                showMarkets(HomeOptions.MARKET ? stocks : new ArrayList<>());
                 if (!heads.equals(headlines)) {
                     headlines.clear();
                     headlines.addAll(heads);

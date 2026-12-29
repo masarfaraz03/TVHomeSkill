@@ -31,3 +31,5 @@ addons/*/local.properties
 addons/home-plus/app/src/main/assets/avatar.jpg
 # personal adhan recordings: no free licence, never published
 addons/home-info/app/src/main/res/raw/adhan_voice*
+# Quran recitations: the reciter's copyright, for personal use only, never published
+addons/home-plus/app/src/main/assets/calendar/audio/

@@ -34,6 +34,12 @@ public class AdhanService extends Service {
     static final String STOP = "com.gathin.homeinfo.STOP_ADHAN";
     private final Handler main = new Handler(Looper.getMainLooper());
     private MediaPlayer player;
+    /** The player for the guide in the panel (same process, main thread). */
+    private static volatile MediaPlayer playing;
+    /** A test may start only this many minutes clear of a prayer; the longest recording is under three. */
+    private static final int TEST_CLEAR_MINUTES = 5;
+    /** A silent run for checking the panel: no sound, and nothing else on the TV is touched. */
+    private boolean silent;
     private AudioManager am;
     private AudioFocusRequest focus;
     private AudioManager.AudioPlaybackCallback watcher;
@@ -60,6 +66,7 @@ public class AdhanService extends Service {
 
     /**
      * Plays the adhan now, for testing: adb shell am broadcast -n com.gathin.homeinfo/.AdhanService\$TestReceiver
+     * With --ez silent true it shows the panel and guide without a sound.
      * Guarded by the DUMP permission in the manifest, so only adb (and the system) can send it.
      */
     public static class TestReceiver extends BroadcastReceiver {
@@ -67,8 +74,17 @@ public class AdhanService extends Service {
         public void onReceive(Context ctx, Intent intent) {
             String prayer = intent.getStringExtra("prayer");
             ctx.startForegroundService(new Intent(ctx, AdhanService.class)
-                    .putExtra("prayer", prayer == null ? "Test" : prayer));
+                    .putExtra("prayer", prayer == null ? "Test" : prayer)
+                    .putExtra("silent", intent.getBooleanExtra("silent", false)));
         }
+    }
+
+    /** Plays the adhan once for Home's test button; the alarms are not touched. Null when started, else why not. */
+    static String startTest(Context ctx) {
+        if (playing != null) return "playing";
+        if (Prayers.near(ctx, TEST_CLEAR_MINUTES)) return "prayer";
+        ctx.startForegroundService(new Intent(ctx, AdhanService.class).putExtra("prayer", "Test").putExtra("test", true));
+        return null;
     }
 
     /** Puts the next alarm back after a reboot. */
@@ -115,36 +131,52 @@ public class AdhanService extends Service {
 
         // 1. Pause what is playing now, both ways: the PAUSE key reaches the active media session, exclusive focus
         //    reaches apps that only follow focus. Nothing may duck under the adhan.
-        resumeAfter = am.isMusicActive();
+        silent = intent != null && intent.getBooleanExtra("silent", false);
+        resumeAfter = !silent && am.isMusicActive();
         if (resumeAfter) mediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE);
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
                 .setAudioAttributes(attrs)
                 .setWillPauseWhenDucked(true)
                 .setOnAudioFocusChangeListener(onFocus, main)
                 .build();
-        am.requestAudioFocus(focus);
+        if (!silent) am.requestAudioFocus(focus);
 
-        player = MediaPlayer.create(this, sound(prayer), attrs, am.generateAudioSessionId());
+        int sound = sound(prayer);
+        player = MediaPlayer.create(this, sound, attrs, am.generateAudioSessionId());
         if (player == null) {
             stopSelf();
             return START_NOT_STICKY;
         }
         player.setOnCompletionListener(mp -> stopSelf());
+        playing = player;
+        if (silent) player.setVolume(0, 0);
         // Give the paused app a moment to fall silent so the adhan starts clean.
         main.postDelayed(() -> {
             if (player == null) return;
-            raiseVolume(prayer);
+            if (!silent) raiseVolume(prayer);
             player.start();
             Log.e(Fetch.TAG, "adhan playing: " + prayer + (resumeAfter ? " (paused other audio)" : ""));
-            main.postDelayed(this::watchForNewPlayers, 1500);
+            if (!silent) main.postDelayed(this::watchForNewPlayers, 1500);
         }, resumeAfter ? 600 : 0);
         try {
             startActivity(new Intent(this, AdhanActivity.class).putExtra("prayer", prayer)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    .putExtra("recording", getResources().getResourceEntryName(sound))
+                    .putExtra("test", intent != null && intent.getBooleanExtra("test", false))
+                    // Clear: a panel left behind when the app was killed would come back without its prayer.
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         } catch (RuntimeException blocked) {
             // The panel is a nicety; the adhan plays either way.
         }
         return START_NOT_STICKY;
+    }
+
+    /** Where the recording is, in milliseconds; 0 when nothing plays. */
+    static int positionMs() {
+        try {
+            return playing == null ? 0 : playing.getCurrentPosition();
+        } catch (IllegalStateException released) {
+            return 0;
+        }
     }
 
     /** A TV left turned down would make the adhan inaudible: lift it to the set minimum, never lower it. */
@@ -228,6 +260,7 @@ public class AdhanService extends Service {
     public void onDestroy() {
         main.removeCallbacksAndMessages(null);
         if (watcher != null && am != null) am.unregisterAudioPlaybackCallback(watcher);
+        playing = null;
         if (player != null) {
             player.release();
             player = null;

@@ -35,7 +35,12 @@ final class Prayers {
     static final String[] NAMES = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
     /** Columns of the IACC table: Date, Day, then begins/iqama pairs with Sunrise after Fajr. */
     private static final int[] BEGINS = {2, 5, 7, 9, 11}, IQAMA = {3, 6, 8, 10, 12};
-    private static final long REFRESH_MS = 24 * 3_600_000L;
+    private static final long REFRESH_MS = 24 * 3_600_000L, RETRY_MS = 3_600_000L;
+    /** Days of alarms kept set, today included. */
+    private static final int ALARM_DAYS = 3;
+    /** When the alarms were last set by this process; 0 after it starts. */
+    private static volatile long checked;
+    private static final int FIRST_PAGE = 2026;
     private static final Pattern ROW = Pattern.compile("<tr[^>]*>(.*?)</tr>", Pattern.DOTALL);
     private static final Pattern CELL = Pattern.compile("<td[^>]*>(.*?)</td>", Pattern.DOTALL);
     private static final Pattern HEADING = Pattern.compile("<h4>\\s*([A-Za-z]+)\\s+(\\d{4})\\s*</h4>");
@@ -50,12 +55,35 @@ final class Prayers {
 
     static boolean stale(Context ctx) {
         SharedPreferences p = prefs(ctx);
+        // A try that failed, or found next month not published yet, is repeated after an hour, not at once.
+        // (A last try in the future means the clock was set back: try again.)
+        long since = System.currentTimeMillis() - p.getLong("tried_v2", 0);
+        if (since >= 0 && since < RETRY_MS) return false;
         return System.currentTimeMillis() - p.getLong("at", 0) > REFRESH_MS
                 || !p.getString("days", "{}").contains(LocalDate.now().plusMonths(1).withDayOfMonth(1).toString());
     }
 
+    /**
+     * The page holding a month's table, or null. The address carries a year, but the site goes on using an older page
+     * for the new year (January 2027 is on the 2026 page), so older ones are tried too; the page's own heading decides.
+     */
+    private static String monthPage(LocalDate month) throws Exception {
+        for (int year = month.getYear(); year >= FIRST_PAGE; year--) {
+            String html = post("https://planomasjid.org/monthly-prayer-schedule-" + year + "/",
+                    String.format(Locale.ENGLISH, "months=%02d", month.getMonthValue()));
+            if (html == null) continue;
+            Matcher h = HEADING.matcher(html);
+            if (h.find() && h.group(2).equals(String.valueOf(month.getYear()))
+                    && h.group(1).equalsIgnoreCase(month.getMonth().getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH))) {
+                return html;
+            }
+        }
+        return null;
+    }
+
     /** This month's and next month's times, merged into {"2026-11-02": {"Fajr": ["05:38","06:00"], ...}}. */
     static void fetch(Context ctx) {
+        prefs(ctx).edit().putLong("tried_v2", System.currentTimeMillis()).apply();
         if ("aladhan".equals(ctx.getString(R.string.prayer_source))) {
             fetchAladhan(ctx);
             return;
@@ -64,14 +92,8 @@ final class Prayers {
             JSONObject days = new JSONObject(prefs(ctx).getString("days", "{}"));
             LocalDate today = LocalDate.now();
             for (LocalDate month : new LocalDate[] {today.withDayOfMonth(1), today.plusMonths(1).withDayOfMonth(1)}) {
-                String html = post("https://planomasjid.org/monthly-prayer-schedule-" + month.getYear() + "/",
-                        String.format(Locale.ENGLISH, "months=%02d", month.getMonthValue()));
-                if (html == null) continue;
-                Matcher h = HEADING.matcher(html);
-                if (!h.find() || !h.group(2).equals(String.valueOf(month.getYear()))
-                        || !h.group(1).equalsIgnoreCase(month.getMonth().getDisplayName(java.time.format.TextStyle.FULL, Locale.ENGLISH))) {
-                    continue;   // the site answered with another month: keep what we have
-                }
+                String html = monthPage(month);
+                if (html == null) continue;   // not published, or the site answered with another month: keep what we have
                 Matcher r = ROW.matcher(html);
                 while (r.find()) {
                     List<String> cells = new ArrayList<>();
@@ -100,8 +122,9 @@ final class Prayers {
             if (days.length() > 0) {
                 prefs(ctx).edit().putString("days", days.toString()).putLong("at", System.currentTimeMillis()).apply();
             }
+            Log.e(Fetch.TAG, "IACC times read; stored times last until " + lastDay(ctx));
         } catch (Exception e) {
-            Log.e(Fetch.TAG, "IACC times failed: " + e);
+            Log.e(Fetch.TAG, "IACC times failed: " + e + "; stored times last until " + lastDay(ctx));
         }
         schedule(ctx);
     }
@@ -190,6 +213,43 @@ final class Prayers {
         }
     }
 
+    /** What is stored, to tell whether a fetch changed anything. */
+    static String stored(Context ctx) {
+        return prefs(ctx).getString("days", "{}") + next(ctx);
+    }
+
+    /** The last date with stored times, or "none". */
+    private static String lastDay(Context ctx) {
+        String last = "";
+        try {
+            for (Iterator<String> it = new JSONObject(prefs(ctx).getString("days", "{}")).keys(); it.hasNext(); ) {
+                String day = it.next();
+                if (day.compareTo(last) > 0) last = day;
+            }
+        } catch (org.json.JSONException e) {
+            return "unknown";
+        }
+        return last.isEmpty() ? "none" : last;
+    }
+
+    /** Whether a prayer starts within the next few minutes (and its adhan is on): a test must not run into it. */
+    static boolean near(Context ctx, int minutes) {
+        if (!enabled(ctx)) return false;
+        LocalDateTime now = LocalDateTime.now();
+        for (int add = 0; add < 2; add++) {
+            LocalDate date = now.toLocalDate().plusDays(add);
+            List<String[]> times = day(ctx, date);
+            if (times == null) continue;
+            for (String[] t : times) {
+                if (t[0].equals("Sunrise")) continue;
+                LocalDateTime at = date.atTime(LocalTime.parse(t[1]));
+                // One that is due this very minute counts too: its alarm may still be on the way.
+                if (at.isAfter(now.minusMinutes(1)) && at.isBefore(now.plusMinutes(minutes))) return true;
+            }
+        }
+        return false;
+    }
+
     /** The owner's switch on Home: off cancels the pending adhan and schedules none. */
     static boolean enabled(Context ctx) {
         return prefs(ctx).getBoolean("enabled", true);
@@ -200,36 +260,68 @@ final class Prayers {
         if (on) {
             schedule(ctx);
         } else {
-            ctx.getSystemService(AlarmManager.class).cancel(PendingIntent.getBroadcast(ctx, 1,
-                    new Intent(ctx, AdhanService.AdhanReceiver.class),
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            AlarmManager am = ctx.getSystemService(AlarmManager.class);
+            am.cancel(alarm(ctx, 1, null, 0));
+            for (int i = 0; i < ALARM_DAYS * 5; i++) am.cancel(alarm(ctx, 100 + i, null, 0));
             ctx.stopService(new Intent(ctx, AdhanService.class));
             Log.e(Fetch.TAG, "adhan turned off");
         }
     }
 
-    /** One exact alarm for the next adhan (each prayer's start time); the receiver sets the following one. */
+    /**
+     * Sets an alarm for every prayer of today and the next two days, not just the next one: a TV that is switched off
+     * at a prayer time cannot start this app, so an alarm that waited for the one before it would never be set.
+     * Each day and prayer has its own slot, so setting them again replaces them.
+     */
     static void schedule(Context ctx) {
         if (!enabled(ctx)) return;
+        AlarmManager am = ctx.getSystemService(AlarmManager.class);
+        am.cancel(alarm(ctx, 1, null, 0));   // the single alarm of earlier versions
         LocalDateTime now = LocalDateTime.now();
-        for (int add = 0; add < 3; add++) {
-            List<String[]> times = day(ctx, now.toLocalDate().plusDays(add));
+        String first = null;
+        int set = 0;
+        for (int add = 0; add < ALARM_DAYS; add++) {
+            LocalDate date = now.toLocalDate().plusDays(add);
+            List<String[]> times = day(ctx, date);
             if (times == null) continue;
+            int prayer = 0;
             for (String[] t : times) {
                 if (t[0].equals("Sunrise")) continue;
-                LocalDateTime at = now.toLocalDate().plusDays(add).atTime(LocalTime.parse(t[1]));
+                int slot = slot(date, prayer++);
+                LocalDateTime at = date.atTime(LocalTime.parse(t[1]));
                 if (!at.isAfter(now)) continue;
                 long ms = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
-                AlarmManager am = ctx.getSystemService(AlarmManager.class);
-                PendingIntent pi = PendingIntent.getBroadcast(ctx, 1,
-                        new Intent(ctx, AdhanService.AdhanReceiver.class).putExtra("prayer", t[0]).putExtra("at", ms),
-                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, pi);
-                prefs(ctx).edit().putString("next", t[0] + "|" + t[1] + "|" + at.toLocalDate()).apply();
-                Log.e(Fetch.TAG, "adhan scheduled: " + t[0] + " " + at);
-                return;
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ms, alarm(ctx, slot, t[0], ms));
+                if (first == null) first = t[0] + "|" + t[1] + "|" + at.toLocalDate();
+                set++;
             }
         }
+        checked = System.currentTimeMillis();
+        if (first == null) return;
+        if (!first.equals(next(ctx))) prefs(ctx).edit().putString("next", first).apply();
+        Log.e(Fetch.TAG, "adhan scheduled: " + first + " (" + set + " set)");
+    }
+
+    /** Called when Home reads the times: sets the alarms again if the next one has passed, and once an hour. */
+    static void keepScheduled(Context ctx) {
+        long since = System.currentTimeMillis() - checked;
+        boolean passed = false;
+        String[] n = next(ctx).split("\\|");
+        if (n.length == 3) {
+            passed = LocalDate.parse(n[2]).atTime(LocalTime.parse(n[1])).isBefore(LocalDateTime.now());
+        }
+        // The minute's wait leaves room for the alarm itself to come in and do this.
+        if (since < 0 || since > RETRY_MS || (passed && since > 60_000L)) schedule(ctx);
+    }
+
+    private static int slot(LocalDate date, int prayer) {
+        return 100 + (int) (date.toEpochDay() % ALARM_DAYS) * 5 + prayer;
+    }
+
+    private static PendingIntent alarm(Context ctx, int slot, String prayer, long at) {
+        return PendingIntent.getBroadcast(ctx, slot,
+                new Intent(ctx, AdhanService.AdhanReceiver.class).putExtra("prayer", prayer).putExtra("at", at),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     static String next(Context ctx) {

@@ -75,8 +75,6 @@ public class HomeActivity extends Activity {
     /** Not apps a person opens from a list: this Home, the old launcher, and helpers that have their own buttons. */
     private static final Set<String> HIDDEN = new LinkedHashSet<>(Arrays.asList(
             "com.gathin.homeplus", "com.gathin.tvhome"));
-    /** The remote-button helper and TV Agent: put back on when standby or a force stop switched them off. */
-    private static final String[] HELPERS = {"com.gathin.tvhome/.InputKeyService"};
 
     private static final long STEP_MS = 7000, STEP_ANIM_MS = 1500, MINUTE_MS = 60_000;
 
@@ -105,6 +103,12 @@ public class HomeActivity extends Activity {
     private final Runnable trailerStart = this::startTrailer;
     private long trailerBackoffUntil;
     private LinearLayout marketItems;
+    /** The owner's Indian stocks: prices, day gain and overall P/L, under the markets strip. */
+    private LinearLayout stocksCard;
+    /** The US stocks and how far each is from its sell price, under that. */
+    private LinearLayout usCard;
+    /** India, IPL and other notable cricket, under that. */
+    private LinearLayout cricketCard;
     // Media rows and the futuristic touches: the sweeping scan line, the markets ticker and the words pane.
     private static final Uri POSTER = Uri.parse("content://com.gathin.homeinfo/poster/");
     private static final Uri STORY = Uri.parse("content://com.gathin.homeinfo/story/");
@@ -178,7 +182,7 @@ public class HomeActivity extends Activity {
         }
     }
 
-    private Lane storiesLane, netflixLane, indiaLane, hollywoodLane, spotifyLane;
+    private Lane storiesLane;
     private final List<Lane> lanes = new ArrayList<>();
     private final Runnable laneTick = new Runnable() {
         @Override public void run() {
@@ -192,6 +196,8 @@ public class HomeActivity extends Activity {
     private long artShown = -1;
     /** Pinned rail: the screen is narrower, so the market strip uses a smaller size. */
     private float marketScale = 1f;
+    /** Prices on their own thread, so a slow answer never holds up the rest of Home. */
+    private final java.util.concurrent.ExecutorService stocksIo = java.util.concurrent.Executors.newSingleThreadExecutor();
     /** "Isha|18:45|2026-11-02" from the Today app: shown after the greeting. */
     private volatile String nextAdhan;
     /** Music stays on Home this long after it stops; a video's still picture for this long. */
@@ -206,14 +212,23 @@ public class HomeActivity extends Activity {
         @Override public void onChange(boolean self) { loadNow(); }
     };
     private final ContentObserver infoObserver = new ContentObserver(main) {
-        @Override public void onChange(boolean self) { loadInfo(); }
+        /** At once after a quiet minute, else once at the end of it: reading makes Home Info refresh what is stale and
+            announce it again, so with a source that keeps failing the two would otherwise go round many times a second. */
+        @Override public void onChange(boolean self) {
+            long wait = infoRead + MINUTE_MS - android.os.SystemClock.uptimeMillis();
+            main.removeCallbacks(infoLater);
+            if (wait <= 0) infoLater.run(); else main.postDelayed(infoLater, wait);
+        }
     };
+    private long infoRead = -MINUTE_MS;
+    private final Runnable infoLater = () -> { infoRead = android.os.SystemClock.uptimeMillis(); loadInfo(); };
     private final BroadcastReceiver packages = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { loadApps(null); }
     };
     private final Runnable minute = new Runnable() {
         @Override public void run() {
             updateDates();
+            if (morning != null) fillMorning();
             loadInfo();
             main.postDelayed(this, MINUTE_MS);
         }
@@ -274,6 +289,7 @@ public class HomeActivity extends Activity {
         btnAdhan = findViewById(R.id.btnAdhan);
         btnAdhan.setOnClickListener(v -> toggleAdhan());
         findViewById(R.id.btnDream).setOnClickListener(v -> startScreensaver());
+        findViewById(R.id.btnAdhanTest).setOnClickListener(v -> testAdhan());
         rail = findViewById(R.id.rail);
         handle = findViewById(R.id.handle);
         handle.setVisibility(View.GONE);
@@ -309,15 +325,28 @@ public class HomeActivity extends Activity {
             @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(28)); }
         });
         heroBox.setClipToOutline(true);
+        heroBox.setFocusable(true);
+        android.graphics.drawable.StateListDrawable rim = new android.graphics.drawable.StateListDrawable();
+        GradientDrawable lit = new GradientDrawable();
+        lit.setCornerRadius(dp(28));
+        lit.setStroke(dp(3), Color.WHITE);
+        rim.addState(new int[] {android.R.attr.state_focused}, lit);
+        heroBox.setForeground(rim);
+        heroBox.setOnClickListener(v -> {
+            int at = queueIndex();
+            if (at >= 0) openPick(heroQueue.get(at)[0], heroQueue.get(at)[3]);
+        });
         setupTrailerView((FrameLayout) heroBox);
         getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((o, n) -> trailerZoneChanged());
         marketItems = findViewById(R.id.marketItems);
+        stocksCard = findViewById(R.id.stocksCard);
+        usCard = findViewById(R.id.usCard);
+        cricketCard = findViewById(R.id.cricketCard);
+        HomeOptions.prefs(this).registerOnSharedPreferenceChangeListener(optionsChanged);
+        applyOptions();
+        stocksCard.setOnClickListener(v -> start(new Intent(this, StocksActivity.class)));
         contentScroll = findViewById(R.id.contentScroll);
         storiesLane = makeLane("Top stories", "World · India · US · Tech, with pictures · OK opens the story", -1);
-        netflixLane = makeLane("Netflix India Top 10", "What India is watching this week · hold OK if already watched", 1);
-        indiaLane = makeLane("Indian series", "Prime Video and YouTube · hold OK if already watched", 1);
-        hollywoodLane = makeLane("Hollywood greats", "All-time classics · hold OK if already watched", 1);
-        spotifyLane = makeLane("Spotify", "India's charts, Bollywood and global hits · OK plays in Spotify", 1);
         findViewById(R.id.wordsLine).addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol) v.post(this::startWords);
         });
@@ -330,6 +359,8 @@ public class HomeActivity extends Activity {
         // The panes clip to their own rounded shape, so gliding text never draws over the greeting or the buttons.
         findViewById(R.id.wordsWindow).setClipToOutline(true);
         findViewById(R.id.tickerScroll).setClipToOutline(true);
+        // A scroll view turns itself focusable whatever the layout says: the remote would stop on it with nothing lit.
+        findViewById(R.id.tickerScroll).setFocusable(false);
         findViewById(R.id.wordsWindow).addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol) v.post(this::startWords);
         });
@@ -367,7 +398,7 @@ public class HomeActivity extends Activity {
         btnPin.setOnClickListener(v -> setPinned(!pinned));
 
         // Every focusable in the content gently scales up, the "selected" cue across the screen.
-        for (int id : new int[] {R.id.btnApps, R.id.btnAssistant, R.id.btnAdhan, R.id.btnDream, R.id.btnInputs, R.id.btnCast, R.id.btnWifi, R.id.btnSettings,
+        for (int id : new int[] {R.id.btnApps, R.id.btnAssistant, R.id.btnAdhan, R.id.btnDream, R.id.btnAdhanTest, R.id.btnInputs, R.id.btnCast, R.id.btnWifi, R.id.btnSettings,
                 R.id.nowPrev, R.id.nowPlay, R.id.nowNext, R.id.nowOpen, R.id.btnPin}) {
             View v = findViewById(id);
             v.setOnFocusChangeListener((view, focused) -> view.animate().scaleX(focused ? 1.08f : 1f)
@@ -418,7 +449,8 @@ public class HomeActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        repairHelpers();
+        KeyService.ensure(this, main);
+        io.execute(() -> AppCloser.run(getApplicationContext()));
         updateDates();
         updateWifi();
         try {
@@ -428,6 +460,9 @@ public class HomeActivity extends Activity {
         }
         loadNow();
         loadInfo();
+        loadStocks();
+        loadCricket();
+        morningIfDue();
         main.removeCallbacks(minute);
         main.postDelayed(minute, MINUTE_MS);
         main.removeCallbacks(step);
@@ -523,22 +558,13 @@ public class HomeActivity extends Activity {
         applyAccent();
     }
 
-    // ---- ambient clock mode ------------------------------------------------------------------------------
+    // ---- left alone: the prayer calendar -----------------------------------------------------------------
 
-    private static final long AMBIENT_MS = 5 * 60 * 1000;
-    private FrameLayout ambient;
-    private TextView ambClock, ambDate, ambPrayer;
     private final Runnable ambientOn = this::showAmbient;
-    private final Runnable ambientTick = new Runnable() {
-        @Override public void run() {
-            if (ambient == null || ambient.getVisibility() != View.VISIBLE) return;
-            fillAmbient();
-            main.postDelayed(this, 30000);
-        }
-    };
 
-    /** (Re)start the idle timer; any key, or coming back to Home, hides the ambient clock. */
     private static final long IDLE_SLEEP_MS = 10 * 60 * 1000;
+    /** True: the TV goes to standby after ten idle minutes, as before 26 December 2026. False: it stays on and the prayer calendar shows. */
+    private static final boolean IDLE_OFF = false;
     private static final long SLEEP_LEAD_MS = 70 * 1000;   // the Sleep Timer warns a minute before it sleeps
     private final Runnable idleSleep = this::idleSleep;
 
@@ -558,92 +584,39 @@ public class HomeActivity extends Activity {
         }
     }
 
+    /** (Re)starts the idle timer: on any key, and on coming back to Home. */
     private void armAmbient() {
         main.removeCallbacks(idleSleep);
-        if (resumed) main.postDelayed(idleSleep, IDLE_SLEEP_MS - SLEEP_LEAD_MS);
-        if (ambient != null && ambient.getVisibility() == View.VISIBLE) {
-            ambient.setVisibility(View.GONE);
-            main.removeCallbacks(ambientTick);
-        }
+        if (IDLE_OFF && resumed) main.postDelayed(idleSleep, IDLE_SLEEP_MS - SLEEP_LEAD_MS);
         main.removeCallbacks(ambientOn);
-        if (resumed) main.postDelayed(ambientOn, AMBIENT_MS);
+        if (resumed) main.postDelayed(ambientOn, clockMinutes * 60_000L);
     }
 
+    /** Left alone on Home: the prayer calendar. Asked again later in case an adhan closed it or was just on. */
     private void showAmbient() {
         if (!resumed) return;
-        if (ambient == null) {
-            ambient = new FrameLayout(this);
-            ambient.setBackgroundColor(0xFF0A0B0E);
-            LinearLayout col = new LinearLayout(this);
-            col.setOrientation(LinearLayout.VERTICAL);
-            col.setGravity(Gravity.CENTER_HORIZONTAL);
-            ambClock = new TextView(this);
-            ambClock.setTextColor(0xFFFFFFFF);
-            ambClock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 110);
-            ambClock.setTypeface(getResources().getFont(R.font.outfit_medium));
-            ambClock.setIncludeFontPadding(false);
-            ambDate = new TextView(this);
-            ambDate.setTextColor(0xCCFFFFFF);
-            ambDate.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-            ambDate.setPadding(0, dp(6), 0, 0);
-            ambPrayer = new TextView(this);
-            ambPrayer.setTextColor(0xFFE9C46A);
-            ambPrayer.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-            ambPrayer.setPadding(0, dp(22), 0, 0);
-            for (TextView t : new TextView[] {ambClock, ambDate, ambPrayer}) {
-                t.setGravity(Gravity.CENTER);
-                col.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            }
-            ambient.addView(col, new FrameLayout.LayoutParams(dp(900), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
-            ((FrameLayout) findViewById(R.id.root)).addView(ambient, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        }
+        main.postDelayed(ambientOn, clockMinutes * 60_000L);
+        if (CalendarDream.showing) return;
         stopTrailer();
-        fillAmbient();
-        ambient.setAlpha(0f);
-        ambient.setVisibility(View.VISIBLE);
-        ambient.animate().alpha(1f).setDuration(1500).start();
-        main.removeCallbacks(ambientTick);
-        main.postDelayed(ambientTick, 30000);
-    }
-
-    private void fillAmbient() {
-        java.time.LocalDateTime now = java.time.LocalDateTime.now();
-        int h = now.getHour();
-        ambClock.setText(String.format(Locale.ENGLISH, "%d:%02d", h % 12 == 0 ? 12 : h % 12, now.getMinute()));
-        ambDate.setText(now.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)) + "  ·  "
-                + Hijri.today(prefs.getInt("hijri_adjust", getResources().getInteger(R.integer.hijri_adjust))));
-        String line = "";
-        if (chipPrayers != null && !chipPrayers.isEmpty()) {
-            String[] pick = null;
-            boolean tomorrow = false;
-            for (String[] p : chipPrayers) {
-                if (java.time.LocalTime.parse(p[1]).isAfter(now.toLocalTime())) { pick = p; break; }
-            }
-            if (pick == null) { pick = chipFajrTomorrow != null ? chipFajrTomorrow : chipPrayers.get(0); tomorrow = true; }
-            long mins = java.time.Duration.between(now.toLocalTime(), java.time.LocalTime.parse(pick[1])).toMinutes();
-            if (tomorrow) mins += 24 * 60;
-            line = pick[0] + " in " + (mins >= 60 ? (mins / 60) + "h " + (mins % 60) + "m" : mins + "m");
-        }
-        ambPrayer.setText(line);
-        // drift a few dp every refresh so no pixel stays lit
-        ambient.getChildAt(0).setTranslationX(dp((now.getMinute() % 5 - 2) * 14));
-        ambient.getChildAt(0).setTranslationY(dp((now.getMinute() % 3 - 1) * 12));
+        startScreensaver();
     }
 
     @Override
     protected void onPause() {
         main.removeCallbacks(ambientOn);
-        main.removeCallbacks(ambientTick);
         main.removeCallbacks(idleSleep);
-        if (ambient != null) ambient.setVisibility(View.GONE);
+        closeMorning();
+        main.removeCallbacks(cricketTick);
         stopTrailer();
         super.onPause();
         resumed = false;
         getContentResolver().unregisterContentObserver(nowObserver);
         getContentResolver().unregisterContentObserver(infoObserver);
+        main.removeCallbacks(infoLater);
         main.removeCallbacks(minute);
         main.removeCallbacks(step);
         main.removeCallbacks(lyricTick);
+        main.removeCallbacks(stocksTick);
         main.removeCallbacks(nowPoll);
         main.removeCallbacks(nextBackground);
         lyricLine.animate().cancel();
@@ -657,7 +630,9 @@ public class HomeActivity extends Activity {
     @Override
     protected void onDestroy() {
         unregisterReceiver(packages);
+        HomeOptions.prefs(this).unregisterOnSharedPreferenceChangeListener(optionsChanged);
         io.shutdownNow();
+        stocksIo.shutdownNow();
         super.onDestroy();
     }
 
@@ -665,7 +640,10 @@ public class HomeActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        closeMorning();
+        if (intent.getBooleanExtra("morning", false)) showMorning();   // to see it at any time
         if (railOpen && !pinned) closeRail(false);
+        if (appsOpen()) closeApps();
         focusDefault();
         contentScroll.smoothScrollTo(0, 0);
     }
@@ -673,7 +651,8 @@ public class HomeActivity extends Activity {
     @Override
     public void onBackPressed() {
         View f = getCurrentFocus();
-        if (railOpen && !pinned) closeRail(true);
+        if (appsOpen()) closeApps();
+        else if (railOpen && !pinned) closeRail(true);
         else if (f != null && inRail(f)) focusContent();
         // Home has nowhere to go back to.
     }
@@ -682,9 +661,12 @@ public class HomeActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
-        boolean wasAmbient = ambient != null && ambient.getVisibility() == View.VISIBLE;
         armAmbient();
-        if (wasAmbient) return true;   // the first key only wakes Home
+        if (morning != null) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN) morningKey = e.getKeyCode();
+            else if (morningKey == e.getKeyCode()) closeMorning();   // on the way up, so nothing under it gets half a press
+            return true;
+        }
         if (movingPkg != null && e.getAction() == KeyEvent.ACTION_DOWN) {
             switch (e.getKeyCode()) {
                 case KeyEvent.KEYCODE_DPAD_LEFT: moveBy(-1); return true;
@@ -698,6 +680,18 @@ public class HomeActivity extends Activity {
             }
         }
         if (movingPkg != null && e.getAction() == KeyEvent.ACTION_UP) return true;
+        if (appsOpen()) {
+            // The arrows stay inside the page: past its edges are only things that are off the screen.
+            int dir = e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT
+                    : e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT
+                    : e.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP ? View.FOCUS_UP
+                    : e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN ? View.FOCUS_DOWN : 0;
+            ViewGroup grid = openGrid();
+            View f = getCurrentFocus();
+            if (dir != 0 && e.getAction() == KeyEvent.ACTION_DOWN && f != null && grid.hasFocus()
+                    && FocusFinder.getInstance().findNextFocus(grid, f, dir) == null) return true;
+            return super.dispatchKeyEvent(e);
+        }
         if (e.getAction() == KeyEvent.ACTION_DOWN) {
             View f = getCurrentFocus();
             boolean inRail = f != null && inRail(f);
@@ -728,6 +722,12 @@ public class HomeActivity extends Activity {
                     }
                     break;
                 case KeyEvent.KEYCODE_DPAD_RIGHT:
+                    // At the end of a row of tiles the remote stays put; it used to jump up to the settings button.
+                    if (f != null && f.getParent() instanceof ViewGroup && f.getParent().getParent() instanceof ViewGroup) {
+                        ViewGroup row = (ViewGroup) f.getParent().getParent();
+                        if (row.getId() == R.id.appsRow
+                                && FocusFinder.getInstance().findNextFocus(row, f, View.FOCUS_RIGHT) == null) return true;
+                    }
                     if (inRail && f.getParent() == appList) {
                         if (pinned) focusContent();
                         else closeRail(true);
@@ -1050,7 +1050,7 @@ public class HomeActivity extends Activity {
         bgAOnTop = !bgAOnTop;
     }
 
-    /** 🌙: the screensaver now (the system's own starter shows whichever screensaver is chosen: HomeDream). */
+    /** The prayer calendar now (the system's own starter shows whichever screensaver is chosen: CalendarDream). */
     private void startScreensaver() {
         try {
             startActivity(new Intent(Intent.ACTION_MAIN)
@@ -1086,6 +1086,30 @@ public class HomeActivity extends Activity {
                 Toast.makeText(this, n ? "Adhan on · IACC times" : "Adhan off", Toast.LENGTH_SHORT).show();
                 loadInfo();
             });
+        });
+    }
+
+    /**
+     * Plays the Azaan once with its own panel, only when pressed. The prayer app does it all, so this is the real voice
+     * and the real panel (Back or Stop there ends it); the alarms are not touched. The button is hidden until the
+     * prayer app says it can do this (an "adhan_test" row).
+     */
+    private void testAdhan() {
+        View b = findViewById(R.id.btnAdhanTest);
+        b.setEnabled(false);
+        main.postDelayed(() -> b.setEnabled(true), 3000);   // one press, one test
+        io.execute(() -> {
+            boolean ok = false;
+            String why = null;
+            try {
+                android.os.Bundle r = getContentResolver().call(INFO, "test_adhan", null, null);
+                ok = r != null && r.getBoolean("started");
+                if (r != null) why = r.getString("reason");
+            } catch (RuntimeException ignored) {
+            }
+            String say = "playing".equals(why) ? "The Azaan is already playing"
+                    : "prayer".equals(why) ? "A prayer is about to start, so try the test after it" : "The Azaan test couldn't start";
+            if (!ok) main.post(() -> Toast.makeText(this, say, Toast.LENGTH_LONG).show());
         });
     }
 
@@ -1402,7 +1426,7 @@ public class HomeActivity extends Activity {
             chipFajrTomorrow = fajrTomorrow;
         }
         LinearLayout row = findViewById(R.id.prayerChips);
-        if (chipPrayers == null) { row.setVisibility(View.GONE); return; }
+        if (chipPrayers == null) { section("prayers", false); return; }
         row.removeAllViews();
         java.time.LocalTime now = java.time.LocalTime.now();
         int next = -1;
@@ -1436,7 +1460,7 @@ public class HomeActivity extends Activity {
             lp.setMarginEnd(dp(8));
             row.addView(chip, lp);
         }
-        row.setVisibility(View.VISIBLE);
+        section("prayers", true);
         if (!chipTick) {
             chipTick = true;
             main.postDelayed(new Runnable() {
@@ -1456,6 +1480,7 @@ public class HomeActivity extends Activity {
             String[] fajrTomorrow = null;
             nextAdhan = null;
             Boolean adhanState = null;
+            boolean canTest = false;
             List<String> stocks = new ArrayList<>(), stockNews = new ArrayList<>(), picks = new ArrayList<>(), stories = new ArrayList<>();
             try (Cursor c = getContentResolver().query(INFO, new String[] {"kind", "text"}, null, null, null)) {
                 while (c != null && c.moveToNext()) {
@@ -1467,6 +1492,7 @@ public class HomeActivity extends Activity {
                     else if ("prayer".equals(kind)) { String[] f = text.split("\\|"); if (f.length >= 2 && !"Sunrise".equals(f[0])) prayers.add(f); }
                     else if ("prayer_tomorrow".equals(kind)) fajrTomorrow = text.split("\\|");
                     else if ("adhan_next".equals(kind)) nextAdhan = text;
+                    else if ("adhan_test".equals(kind)) canTest = "1".equals(text);
                     else if ("adhan_enabled".equals(kind)) adhanState = "1".equals(text);
                     else if ("stock".equals(kind)) stocks.add(text);
                     else if ("stock_news".equals(kind)) stockNews.add(text);
@@ -1479,10 +1505,13 @@ public class HomeActivity extends Activity {
             String r = rate, w = word;
             String q = quran;
             Boolean as = adhanState;
+            boolean test = canTest;
             String[] ft = fajrTomorrow;
             main.post(() -> {
                 if (as != null) showAdhanSwitch(as);
+                findViewById(R.id.btnAdhanTest).setVisibility(test ? View.VISIBLE : View.GONE);
                 showPrayerChips(prayers, ft);
+                if (morning != null) fillMorning();
                 showInfo(news, r, w, q, stocks, stockNews);
                 showStories(stories);
                 showPicks(picks);
@@ -1513,7 +1542,7 @@ public class HomeActivity extends Activity {
                 quranMeaning.setText(m.group(2) + " · " + m.group(3) + " · \u2068" + m.group(4) + "\u2069");
             }
         }
-        showMarkets(stocks, stockNews, rate);
+        if (HomeOptions.MARKET) showMarkets(stocks, stockNews, rate);
         String joined = TextUtils.join("\n", news);
         if (joined.equals(newsShown)) return;
         newsShown = joined;
@@ -1555,7 +1584,7 @@ public class HomeActivity extends Activity {
             t.setTextColor(Color.WHITE);
             marketItems.addView(t);
         }
-        markets.setVisibility(View.GONE);   // markets live in the screensaver now, not on Home
+        section("markets", marketItems.getChildCount() > 0);
         if (marketItems.getChildCount() == 0) return;
         marketItems.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         int setWidth = marketItems.getMeasuredWidth() + dp(48 * marketScale);
@@ -1629,39 +1658,335 @@ public class HomeActivity extends Activity {
         return !stocks.isEmpty() && stocks.get(0).equals(st);
     }
 
+    // ---- my stocks ---------------------------------------------------------------------------------------
+
+    private final Runnable stocksTick = this::loadStocks;
+
+    /** Saved prices at once, then fresh ones; every minute while the NSE is open and Home is on screen. */
+    private void loadStocks() {
+        main.removeCallbacks(stocksTick);
+        if (!HomeOptions.MARKET || BuildConfig.HOLDINGS.isEmpty()) return;
+        Context app = getApplicationContext();
+        stocksIo.execute(() -> {
+            StocksData.Snapshot saved = StocksData.cached(app);
+            if (saved != null) main.post(() -> showStocks(saved));
+            StocksData.Snapshot s = StocksData.refresh(app);
+            main.post(() -> {
+                showStocks(s);
+            });
+            UsStocks.Snapshot us = UsStocks.refresh(app);
+            main.post(() -> {
+                showUsStocks(us);
+                main.removeCallbacks(stocksTick);
+                if (resumed) main.postDelayed(stocksTick, Math.min(StocksData.nextMs(s, 60_000L), UsStocks.nextMs(us)));
+            });
+        });
+    }
+
+    /** Puts a cell on the card, as wide as its text plus a share of what is left. */
+    private void addStockCell(LinearLayout cell) {
+        stocksCard.addView(cell, new LinearLayout.LayoutParams(-2, -2, 1f));
+    }
+
+    private void showStocks(StocksData.Snapshot s) {
+        if (s == null || isDestroyed()) return;
+        stocksCard.removeAllViews();
+        StockMath.Totals all = new StockMath.Totals();
+        for (StockMath.Profile p : StocksData.profiles()) {
+            for (StockMath.Holding h : p.holdings) {
+                StockMath.Quote q = s.prices.get(h.symbol).quote;
+                StockMath.Totals t = new StockMath.Totals();
+                t.add(h, q);
+                all.add(h, q);
+                double pct = StockMath.pct(q.price.subtract(q.previous), q.previous);
+                LinearLayout cell = stockCell(h.name, StockMath.rupees(q.price), marker(q.price.compareTo(q.previous))
+                                + String.format(Locale.ENGLISH, "%.2f%%", Math.abs(pct)), q.price.compareTo(q.previous),
+                        "Day " + StockMath.signed(t.day), t.day.signum(),
+                        "P/L " + StockMath.signed(t.overall()), t.overall().signum());
+                addStockCell(cell);
+            }
+        }
+        LinearLayout sum = stockCell("All stocks", "", s.label(), 0,
+                "Day " + StockMath.signed(all.day), all.day.signum(),
+                "P/L " + StockMath.signed(all.overall()), all.overall().signum());
+        addStockCell(sum);
+        section("indian_stocks", true);
+        stocksNow = s;
+        if (morning != null) fillMorning();
+    }
+
+    private void showUsStocks(UsStocks.Snapshot s) {
+        if (isDestroyed()) return;
+        section("us_stocks", s != null);
+        if (s == null) return;
+        usCard.removeAllViews();
+        java.math.BigDecimal day = java.math.BigDecimal.ZERO, profit = java.math.BigDecimal.ZERO;
+        LinearLayout cells = new LinearLayout(this);
+        for (UsStocks.Stock st : s.stocks) {
+            day = day.add(st.day());
+            profit = profit.add(st.profit());
+            int move = st.price.compareTo(st.previous);
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout top = new LinearLayout(this);
+            top.addView(stockText(st.symbol + " ", 11f, 0xD9FFFFFF));
+            top.addView(stockText(UsStocks.dollars(st.price), 11.5f, Color.WHITE));
+            cell.addView(top);
+            cell.addView(stockText("Day " + marker(move) + String.format(Locale.ENGLISH, "%.2f%%", Math.abs(st.dayPct())), 10.5f, gainColour(move)));
+            cell.addView(stockText("P/L " + UsStocks.signed(st.profit()), 10.5f, gainColour(st.profit().signum())));
+            if (st.sell == null) {
+                cell.addView(stockText("No sell order", 10.5f, 0xB3FFFFFF));
+            } else {
+                double gap = st.gapPct();
+                // Gold once the price is within 3% of the order.
+                cell.addView(stockText("Sell " + UsStocks.dollars(st.sell), 10.5f, 0xD9FFFFFF));
+                cell.addView(stockText(gap <= 0 ? "at sell price" : String.format(Locale.ENGLISH, "%.2f%% to go", gap), 10.5f,
+                        gap <= 3 ? 0xFFE9C46A : 0xFF93C5FD));
+            }
+            cells.addView(cell, new LinearLayout.LayoutParams(0, -2, 1f));
+        }
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(stockText("Webull (US)   ", 11f, 0xD9FFFFFF));
+        head.addView(stockText("Day " + UsStocks.signed(day) + "   ", 11f, gainColour(day.signum())));
+        head.addView(stockText("P/L " + UsStocks.signed(profit) + "   ", 11f, gainColour(profit.signum())));
+        head.addView(stockText(s.label() + "   ·   shares and sell orders as of "
+                + s.asOf.format(java.time.format.DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)), 9f, 0xB3FFFFFF));
+        usCard.addView(head);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(2);
+        usCard.addView(cells, lp);
+    }
+
+    // ---- cricket ---------------------------------------------------------------------------------------
+
+    private final Runnable cricketTick = this::loadCricket;
+
+    private void loadCricket() {
+        main.removeCallbacks(cricketTick);
+        if (hidden.contains("cricket")) return;
+        stocksIo.execute(() -> {
+            List<Cricket.Match> all = Cricket.refresh();
+            long next = Cricket.nextMs();
+            main.post(() -> {
+                showCricket(all);
+                main.removeCallbacks(cricketTick);
+                if (resumed) main.postDelayed(cricketTick, next);
+            });
+        });
+    }
+
+    /** Up to three matches side by side: who plays, and the score, result or start time under it. */
+    private void showCricket(List<Cricket.Match> all) {
+        if (isDestroyed()) return;
+        cricketCard.removeAllViews();
+        for (Cricket.Match m : all) {
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout top = new LinearLayout(this);
+            if (m.live) top.addView(stockText("LIVE  ", 10.5f, 0xFFF87171));
+            top.addView(stockText(m.title(), 11.5f, Color.WHITE));
+            top.addView(stockText("   " + m.kind(), 10.5f, 0xB3FFFFFF));
+            cell.addView(top);
+            TextView line = stockText(m.line(), 11f, m.live ? 0xFFE9C46A : m.over || m.resting ? 0xD9FFFFFF : 0xFF93C5FD);
+            line.setEllipsize(TextUtils.TruncateAt.END);
+            cell.addView(line);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
+            lp.setMarginEnd(dp(10));
+            cricketCard.addView(cell, lp);
+        }
+        TextView credit = stockText("Cricket scores by\nSportScore.com", 9f, 0x99FFFFFF);
+        credit.setSingleLine(false);
+        cricketCard.addView(credit);
+        section("cricket", !all.isEmpty());
+        if (morning != null) fillMorning();
+    }
+
+    // ---- the morning greeting --------------------------------------------------------------------------
+
+    private Morning morning;
+    private int morningKey;
+    private String[] morningWeather;
+    private StocksData.Snapshot stocksNow;
+    private final Runnable morningOver = this::closeMorning;
+
+    /** The first time Home is seen between 5 and noon each day. */
+    private void morningIfDue() {
+        int h = LocalTime.now().getHour();
+        String today = java.time.LocalDate.now().toString();
+        if (h < 5 || h >= 12 || today.equals(prefs.getString("greeted", ""))) return;
+        prefs.edit().putString("greeted", today).apply();
+        showMorning();
+    }
+
+    private void showMorning() {
+        if (morning != null) return;
+        morning = new Morning(this);
+        morningKey = -1;
+        stopTrailer();
+        ((FrameLayout) findViewById(R.id.root)).addView(morning, new FrameLayout.LayoutParams(-1, -1));
+        fillMorning();
+        stocksIo.execute(() -> {
+            String[] w = Morning.weather();
+            main.post(() -> {
+                morningWeather = w;
+                if (morning != null) fillMorning();
+            });
+        });
+        main.removeCallbacks(morningOver);
+        main.postDelayed(morningOver, 3 * MINUTE_MS);
+    }
+
+    private void closeMorning() {
+        main.removeCallbacks(morningOver);
+        if (morning == null) return;
+        ((FrameLayout) findViewById(R.id.root)).removeView(morning);
+        morning = null;
+        morningWeather = null;
+        if (resumed) trailerZoneChanged();
+    }
+
+    private void fillMorning() {
+        morning.time(prefs.getString("user_name", "Sarfaraz"), Hijri.today(prefs.getInt("hijri_adjust", getResources().getInteger(R.integer.hijri_adjust))));
+        String prayer = null, stocks = null, stocksMore = null;
+        if (chipPrayers != null && !chipPrayers.isEmpty()) {
+            LocalTime now = LocalTime.now();
+            String[] next = chipFajrTomorrow != null ? chipFajrTomorrow : chipPrayers.get(0);
+            for (String[] p : chipPrayers) if (LocalTime.parse(p[1]).isAfter(now)) { next = p; break; }
+            prayer = next[0] + " at " + LocalTime.parse(next[1]).format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH));
+        }
+        if (stocksNow != null) {
+            StockMath.Totals all = new StockMath.Totals();
+            List<String> each = new ArrayList<>();
+            for (StockMath.Profile p : StocksData.profiles()) for (StockMath.Holding h : p.holdings) {
+                StockMath.Quote q = stocksNow.prices.get(h.symbol).quote;
+                all.add(h, q);
+                each.add(h.name + " " + marker(q.price.compareTo(q.previous)) + String.format(Locale.ENGLISH, "%.2f%%", Math.abs(StockMath.pct(q.price.subtract(q.previous), q.previous))));
+            }
+            stocks = "Day " + StockMath.signed(all.day) + "  ·  " + stocksNow.label();
+            stocksMore = TextUtils.join("    ", each);
+        }
+        List<Cricket.Match> c = hidden.contains("cricket") ? new ArrayList<>() : Cricket.last();
+        Cricket.Match m = c.isEmpty() ? null : c.get(0);
+        morning.lines(new Object[][] {
+                morningWeather == null ? null : new Object[] {"Weather", morningWeather[0], morningWeather[1], 0xB3FFFFFF},
+                {"Next prayer", prayer, null, 0},
+                {"Indian stocks", stocks, stocksMore, 0xB3FFFFFF},
+                m == null ? null : new Object[] {"Cricket", m.title() + "  ·  " + m.kind(), m.line() + "  ·  SportScore.com", 0xFF93C5FD}});
+    }
+
+    // ---- what Ask AI may change (HomeOptions) ------------------------------------------------------------
+
+    private List<String> hidden = new ArrayList<>(), hiddenApps = new ArrayList<>(), firstApps = new ArrayList<>(), orderShown = HomeOptions.SECTIONS;
+    private int clockMinutes = 10;
+    /** The sections that have something to show, whether or not they are hidden. */
+    private final Set<String> ready = new java.util.HashSet<>(Arrays.asList("suggestions", "apps"));
+    private final SharedPreferences.OnSharedPreferenceChangeListener optionsChanged = (p, key) -> {
+        if (HomeOptions.NOW.equals(key)) {
+            applyOptions();
+            showAppsGrid(this.shownApps, favourites());
+            loadCricket();
+        }
+    };
+
+    private View[] views(String section) {
+        switch (section) {
+            case "prayers": return new View[] {findViewById(R.id.prayerChips)};
+            case "markets": return new View[] {markets};
+            case "indian_stocks": return new View[] {stocksCard};
+            case "us_stocks": return new View[] {usCard};
+            case "cricket": return new View[] {cricketCard};
+            case "suggestions": return new View[] {findViewById(R.id.hero)};
+            case "apps": return new View[] {findViewById(R.id.appsTitle), (View) findViewById(R.id.appsRow).getParent()};
+            default: return new View[] {(View) findViewById(R.id.rightColumn).getParent()};
+        }
+    }
+
+    private void section(String name, boolean has) {
+        if (has) ready.add(name); else ready.remove(name);
+        for (View v : views(name)) v.setVisibility(has && !hidden.contains(name) ? View.VISIBLE : View.GONE);
+        if (!name.equals("cricket")) return;
+        // With the cricket card and the market above it the picture card is shorter, so the Apps row still starts on the first screen.
+        View hero = findViewById(R.id.hero);
+        int tall = dp(HomeOptions.MARKET && cricketCard.getVisibility() == View.VISIBLE ? 112 : 150);
+        if (hero.getLayoutParams().height != tall) {
+            hero.getLayoutParams().height = tall;
+            hero.requestLayout();
+        }
+    }
+
+    private void applyOptions() {
+        org.json.JSONObject o = HomeOptions.read(this);
+        hidden = HomeOptions.list(o, "hidden");
+        hiddenApps = HomeOptions.list(o, "hidden_apps");
+        firstApps = HomeOptions.list(o, "first_apps");
+        clockMinutes = o.optInt("clock", 10);
+        ready.add("player");   // it hides its own card while nothing plays
+        List<String> order = HomeOptions.order(o);
+        if (!order.equals(orderShown)) {
+            orderShown = order;
+            ViewGroup page = (ViewGroup) content;
+            List<View> all = new ArrayList<>();
+            for (String s : order) all.addAll(Arrays.asList(views(s)));
+            for (View v : all) page.removeView(v);
+            int at = page.indexOfChild(findViewById(R.id.clockBlock)) + 1;
+            for (View v : all) page.addView(v, at++);
+        }
+        for (String s : HomeOptions.SECTIONS) section(s, ready.contains(s));
+        if (hidden.contains("suggestions")) stopTrailer();
+        armAmbient();
+    }
+
+    private static String marker(int sign) {
+        return sign > 0 ? "▲" : sign < 0 ? "▼" : "•";
+    }
+
+    private static int gainColour(int sign) {
+        return sign > 0 ? 0xFF34D399 : sign < 0 ? 0xFFF87171 : 0xB3FFFFFF;
+    }
+
+    /** One stock: name, price and change on the first line, the day's gain and the overall profit or loss under it. */
+    private LinearLayout stockCell(String name, String price, String change, int changeSign, String day, int daySign,
+                                   String total, int totalSign) {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.addView(stockText(name + " ", 11f, 0xD9FFFFFF));
+        if (!price.isEmpty()) top.addView(stockText(price + " ", 11.5f, Color.WHITE));
+        top.addView(stockText(change, price.isEmpty() ? 9f : 10.5f, gainColour(changeSign)));
+        cell.addView(top);
+        cell.addView(stockText(day, 11.5f, gainColour(daySign)));
+        cell.addView(stockText(total, 11.5f, gainColour(totalSign)));
+        return cell;
+    }
+
+    private TextView stockText(String text, float sp, int colour) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        t.setTextColor(colour);
+        t.setSingleLine(true);
+        t.setFontFeatureSettings("tnum");
+        return t;
+    }
+
     // ---- tonight's picks -------------------------------------------------------------------------------
 
     /**
-     * The three picks rows: Netflix's India Top 10, Indian series on Prime Video and YouTube, and Hollywood greats.
-     * Titles marked already watched (hold OK on a tile) are left out for good.
+     * The suggestions the big card goes through. Their rows (Netflix Top 10, Indian series, Hollywood greats, Spotify)
+     * were taken off Home at the owner's request; OK on the card opens the one it shows.
      */
     private void showPicks(List<String> picks) {
         Set<String> watched = prefs.getStringSet("watched", Collections.emptySet());
         String key = TextUtils.join("\n", picks) + "#" + watched.size();
         if (key.equals(picksShown)) return;
         picksShown = key;
-        List<View> netflix = new ArrayList<>(), india = new ArrayList<>(), hollywood = new ArrayList<>(), spotify = new ArrayList<>();
-        for (String pk : picks) {
-            String[] p = pk.split("\\|", -1);
-            if (p.length < 5 || watched.contains(p[0] + "|" + p[1])) continue;
-            if ("spotify".equals(p[0])) {
-                spotify.add(spotifyTile(p[1], p[2], p[3], p[4]));
-                continue;
-            }
-            View tile = pickTile(p[0], p[1], p[2], p[3], p[4]);
-            if ("netflix".equals(p[0])) netflix.add(tile);
-            else if (p[2].startsWith("Hollywood")) hollywood.add(tile);
-            else india.add(tile);
-        }
         heroQueue.clear();
         for (String pk : picks) {
             String[] p = pk.split("\\|", -1);
             if (p.length >= 5 && !"spotify".equals(p[0]) && !watched.contains(p[0] + "|" + p[1])) heroQueue.add(p);
         }
-        fillLane(netflixLane, netflix);
-        fillLane(indiaLane, india);
-        fillLane(hollywoodLane, hollywood);
-        fillLane(spotifyLane, spotify);
         if (heroKey.isEmpty()) {
             for (String pk : picks) {
                 String[] p = pk.split("\\|", -1);
@@ -1845,7 +2170,7 @@ public class HomeActivity extends Activity {
     /** The trailer plays while Home is at rest (the default focus) or on the Apps row; anywhere else it pauses where it is. */
     private boolean trailerZone() {
         View f = getCurrentFocus();
-        if (f == null || f.getId() == R.id.btnAssistant) return true;
+        if (f == null || f.getId() == R.id.btnAssistant || f.getId() == R.id.hero) return true;
         View apps = findViewById(R.id.appsRow);
         for (View v = f; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
             if (v == apps) return true;
@@ -2590,6 +2915,7 @@ public class HomeActivity extends Activity {
         for (App x : shownApps) order.add(x.pkg);
         prefs.edit().putString("app_order", TextUtils.join(",", order)).apply();
         movingPkg = pkg;
+        openApps(false);   // apps are moved in the full list
         redrawApps();
         Toast.makeText(this, "Use the arrows to move it, then OK", Toast.LENGTH_SHORT).show();
     }
@@ -2632,34 +2958,147 @@ public class HomeActivity extends Activity {
     /** Every app as a banner tile, six to a line, below the markets. */
     private void showAppsGrid(List<App> apps, List<String> favs) {
         LinearLayout topRow = findViewById(R.id.appsRow);
+        // Rebuilt with the remote on it (coming back to Home does that): keep its place, or it lands on the top bar.
+        View held = topRow.getFocusedChild();
+        int heldAt = topRow.indexOfChild(held);
+        Object heldTag = held != null && getCurrentFocus() != null ? getCurrentFocus().getTag() : null;
+        if (held != null) contentScroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         topRow.removeAllViews();
         topRow.addView(assistantTile());
-        for (int i = 0; i < Math.min(14, apps.size()); i++) {
-            View cell = gridApp(apps.get(i), favs.contains(apps.get(i).pkg));
-            topRow.addView(cell);
+        List<App> row = new ArrayList<>();
+        for (String p : firstApps) for (App a : apps) if (a.pkg.equals(p)) row.add(a);
+        for (App a : apps) if (!row.contains(a) && !hiddenApps.contains(a.pkg)) row.add(a);
+        for (App a : row.subList(0, Math.min(14, row.size()))) topRow.addView(gridApp(a, favs.contains(a.pkg)));
+        boolean open = appsOpen();
+        Object at = open && getCurrentFocus() != null ? getCurrentFocus().getTag() : null;
+        if (showRecent(apps, favs)) topRow.addView(continueTile());
+        topRow.addView(allAppsTile());
+        if (held != null) {
+            contentScroll.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+            View again = heldTag instanceof String ? topRow.findViewWithTag(heldTag) : null;
+            if (again == null) again = topRow.getChildAt(Math.min(heldAt, topRow.getChildCount() - 1));
+            again.requestFocus();
         }
-        showRecent(apps, favs);
         LinearLayout grid = findViewById(R.id.appsGrid);
+        fillGrid(grid, apps, favs);
+        // Rebuilt while open (an app came, went or moved): the remote goes back to where it was.
+        if (open && movingPkg == null) {
+            View again = at instanceof String ? openGrid().findViewWithTag(at) : null;
+            if (again != null) again.requestFocus();
+            else focusFirstApp();
+        }
+    }
+
+    /** Tiles six to a line. */
+    private void fillGrid(LinearLayout grid, List<App> apps, List<String> favs) {
         grid.removeAllViews();
-        int perLine = APPS_PER_LINE;
         LinearLayout line = null;
         for (int i = 0; i < apps.size(); i++) {
-            if (i % perLine == 0) {
+            if (i % APPS_PER_LINE == 0) {
                 line = new LinearLayout(this);
                 line.setOrientation(LinearLayout.HORIZONTAL);
                 line.setClipChildren(false);
-                line.setPadding(dp(4), dp(6), 0, dp(6));
+                line.setPadding(dp(4), dp(9), 0, dp(3));
+                line.setClipToPadding(false);   // the highlight grows past the tile
                 grid.addView(line);
             }
             line.addView(gridApp(apps.get(i), favs.contains(apps.get(i).pkg)));
         }
     }
 
+    // ---- all apps and continue watching: one page, from the last two tiles of the Apps row ---------------
+
+    private boolean appsOpen() {
+        return findViewById(R.id.appsPanel).getVisibility() == View.VISIBLE;
+    }
+
+    /** The page shows the recent apps rather than all of them. */
+    private boolean pageRecent;
+
+    private LinearLayout openGrid() {
+        return findViewById(pageRecent ? R.id.recentGrid : R.id.appsGrid);
+    }
+
+    private void openApps(boolean recent) {
+        if (appsOpen() && pageRecent == recent) return;
+        pageRecent = recent;
+        if (recent) showRecent(shownApps, favourites());   // up to this moment
+        ((TextView) findViewById(R.id.appsPanelTitle)).setText(recent ? "Continue watching" : "All apps");
+        View panel = findViewById(R.id.appsPanel);
+        openGrid().setVisibility(View.VISIBLE);
+        panel.setVisibility(View.VISIBLE);
+        focusFirstApp();
+        findViewById(recent ? R.id.appsGrid : R.id.recentGrid).setVisibility(View.GONE);
+        panel.scrollTo(0, 0);
+        contentScroll.setVisibility(View.INVISIBLE);   // so the remote cannot wander into Home behind it
+    }
+
+    private void closeApps() {
+        contentScroll.setVisibility(View.VISIBLE);
+        View tile = findViewById(R.id.appsRow).findViewWithTag(pageRecent ? CONTINUE : ALL_APPS);
+        if (tile != null) tile.requestFocus();
+        findViewById(R.id.appsPanel).setVisibility(View.GONE);
+    }
+
+    private void focusFirstApp() {
+        if (openGrid().getChildCount() > 0) openGrid().getChildAt(0).requestFocus();
+    }
+
+    private static final String CONTINUE = "continue-watching";
+    private static final String ALL_APPS = "all-apps";
+
+    /** Nine dots, the last tile of the Apps row. */
+    private View allAppsTile() {
+        LinearLayout dots = new LinearLayout(this);
+        dots.setOrientation(LinearLayout.VERTICAL);
+        for (int y = 0; y < 3; y++) {
+            LinearLayout line = new LinearLayout(this);
+            for (int x = 0; x < 3; x++) {
+                View dot = new View(this);
+                GradientDrawable g = new GradientDrawable();
+                g.setShape(GradientDrawable.OVAL);
+                g.setColor(Color.WHITE);
+                dot.setBackground(g);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(7), dp(7));
+                lp.setMargins(dp(3), dp(3), dp(3), dp(3));
+                line.addView(dot, lp);
+            }
+            dots.addView(line);
+        }
+        return pageTile("All apps", ALL_APPS, dots, false);
+    }
+
+    private View continueTile() {
+        TextView play = new TextView(this);
+        play.setText("▶");
+        play.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
+        play.setTextColor(Color.WHITE);
+        return pageTile("Continue watching", CONTINUE, play, true);
+    }
+
+    private View pageTile(String name, String tag, View icon, boolean recent) {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setClipChildren(false);
+        FrameLayout tile = baseTile(dp(124), dp(70), 0xFF2B2D35);
+        tile.addView(icon, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        addFrame(tile);
+        tile.setTag(tag);
+        tile.setContentDescription(name);
+        tile.setOnClickListener(v -> openApps(recent));
+        cell.addView(tile);
+        TextView label = new TextView(this);
+        label.setText(name);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        label.setTextColor(0xCCE6FBFF);
+        label.setSingleLine(true);
+        label.setPadding(dp(2), dp(4), dp(14), 0);
+        cell.addView(label, new LinearLayout.LayoutParams(dp(138), ViewGroup.LayoutParams.WRAP_CONTENT));
+        return cell;
+    }
+
     /** "Continue watching": the apps used most recently (Android usage stats plus launches made from Home). */
-    private void showRecent(List<App> apps, List<String> favs) {
-        LinearLayout row = findViewById(R.id.recentRow);
-        View block = findViewById(R.id.recentBlock);
-        row.removeAllViews();
+    private boolean showRecent(List<App> apps, List<String> favs) {
         java.util.Map<String, Long> last = new java.util.HashMap<>();
         try {
             android.app.usage.UsageStatsManager usm = (android.app.usage.UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
@@ -2683,8 +3122,8 @@ public class HomeActivity extends Activity {
             if (l != null && l > 0) recent.add(a);
         }
         java.util.Collections.sort(recent, (x, y) -> Long.compare(last.get(y.pkg), last.get(x.pkg)));
-        for (int i = 0; i < Math.min(8, recent.size()); i++) row.addView(gridApp(recent.get(i), favs.contains(recent.get(i).pkg), false));
-        block.setVisibility(recent.isEmpty() ? View.GONE : View.VISIBLE);
+        fillGrid(findViewById(R.id.recentGrid), recent.subList(0, Math.min(8, recent.size())), favs);
+        return !recent.isEmpty();
     }
 
     /** Google Assistant as the first Apps-row tile: opens the TV's default assistant, same as the mic button. */
@@ -2719,10 +3158,6 @@ public class HomeActivity extends Activity {
     }
 
     private View gridApp(App a, boolean favourite) {
-        return gridApp(a, favourite, true);
-    }
-
-    private View gridApp(App a, boolean favourite, boolean findable) {
         LinearLayout cell = new LinearLayout(this);
         cell.setOrientation(LinearLayout.VERTICAL);
         cell.setClipChildren(false);
@@ -2735,7 +3170,7 @@ public class HomeActivity extends Activity {
         tile.addView(art, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         addFrame(tile);
         tile.setContentDescription(a.label);
-        if (findable) tile.setTag(a.pkg);
+        tile.setTag(a.pkg);
         tile.setOnClickListener(v -> {
             if (movingPkg != null) finishMove();
             else {
@@ -2762,34 +3197,6 @@ public class HomeActivity extends Activity {
         label.setPadding(dp(2), dp(4), dp(14), 0);
         cell.addView(label, new LinearLayout.LayoutParams(dp(138), ViewGroup.LayoutParams.WRAP_CONTENT));
         return cell;
-    }
-
-    // ---- helpers ---------------------------------------------------------------------------------------
-
-    /** Standby can stop the old launcher's remote-key helper and TV Agent; turn them back on if they went off. */
-    private void repairHelpers() {
-        try {
-            String enabled = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-            List<String> list = new ArrayList<>();
-            if (enabled != null) for (String s : enabled.split(":")) if (!s.isEmpty()) list.add(s);
-            boolean changed = false;
-            for (String helper : HELPERS) {
-                ComponentName want = ComponentName.unflattenFromString(helper);
-                if (want == null || !installed(want.getPackageName())) continue;
-                boolean present = false;
-                for (String s : list) if (want.equals(ComponentName.unflattenFromString(s))) present = true;
-                if (!present) {
-                    list.add(helper);
-                    changed = true;
-                }
-            }
-            if (changed) {
-                Settings.Secure.putString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, TextUtils.join(":", list));
-                Settings.Secure.putInt(getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
-            }
-        } catch (SecurityException notGranted) {
-            // WRITE_SECURE_SETTINGS is granted by build-and-install.sh; without it this does nothing.
-        }
     }
 
     private boolean installed(String pkg) {

@@ -13,6 +13,12 @@
     <!-- Continue watching row: recent apps. Granted over ADB: appops set com.gathin.homeplus GET_USAGE_STATS allow. -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
 
+    <!-- AppCloser: ends background apps nobody is using. -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+
+    <!-- Lets Ask AI, and only an app signed with the same key, change what HomeOptions allows. -->
+    <permission android:name="com.gathin.homeplus.permission.CHANGE_HOME" android:protectionLevel="signature" />
+
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
@@ -30,6 +36,7 @@
         <package android:name="io.github.luyzfernando08.sleeptimer" />
         <package android:name="com.gathin.homeinfo" />
         <package android:name="com.gathin.tvagent" />
+        <package android:name="com.askai.tv" />
         <package android:name="com.mediatek.wwtv.tvcenter" />
         <package android:name="com.mitv.livetv" />
         <package android:name="com.xiaomi.mitv.tvplayer" />
@@ -43,6 +50,7 @@
         android:banner="@drawable/banner"
         android:icon="@drawable/banner"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Home">
 
         <activity
@@ -61,7 +69,58 @@
             </intent-filter>
         </activity>
 
-        <!-- The screensaver: holy places behind date, weather, prayer, news, player and market tiles. -->
+        <!-- My stocks: opened with OK on Home's stocks card. Not exported, so no other app can open it. -->
+        <activity
+            android:name=".StocksActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize|uiMode" />
+
+        <provider
+            android:name=".HomeOptions"
+            android:authorities="com.gathin.homeplus.options"
+            android:exported="true"
+            android:permission="com.gathin.homeplus.permission.CHANGE_HOME" />
+
+        <!-- Its own alarm only: closes all but the four latest apps, and any left for 15 minutes. -->
+        <receiver android:name=".AppCloser" android:exported="false" />
+
+        <!-- The remote's app buttons: two of the same, one on at a time (see KeyService). -->
+        <service
+            android:name=".KeyService$A"
+            android:exported="false"
+            android:label="Home Plus buttons"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/key_service" />
+        </service>
+        <service
+            android:name=".KeyService$B"
+            android:exported="false"
+            android:label="Home Plus buttons (spare)"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/key_service" />
+        </service>
+
+        <!-- The screensaver: the masjid's prayer calendar, mosque photos and short surahs. -->
+        <service
+            android:name=".CalendarDream"
+            android:exported="true"
+            android:label="Prayer Calendar"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
+        <!-- The earlier screensaver: holy places behind date, weather, prayer, news, player and market tiles. -->
         <service
             android:name=".HomeDream"
             android:exported="true"

@@ -31,6 +31,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 final class Fetch {
     static final String TAG = "HomeInfo";
     private static final long NEWS_MS = 30 * 60_000L, RATE_MS = 6 * 3_600_000L;
+    /** Stocks, their news and the USD/INR rate: off, the owner wants no market information on the TV. */
+    private static final boolean MARKET = false;
     private static final int PER_FEED = 3;
     private static final long STOCKS_MS = 15 * 60_000L, WEATHER_MS = 30 * 60_000L, STOCK_NEWS_MS = 60 * 60_000L;
 
@@ -69,11 +71,11 @@ final class Fetch {
         SharedPreferences p = prefs(ctx);
         long now = System.currentTimeMillis();
         boolean news = now - p.getLong("news_at_v2", 0) > NEWS_MS;
-        boolean rate = now - p.getLong("rate_at", 0) > RATE_MS;
-        boolean stocks = now - p.getLong("stocks_at_v2", 0) > STOCKS_MS;
+        boolean rate = MARKET && now - p.getLong("rate_at", 0) > RATE_MS;
+        boolean stocks = MARKET && now - p.getLong("stocks_at_v2", 0) > STOCKS_MS;
         boolean weather = now - p.getLong("weather_at", 0) > WEATHER_MS;
         boolean prayers = Prayers.stale(ctx);
-        boolean stockNews = now - p.getLong("stock_news_at_v3", 0) > STOCK_NEWS_MS;
+        boolean stockNews = MARKET && now - p.getLong("stock_news_at_v3", 0) > STOCK_NEWS_MS;
         boolean picks = now - p.getLong("picks_at_v4", 0) > Picks.REFRESH_MS;
         boolean stories = now - p.getLong("stories_at", 0) > Stories.REFRESH_MS;
         if (!news && !rate && !stocks && !weather && !prayers && !stockNews && !picks && !stories) return;
@@ -81,26 +83,47 @@ final class Fetch {
         Context app = ctx.getApplicationContext();
         IO.execute(() -> {
             try {
+                String before = stored(app);
                 if (news) fetchNews(app);
                 if (rate) fetchRate(app);
                 if (stocks) fetchStocks(app);
                 if (weather) fetchWeather(app);
                 if (prayers) Prayers.fetch(app);
                 if (stockNews) fetchStockNews(app);
-                app.getContentResolver().notifyChange(InfoProvider.ITEMS, null);
+                before = notifyIfChanged(app, before);
                 // Pictures last: they take longest, and everything above is already on screen.
                 if (stories) {
                     Stories.fetch(app);
-                    app.getContentResolver().notifyChange(InfoProvider.ITEMS, null);
+                    before = notifyIfChanged(app, before);
                 }
                 if (picks) {
                     Picks.fetch(app);
-                    app.getContentResolver().notifyChange(InfoProvider.ITEMS, null);
+                    notifyIfChanged(app, before);
                 }
             } finally {
                 RUNNING.set(false);
             }
         });
+    }
+
+    /**
+     * Tells Home only when something it shows is different. Home reads again when told, and a read starts the next
+     * refresh, so telling it after a failed fetch would repeat that fetch without a pause.
+     */
+    private static String notifyIfChanged(Context ctx, String before) {
+        String now = stored(ctx);
+        if (!now.equals(before)) ctx.getContentResolver().notifyChange(InfoProvider.ITEMS, null);
+        return now;
+    }
+
+    /** Everything fetched, without the times of fetching. */
+    private static String stored(Context ctx) {
+        StringBuilder all = new StringBuilder(Prayers.stored(ctx));
+        SharedPreferences p = prefs(ctx);
+        for (String key : new String[] {"news", "rate", "stocks", "weather", "stock_news", "stories", "picks"}) {
+            all.append('\n').append(p.getString(key, ""));
+        }
+        return all.toString();
     }
 
     private static void fetchNews(Context ctx) {

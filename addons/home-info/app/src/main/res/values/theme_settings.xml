@@ -38,4 +38,8 @@
     <!-- The adhan plays at least this loud (percent of full TV volume); the volume goes back afterwards. -->
     <integer name="adhan_min_volume">30</integer>
     <integer name="adhan_min_volume_fajr">20</integer>
+
+    <!-- The adhan panel with the learning guide: how much of the screen's width and height it takes (50 to 90). -->
+    <!-- The app behind stays visible around it. -->
+    <integer name="adhan_panel_percent">68</integer>
 </resources>

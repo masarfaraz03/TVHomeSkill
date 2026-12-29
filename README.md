@@ -21,20 +21,21 @@ time zone to match; the screen warns you if it does not.
 |---|---|
 | **Home** (Home Plus) | Clock, Gregorian and Hijri dates, next Islamic day, the five prayer times, cricket scores, a large suggestion card, your apps |
 | **Prayer calendar** screensaver | Photos of mosques, a month calendar with adhan times, short surahs; closes itself before each adhan |
-| **Today** (Home Info) | Prayer times, adhan, headlines, USD/INR, weather, Arabic and Quran word of the day |
+| **Today** (Home Info) | Prayer times, adhan, headlines, weather, Arabic and Quran word of the day |
 | **Now Playing** | What is playing, with lyrics and controls on Home |
 | **Ask AI** | Ask by voice, keyboard or phone; opens apps and titles, changes Home |
 
 - [Features](docs/FEATURES.md): everything that was added, part by part
 - [Screens and controls](docs/UI.md): what is on each screen, the remote, the design rules
 - [Setup](docs/SETUP.md): install it on your own TV
+- Xiaomi Mi TV: `docs/MI-TV.md` on `tv-code`; the same code works there
 
 ## Where things are
 
 | Where | What |
 |---|---|
 | `main` (this branch) | These docs, and `.claude/` with the design, data, deploy and verify skills and the orchestrator agent |
-| [`tv-code`](https://github.com/masarfaraz03/TVHomeSkill/tree/tv-code) branch | The TV code: `addons/home-plus`, `addons/home-info`, `addons/now-playing`, `addons/ask-ai`, `launcher/`, `themes/sarfaraz/` |
+| [`tv-code`](https://github.com/masarfaraz03/TVHomeSkill/tree/tv-code) branch | The TV code and nothing else: `addons/home-plus`, `addons/home-info`, `addons/now-playing`, `addons/ask-ai`, `launcher/`, `themes/sarfaraz/`, plus Xiaomi and Redmi debloat lists for a Mi TV |
 | [`azaan-starshare-fix`](https://github.com/masarfaraz03/TVHomeSkill/tree/azaan-starshare-fix) branch | The adhan fix on its own; now part of `tv-code` |
 
 `skills/` and `agents/` are shortcuts into `.claude/`, where Claude Code loads them from. To change the TV with Claude
@@ -47,7 +48,7 @@ Kept out on purpose, so a fresh clone differs from the original TV:
 
 - Adhan voice recordings without a free licence (a CC0 adhan is included and used instead)
 - The surah recitation audio (the prayer calendar's speaker has nothing to play until you add it)
-- API keys, stock holdings, the owner's name and picture (`local.properties`, git-ignored)
+- API keys, the owner's name and picture (`local.properties`, git-ignored)
 
 ## Credits
 

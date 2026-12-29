@@ -1,6 +1,6 @@
 ---
 name: tv-deploy
-description: Build the TV add-ons (home-plus, home-info, now-playing, tv-agent) on this Mac and install them on the Android TV over ADB, then take screenshots of what the TV shows. Use whenever a change to an add-on has to reach the TV, or when ADB will not connect, a build fails for want of Java, a broadcast to the TV does nothing, or screencap returns a file that is not a PNG.
+description: Build the TV add-ons (home-plus, home-info, now-playing, ask-ai) on this Mac and install them on the Android TV over ADB, then take screenshots of what the TV shows. Use whenever a change to an add-on has to reach the TV, or when ADB will not connect, a build fails for want of Java, a broadcast to the TV does nothing, or screencap returns a file that is not a PNG.
 ---
 
 # Build, install and look

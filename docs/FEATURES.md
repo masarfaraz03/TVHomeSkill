@@ -32,7 +32,7 @@ State of the `tv-code` branch, December 2026.
 - Adhan at all five times. Other sound is paused and resumes afterwards; the panel has Stop.
 - A small guide while the adhan plays: the phrase, how high the voice goes, and a cartoon boy whose mouth and head follow it.
 - Turns a quiet TV up for the adhan and puts the volume back.
-- Headlines (World, India, US, Tech, Geopolitics), USD/INR, weather, everyday Arabic word and Quran word.
+- Headlines (World, India, US, Tech, Geopolitics), weather, everyday Arabic word and Quran word.
 
 ## Now Playing
 
@@ -46,7 +46,7 @@ move parts of Home. Details in `addons/ask-ai/README.md` on `tv-code`.
 
 ## Switched off (code kept)
 
-- Stock market ticker and holdings (`HomeOptions.MARKET`).
+- Markets and stocks (`HomeOptions.MARKET`, `Fetch.MARKET`): nothing is fetched or shown, and no symbols are listed.
 - Left app rail, and the separate Netflix, Indian series, Hollywood and Spotify rows.
 - Standby after 10 idle minutes (`IDLE_OFF`).
 

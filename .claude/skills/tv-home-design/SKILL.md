@@ -83,8 +83,9 @@ Every rule below came from the owner. Do not undo one without being asked.
 
 ## Markets strip
 
-- Items from `home-info` `stocks` (theme_settings.xml): USD/INR, Indian stocks in ₹, US funds (DFVX, FSPGX, VEXRX,
-  VITAX) in **$** (currency comes from Yahoo's `meta.currency`).
+- Switched off since 26 December 2026: the owner wants no market or stock information on the TV, and `stocks` in
+  theme_settings.xml is empty. Do not bring it back unless the owner asks.
+- When on, items came from `home-info` `stocks`, in ₹ or **$** by Yahoo's `meta.currency`.
 - Runs right to left without end; each stock followed by "◆ headline" when there is real news (see `tv-home-data`).
 
 ## Apps grid

@@ -1,5 +1,7 @@
 # Setup on your own TV
 
+For a Xiaomi Mi TV, also read `docs/MI-TV.md` on the `tv-code` branch.
+
 ## You need
 
 - An Android TV on Android 8 or newer, with developer options and network (ADB) debugging on.

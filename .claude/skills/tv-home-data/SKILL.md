@@ -53,12 +53,13 @@ Row format: `platform|title|tag|link|posterFile`. Home Plus sorts them into rows
 
 ## Stocks and stock news
 
-`home-info/app/src/main/res/values/theme_settings.xml`, array `stocks`:
+Switched off (`Fetch.MARKET = false`); the owner wants no market information on the TV, and the array below is
+empty. `home-info/app/src/main/res/values/theme_settings.xml`, array `stocks`:
 `Yahoo symbol|name shown|words a headline must contain`.
 
-- Third field: comma-separated words (`Indian Oil,IOCL`); `-` means no headlines (used for the US funds).
+- Third field: comma-separated words; `-` means no headlines.
 - Headlines skip quote pages (`share price`, `stock price`, `live nse`, `quote`, …) and must contain one of the
-  words; bare tickers like `IOC` match unrelated news, so use the company name.
+  words; bare tickers match unrelated news, so use the company name.
 - Currency comes from Yahoo's `meta.currency`; Home shows ₹ for INR, $ for USD.
 
 ## Screensaver photos (`home-plus/app/src/main/assets/photos`)

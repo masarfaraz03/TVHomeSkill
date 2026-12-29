@@ -35,6 +35,7 @@ To go back to the previous launcher: `TV_HOST=<tv ip> addons/home-plus/build-and
 | Never ask for location | `prayer.source=iacc` (or `aladhan` with city and country in `theme_settings.xml`) in `addons/home-info/local.properties` |
 | Video behind the large card | `youtube.api.key=...` in `addons/home-plus/local.properties` |
 | Your own adhan voice | `adhan_voice.ogg` and `adhan_voice_fajr.ogg` in `addons/home-info/app/src/main/res/raw/` |
-| Recitation audio | One MP3 per ayah, named surah+ayah (`112001.mp3`), in `addons/home-plus/app/src/main/assets/calendar/audio/`. The word highlighting is timed to Mishary Alafasy |
+| Recitation | Streams from Quran.com and QuranicAudio; nothing to add. Optional: your own Mishary Alafasy short surahs, one MP3 per ayah (`112001.mp3`), in `addons/home-plus/app/src/main/assets/calendar/audio/` |
+| Remote buttons (off by default) | `remote.buttons=on` in `addons/home-plus/local.properties`; see the `tv-remote-buttons` skill |
 
 `local.properties` and the recordings are git-ignored. Do not commit them.

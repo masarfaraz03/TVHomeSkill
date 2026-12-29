@@ -24,6 +24,8 @@ From top to bottom:
 
 Opens on mosque photos with the day's times on top and month tiles on the right. **Up/Down** choose a tile, **OK**
 opens a month (above) or turns the recitation on and off, **Back** returns to the photos, any other key leaves.
+**Left** goes to the surah and reciter buttons; **OK** opens the list. In the surah list **OK** plays a surah and
+**Right** adds it to the default list or removes it.
 
 ## Where are you?
 

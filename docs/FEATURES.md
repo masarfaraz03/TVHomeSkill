@@ -16,13 +16,18 @@ State of the `tv-code` branch, December 2026.
 - Morning greeting the first time Home shows between 5 AM and noon.
 - After 10 idle minutes the prayer calendar opens. The TV stays on.
 - Closes apps you are not using (keeps the four latest, closes any left for 15 minutes; never the one playing).
-- Remote: Peacock button opens Spotify, holding it opens Ask AI listening.
+- Remote buttons, optional and off by default: the remote's app buttons can open apps you choose (`tv-remote-buttons` skill).
 
 ## Prayer calendar (screensaver)
 
 - 56 mosque photos, each with its name and place.
 - Today's adhan and iqama times, month tiles, and a month calendar with Hijri dates.
-- Short surahs, one ayah held still with its English; the word being recited turns gold. Sound is off until you choose it.
+- All 114 surahs, one ayah held still with its English, with a surah list and a list of reciters. Audio streams from
+  Quran.com and QuranicAudio; the word being recited turns gold where the reciter has word timings.
+- On its own it plays the default list (Al-Fatihah and the short surahs); add or remove surahs from it in the surah list.
+  A surah you pick plays whether it is in the list or not.
+- Friday morning (4 AM to noon, TV time) starts with Al-Kahf.
+- Sound is off until you switch the speaker on.
 - Closes itself just before each adhan.
 - Iqama and Jumu'ah times show only for the IACC (Plano) source. Other places get adhan times only.
 

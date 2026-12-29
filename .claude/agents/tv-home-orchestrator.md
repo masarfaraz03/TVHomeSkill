@@ -33,6 +33,8 @@ project skills for the knowledge each step needs.
 
 ## 4. Deploy
 
+Remote button changes: load **`tv-remote-buttons`** first; it is opt-in.
+
 Load **`tv-deploy`**. Build the changed add-on(s), install, grant, bring Home to the front. Fix build errors before
 moving on.
 

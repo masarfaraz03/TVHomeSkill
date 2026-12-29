@@ -89,7 +89,7 @@ final class Hijri {
         return day + " " + n + suffix + " " + month;
     }
 
-    private static String name(int month, int day) {
+    static String name(int month, int day) {
         for (Object[] e : DAYS) if ((int) e[0] == month && (int) e[1] == day) return (String) e[2];
         return null;
     }

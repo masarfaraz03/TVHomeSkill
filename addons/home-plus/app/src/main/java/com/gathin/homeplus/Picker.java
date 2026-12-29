@@ -13,22 +13,28 @@ import java.util.function.Supplier;
 
 /**
  * A small button at the bottom of the screensaver and the list that opens above it: the surahs with their numbers, or
- * the reciters. CalendarDream passes it the remote's keys. Drawn in pixels of a 1920 x 1080 screen.
+ * the reciters. The surahs of the default list are marked "Default". CalendarDream passes it the remote's keys. Drawn in pixels of a 1920 x 1080 screen.
  */
 final class Picker extends View {
-    static final int WIDTH = 560, HEIGHT = 720;
+    static final int WIDTH = 600, HEIGHT = 780;
+    private static final int HINT = 44;
     private static final int ROW = 60, SHOWN = 10, BUTTON = 50, GAP = 12, PAD = 12;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Typeface medium, regular;
     private final Supplier<String> label;
     private final List<String> names, marks;   // marks: the number before each name; null for none
     private final IntSupplier current;
+    private final java.util.function.IntPredicate tagged;   // the rows marked "Default"; null for a list without
+    private final int fixed;                                 // the button's width; 0: as wide as its words
     private final float scale;
     private boolean focused, open;
     private int chosen, top;
 
-    Picker(Context c, Supplier<String> label, List<String> names, List<String> marks, IntSupplier current) {
+    Picker(Context c, Supplier<String> label, List<String> names, List<String> marks, IntSupplier current,
+           java.util.function.IntPredicate tagged, int fixed) {
         super(c);
+        this.tagged = tagged;
+        this.fixed = fixed;
         this.label = label;
         this.names = names;
         this.marks = marks;
@@ -104,7 +110,7 @@ final class Picker extends View {
         p.setTypeface(medium);
         p.setTextSize(26);
         p.setTextAlign(Paint.Align.LEFT);
-        float wide = p.measureText(title) + 75;
+        float wide = fixed > 0 ? fixed : p.measureText(title) + 75;
         box(c, 0, y, wide, BUTTON, 14, open ? 0xFF1FB5AE : 0xB3042A2E, focused && !open);
         text(c, title, 20, y + 34, 26, 0xFFFFFFFF, medium);
         Path arrow = new Path();   // up while closed: the list opens above
@@ -117,7 +123,8 @@ final class Picker extends View {
         if (!open) return;
 
         int rows = Math.min(SHOWN, names.size()), now = current.getAsInt();
-        float h = rows * ROW + 2 * PAD, y0 = y - GAP - h, listWidth = marks == null ? 500 : 460;
+        float below = tagged == null ? 0 : HINT;
+        float h = rows * ROW + 2 * PAD + below, y0 = y - GAP - h, listWidth = marks == null ? 500 : 580;
         box(c, 0, y0, listWidth, h, 20, 0xF2052B2E, false);
         for (int i = 0; i < rows; i++) {
             int k = top + i;
@@ -129,9 +136,15 @@ final class Picker extends View {
                 p.setTextAlign(Paint.Align.LEFT);
             }
             text(c, names.get(k), marks == null ? 32 : 100, ry + 41, 30, 0xFFFFFFFF, medium);
+            if (tagged != null && tagged.test(k)) {
+                p.setTextAlign(Paint.Align.RIGHT);
+                text(c, "Default", listWidth - 40, ry + 40, 24, k == now ? 0xFFFFFFFF : 0xFFFFD98A, regular);
+                p.setTextAlign(Paint.Align.LEFT);
+            }
         }
+        if (tagged != null) text(c, "OK: play   ·   Right: add to Default or remove", PAD + 16, y0 + h - 20, 22, 0xCCFFFFFF, regular);
         if (names.size() <= rows) return;
-        float track = h - 2 * PAD, bar = track * rows / names.size();
+        float track = h - 2 * PAD - below, bar = track * rows / names.size();
         box(c, listWidth - 17, y0 + PAD, 6, track, 3, 0x33FFFFFF, false);
         box(c, listWidth - 17, y0 + PAD + (track - bar) * top / (names.size() - rows), 6, bar, 3, 0xB3FFFFFF, false);
     }

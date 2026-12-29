@@ -37,8 +37,8 @@ import java.util.concurrent.Executors;
  * recording goes on; the parts end at pause marks (assets/calendar/quran, one file for each surah). Where an ayah is
  * too long for the screen and has no parts, both are written smaller.
  *
- * By itself it recites only Al-Fatihah and the short surahs from 86 to the end. A surah chosen from the list is
- * recited too, however long, and the short ones follow it.
+ * By itself it goes round the surahs of the default list: Al-Fatihah and the short ones from 86 to the end, until the
+ * owner adds or removes some. A surah chosen from the list is recited too, however long, and the default ones follow.
  *
  * The Arabic is Tanzil's text, unchanged; the English is Talal Itani's (ClearQuran.com), unchanged. The reciter is
  * chosen from a list (Reciters). Mishary Alafasy's short surahs can be in the app (assets/calendar/audio, not in the
@@ -95,6 +95,8 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
     private boolean preparing;     // the recording is still being fetched
     private boolean opening;       // another surah is being read; the lines on screen are about to go
     private int picked;            // the surah chosen from the list, or 0
+    private volatile java.util.Set<Integer> defaults = shortSurahs();   // replaced, never changed: two threads read it
+    private Runnable onSurah;
     private Reciters.Reciter reciter = Reciters.ALL[0];
     private Runnable onUnreachable;
     private final ExecutorService fetch = Executors.newCachedThreadPool();   // reading a surah may wait for the network
@@ -130,6 +132,56 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
                     }
                 }).build();
         load(c);
+    }
+
+    private static java.util.TreeSet<Integer> shortSurahs() {
+        java.util.TreeSet<Integer> all = new java.util.TreeSet<>();
+        all.add(1);
+        for (int s = FIRST_SHORT; s <= 114; s++) all.add(s);
+        return all;
+    }
+
+    /** The default list as it was saved: numbers with commas. Null or empty: the short surahs. */
+    void defaults(String saved) {
+        java.util.TreeSet<Integer> all = new java.util.TreeSet<>();
+        for (String s : saved == null ? new String[0] : saved.split(",")) if (!s.isEmpty()) all.add(Integer.parseInt(s));
+        defaults = all.isEmpty() ? shortSurahs() : all;
+    }
+
+    String defaults() {
+        StringBuilder s = new StringBuilder();
+        for (int n : defaults) s.append(n).append(',');
+        return s.toString();
+    }
+
+    boolean isDefault(int index) {
+        return defaults.contains(numbers.get(index));
+    }
+
+    /** Puts a surah in the default list, or takes it out. False for the only one left, which stays. */
+    boolean toggleDefault(int index) {
+        java.util.TreeSet<Integer> all = new java.util.TreeSet<>(defaults);
+        int surah = numbers.get(index);
+        if (!all.remove(surah)) all.add(surah);
+        if (all.isEmpty()) return false;
+        defaults = all;
+        if (!opening && !lines.isEmpty()) {   // whatever was read ahead may not be next any more
+            int now = lines.get(at).surah;
+            while (lines.get(lines.size() - 1).surah != now) lines.remove(lines.size() - 1);
+            asked = false;
+            loading++;
+        }
+        return true;
+    }
+
+    /** Run when the surah on screen may have changed. */
+    void onSurah(Runnable r) {
+        onSurah = r;
+    }
+
+    /** "18 · Al-Kahf", for the surah on screen. */
+    String title() {
+        return numbers.isEmpty() ? "Surahs" : numbers.get(current()) + "  ·  " + names.get(current());
     }
 
     /** Run when a streamed recitation can't be had. */
@@ -195,7 +247,7 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         JSONArray ayat = file(surah);
         String title = "SURAH " + names.get(numbers.indexOf(surah)).toUpperCase(Locale.ENGLISH) + "  ·  " + surah;
         boolean heard = byDefault(surah) || surah == chosen;
-        boolean own = heard && who == Reciters.ALL[0] && byDefault(surah) && inApp(surah);
+        boolean own = heard && who == Reciters.ALL[0] && inApp(surah);
         Reciters.Track track = null;
         if (heard && !own) try {
             int[] count = new int[ayat.length()];
@@ -210,7 +262,11 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         return out;
     }
 
-    private static boolean byDefault(int surah) {
+    private boolean byDefault(int surah) {
+        return defaults.contains(surah);
+    }
+
+    private static boolean isShort(int surah) {
         return surah == 1 || surah >= FIRST_SHORT;
     }
 
@@ -316,8 +372,8 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
     private int wanted = 1, wantedAyah;
 
     /**
-     * Starts where it was left: a short surah from its beginning, a chosen long one from the ayah it was at. A long one
-     * that nobody chose gives way to Al-Fatihah.
+     * Starts where it was left: a short surah from its beginning, a long one from the ayah it was at. One that is
+     * neither chosen nor in the default list gives way to the first of that list.
      */
     void start(int surah, int ayah, int chosen, int who) {
         if (numbers.isEmpty() || running) return;
@@ -325,8 +381,8 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         picked = chosen;
         reciter = Reciters.ALL[who >= 0 && who < Reciters.ALL.length ? who : 0];
         boolean stays = numbers.contains(surah) && (byDefault(surah) || surah == picked);
-        wanted = stays ? surah : numbers.get(0);
-        wantedAyah = byDefault(wanted) ? 0 : ayah;
+        wanted = stays ? surah : ((java.util.TreeSet<Integer>) defaults).first();
+        wantedAyah = isShort(wanted) || !stays ? 0 : ayah;
         lastFrame = SystemClock.uptimeMillis();
         open();
         Choreographer.getInstance().postFrameCallback(this);
@@ -388,17 +444,19 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
     private void ahead() {
         if (asked || at < lines.size() - 4) return;
         asked = true;
-        // After a short surah comes the next short one; after a chosen long one, the short ones from the start.
+        // The next of the default list; after one that is not in it, or after its last, the list from the start.
         int last = lines.get(lines.size() - 1).surah;
-        int after = last == 1 ? FIRST_SHORT : byDefault(last) && last < 114 ? last + 1 : 1;
+        java.util.TreeSet<Integer> all = (java.util.TreeSet<Integer>) defaults;
+        Integer next = all.contains(last) ? all.higher(last) : null;
+        int after = next != null ? next : all.first();
         int id = loading, chosen = picked;
         Reciters.Reciter who = reciter;
         fetch.execute(() -> {
             try {
-                List<Line> all = read(after, who, chosen);
+                List<Line> read = read(after, who, chosen);
                 post(() -> {
                     if (!running || id != loading) return;
-                    lines.addAll(all);
+                    lines.addAll(read);
                     look();
                 });
             } catch (Exception e) {
@@ -480,6 +538,7 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
             else if (x != leaving) x.white = x.gold = null;
         }
         ahead();
+        if (onSurah != null) onSurah.run();
     }
 
     private void play(Line l) {
@@ -526,6 +585,7 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
             m.seekTo(l.begin, MediaPlayer.SEEK_CLOSEST);
         }
         m.start();
+        Log.i(TAG, "playing " + (l.url != null ? l.url : l.audio) + " from " + l.begin);
     }
 
     /** The stream can't be had: quiet, and say so. */

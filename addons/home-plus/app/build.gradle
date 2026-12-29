@@ -20,6 +20,8 @@ android {
         buildConfigField 'String', 'USER_NAME', '"' + localProps.getProperty('user.name', '') + '"'
         // Where the weather is for until the prayer app says it: weather.place=lat|lon|town|C or F in local.properties.
         buildConfigField 'String', 'WEATHER_PLACE', '"' + localProps.getProperty('weather.place', '') + '"'
+        // The remote's app buttons (KeyService): only for a build whose local.properties says remote.buttons=on.
+        buildConfigField 'boolean', 'REMOTE_BUTTONS', String.valueOf(localProps.getProperty('remote.buttons', '') == 'on')
         // Optional YouTube Data API key for hero trailers: youtube.api.key=... in addons/home-plus/local.properties (git-ignored).
         buildConfigField 'String', 'YOUTUBE_API_KEY', '"' + localProps.getProperty('youtube.api.key', '') + '"'
         // The stocks view's holdings (StocksActivity): private, so only ever in local.properties. Empty: no stocks view.

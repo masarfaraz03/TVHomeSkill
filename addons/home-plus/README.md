@@ -42,9 +42,7 @@ A calm home screen for the TV with no app grid:
 - The next Islamic day shows its calendar date too: "Next: Isra and Mi'raj · Tue 5th Jan (in 64 days)".
 - **No app rail:** removed at the owner's wish (`openRail()` returns at once). Apps are in the Apps row and the All apps grid.
 
-The old launcher (`com.gathin.tvhome`) stays installed: its InputKeyService still serves the remote's app buttons and
-the Peacock hold for TV Agent. Home Plus switches that helper and TV Agent back on if standby turned them off
-(`WRITE_SECURE_SETTINGS`, granted by the install script).
+The remote's buttons are optional; see Remote buttons below.
 
 ## Closing unused apps
 
@@ -102,7 +100,13 @@ key wakes the TV.
 - `Morning`: a full-screen greeting the first time Home shows between 5 AM and noon; any button closes it.
   `am start -n com.gathin.homeplus/.HomeActivity --ez morning true` shows it at any time.
 - `HomeOptions`: lets the Ask AI app (same signature only) hide, show and move sections and apps, set the clock delay, and undo.
-- Holding the Peacock button opens Ask AI listening; a short press is still Spotify.
+- With remote buttons on, holding the Peacock button opens Ask AI listening; a short press is still Spotify.
+
+## Remote buttons (off by default)
+
+`KeyService` can make the remote's app buttons open chosen apps. A build does this only when `local.properties` says
+`remote.buttons=on`; the scancodes in `KeyService.app()` belong to one Hisense remote, so check yours with
+`adb shell getevent` first.
 
 ## Switched off on 26 December 2026 (code and data kept)
 

@@ -40,7 +40,8 @@ import java.util.concurrent.Executors;
  * month with the masjid's adhan and iqama times lies on top, a tile for each month on the right, and surahs are
  * read along the bottom. Up and Down choose a tile and OK opens it: a month's calendar, or the speaker, which turns the
  * recitation on and off. Left goes to the Surahs and Reciter buttons, whose lists choose what is heard and by whom;
- * choosing turns the recitation on. Right goes back to the tiles.
+ * choosing turns the recitation on. In the list of surahs, Right puts one in the default list or takes it out. On a
+ * Friday morning, by the TV's own clock, the first surah is Al-Kahf. Right from the buttons goes back to the tiles.
  * Any other key closes the screensaver (on a calendar, Back returns to the photos; in the list, Back closes the list).
  *
  * Android draws a screensaver above every app, so this one closes itself just before each adhan: the prayer app's
@@ -50,6 +51,7 @@ public class CalendarDream extends DreamService {
     private static final String TAG = "HomeCalendar";
     private static final Uri INFO = Uri.parse("content://com.gathin.homeinfo/items");
     private static final long PHOTO_MS = 22_000, FADE_MS = 2200, CALENDAR_MS = 60_000, TILES_MS = 12_000, LIST_MS = 30_000;
+    private static final int KAHF = 18;
     private static final long QUIET_BEFORE_MS = 60_000, CLOSE_BEFORE_MS = 4_000, AFTER_MS = 6 * 60_000;
     /** True while it is on screen, so that Home's idle timer does not start it a second time. */
     static volatile boolean showing;
@@ -156,10 +158,12 @@ public class CalendarDream extends DreamService {
             names.add(quran.name(i));
         }
         for (Reciters.Reciter r : Reciters.ALL) who.add(r.name);
-        surahs = new Picker(this, () -> "Surahs", names, numbers, quran::current);
+        quran.defaults(prefs().getString("defaults", null));
+        surahs = new Picker(this, quran::title, names, numbers, quran::current, quran::isDefault, 340);
         words.addView(surahs, at(30, 1036 - Picker.HEIGHT, Picker.WIDTH, Picker.HEIGHT));
-        reciters = new Picker(this, quran::reciterName, who, null, quran::reciter);
-        words.addView(reciters, at(200, 1036 - Picker.HEIGHT, Picker.WIDTH, Picker.HEIGHT));
+        reciters = new Picker(this, quran::reciterName, who, null, quran::reciter, null, 0);
+        words.addView(reciters, at(386, 1036 - Picker.HEIGHT, Picker.WIDTH, Picker.HEIGHT));
+        quran.onSurah(surahs::invalidate);
         root.addView(words, new FrameLayout.LayoutParams(-1, -1));
 
         calendar = new MonthView(this);
@@ -303,7 +307,8 @@ public class CalendarDream extends DreamService {
         openMonth(null);
         showPhoto(a, 0);
         main.postDelayed(nextPhoto, PHOTO_MS);
-        quran.start(prefs().getInt("surah", 1), prefs().getInt("ayah", 0), prefs().getInt("picked", 0), prefs().getInt("reciter", 0));
+        if (kahfDue()) quran.start(KAHF, 0, KAHF, prefs().getInt("reciter", 0));
+        else quran.start(prefs().getInt("surah", 1), prefs().getInt("ayah", 0), prefs().getInt("picked", 0), prefs().getInt("reciter", 0));
         playing = prefs().getBoolean("sound", false) && !nearAdhan() && quran.sound(true);
         paintTiles();
         main.post(minute);
@@ -318,6 +323,20 @@ public class CalendarDream extends DreamService {
             });
         });
         Log.i(TAG, "started, " + photos.size() + " photos");
+    }
+
+    /**
+     * True once each Friday, from 4 in the morning to noon by the TV's clock: Al-Kahf comes first. After that the
+     * screensaver goes on from where it was left, as on any day. To try it on another day:
+     * adb shell setprop log.tag.KahfTest DEBUG
+     */
+    private boolean kahfDue() {
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        boolean morning = now.getDayOfWeek() == java.time.DayOfWeek.FRIDAY && now.getHour() >= 4 && now.getHour() < 12;
+        String today = now.toLocalDate().toString();
+        if (!(morning || Log.isLoggable("KahfTest", Log.DEBUG)) || today.equals(prefs().getString("kahf_day", ""))) return false;
+        prefs().edit().putString("kahf_day", today).apply();
+        return true;
     }
 
     private void stop() {
@@ -379,6 +398,7 @@ public class CalendarDream extends DreamService {
 
     /** Every minute: today's adhan times from the prayer app itself, the date, and a small shift against burn-in. */
     private void minute() {
+        if (running && kahfDue()) quran.go(quran.numbers().indexOf(KAHF));
         if (!running) return;
         main.removeCallbacks(minute);
         main.postDelayed(minute, 60_000);
@@ -556,7 +576,9 @@ public class CalendarDream extends DreamService {
     /** A list is open: it has all the keys, and none of them closes the screensaver. */
     private boolean listKey(int k, int repeat) {
         Picker list = surahs.open() ? surahs : reciters;
-        if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
+        if (list == surahs && k == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            if (repeat == 0) toggleDefault(list.chosen());
+        } else if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
             list.move(k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
         } else if (repeat == 0) {
             boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
@@ -573,6 +595,16 @@ public class CalendarDream extends DreamService {
         }
         stay();
         return true;
+    }
+
+    private void toggleDefault(int index) {
+        if (!quran.toggleDefault(index)) {
+            say("At least one surah stays in the default list");
+            return;
+        }
+        prefs().edit().putString("defaults", quran.defaults()).apply();
+        surahs.invalidate();
+        say(quran.name(index) + (quran.isDefault(index) ? " added to the default list" : " taken off the default list"));
     }
 
     private void stay() {

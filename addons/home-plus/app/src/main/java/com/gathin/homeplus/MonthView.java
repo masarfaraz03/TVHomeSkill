@@ -49,12 +49,12 @@ final class MonthView extends View {
     /** The day's name if it is one of the calendar's marked days. */
     private static String event(int m, int d) {
         if (m == 9 && d == 1) return "Ramadan begins";
-        if (m == 9) return "Ramadan";
-        if (m == 10 && d == 1) return "Eid al-Fitr";
-        if (m == 12 && d == 9) return "Day of Arafah";
-        if (m == 12 && d == 10) return "Eid al-Adha";
-        if (m == 1 && d == 1) return "Islamic New Year";
-        return null;
+        if (m == 9) {
+            // A night comes before its day: the odd nights of the last ten begin on the evening of an even day.
+            if (d >= 20 && d <= 28 && d % 2 == 0) return "Possible Qadr tonight";
+            return d > 20 ? "Last 10 nights" : "Ramadan";
+        }
+        return Hijri.name(m, d);
     }
 
     @Override

@@ -19,6 +19,9 @@ import java.util.List;
 /**
  * The remote's app buttons (Netflix is the firmware's own) and its Input button.
  *
+ * Off unless this build's local.properties says remote.buttons=on: the codes below are one Hisense remote's, and the
+ * apps behind them are one household's choice.
+ *
  * It lives in Home's process because this TV (Hisense songshan, Android 11) refuses to start other installed apps in
  * the background after a restart. Android then waits forever for a helper that never came up, and switching that
  * helper off and on does not clear the wait. So there are two identical helpers, {@link A} and {@link B}: when the
@@ -37,6 +40,7 @@ public abstract class KeyService extends AccessibilityService {
 
     /** Call when Home opens: checks shortly after, and a few times more until a helper runs. */
     static void ensure(Context c, Handler main) {
+        if (!BuildConfig.REMOTE_BUTTONS) return;
         main.removeCallbacksAndMessages(KeyService.class);
         check(c.getApplicationContext(), main, CHECKS, FIRST_CHECK_MS);
     }
@@ -105,6 +109,7 @@ public abstract class KeyService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
+        if (!BuildConfig.REMOTE_BUTTONS) return false;
         String pkg = app(event.getScanCode());
         boolean input = event.getKeyCode() == KeyEvent.KEYCODE_TV || event.getKeyCode() == KeyEvent.KEYCODE_TV_INPUT;
         if (pkg == null && !input) return false;

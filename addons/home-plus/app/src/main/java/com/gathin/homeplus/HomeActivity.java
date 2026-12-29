@@ -1,5 +1,6 @@
 package com.gathin.homeplus;
 
+import android.util.Log;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
@@ -1063,6 +1064,20 @@ public class HomeActivity extends Activity {
 
     // ---- adhan switch ------------------------------------------------------------------------------------
 
+    private String prayerLabel = "Prayer";
+    /** The location question was opened once since Home started; after that it waits in the Today app. */
+    private boolean askedLocation;
+
+    private void askLocation() {
+        if (askedLocation || !resumed) return;
+        askedLocation = true;
+        try {
+            startActivity(new Intent().setClassName("com.gathin.homeinfo", "com.gathin.homeinfo.LocationActivity"));
+        } catch (RuntimeException e) {
+            Log.w("Home", "location screen not opened: " + e);
+        }
+    }
+
     private void showAdhanSwitch(boolean on) {
         adhanOn = on;
         btnAdhan.setText(on ? "🕌" : "🔕");
@@ -1083,7 +1098,7 @@ public class HomeActivity extends Activity {
             boolean n = now;
             main.post(() -> {
                 showAdhanSwitch(n);
-                Toast.makeText(this, n ? "Adhan on · IACC times" : "Adhan off", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, n ? "Adhan on · " + prayerLabel + " times" : "Adhan off", Toast.LENGTH_SHORT).show();
                 loadInfo();
             });
         });
@@ -1118,10 +1133,10 @@ public class HomeActivity extends Activity {
     private void updateDates() {
         int h = LocalTime.now().getHour();
         String hello = h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 21 ? "Good evening" : "Good night";
-        String who = prefs.getString("user_name", "Sarfaraz");
-        hello += ", " + who;
+        String who = prefs.getString("user_name", BuildConfig.USER_NAME);
+        if (!who.isEmpty()) hello += ", " + who;
         TextView avTxt = findViewById(R.id.avatar);
-        if (avTxt.getBackground() instanceof GradientDrawable) avTxt.setText(who.substring(0, 1).toUpperCase(Locale.ENGLISH));
+        if (avTxt.getBackground() instanceof GradientDrawable) avTxt.setText(who.isEmpty() ? "☺" : who.substring(0, 1).toUpperCase(Locale.ENGLISH));
         String na = nextAdhan;
         if (!adhanOn) hello += "  ·  Adhan off";
         else if (na != null) {
@@ -1480,7 +1495,8 @@ public class HomeActivity extends Activity {
             String[] fajrTomorrow = null;
             nextAdhan = null;
             Boolean adhanState = null;
-            boolean canTest = false;
+            boolean canTest = false, needLocation = false;
+            String label = null;
             List<String> stocks = new ArrayList<>(), stockNews = new ArrayList<>(), picks = new ArrayList<>(), stories = new ArrayList<>();
             try (Cursor c = getContentResolver().query(INFO, new String[] {"kind", "text"}, null, null, null)) {
                 while (c != null && c.moveToNext()) {
@@ -1492,6 +1508,8 @@ public class HomeActivity extends Activity {
                     else if ("prayer".equals(kind)) { String[] f = text.split("\\|"); if (f.length >= 2 && !"Sunrise".equals(f[0])) prayers.add(f); }
                     else if ("prayer_tomorrow".equals(kind)) fajrTomorrow = text.split("\\|");
                     else if ("adhan_next".equals(kind)) nextAdhan = text;
+                    else if ("location_needed".equals(kind)) needLocation = true;
+                    else if ("prayer_label".equals(kind)) label = text;
                     else if ("adhan_test".equals(kind)) canTest = "1".equals(text);
                     else if ("adhan_enabled".equals(kind)) adhanState = "1".equals(text);
                     else if ("stock".equals(kind)) stocks.add(text);
@@ -1505,10 +1523,13 @@ public class HomeActivity extends Activity {
             String r = rate, w = word;
             String q = quran;
             Boolean as = adhanState;
-            boolean test = canTest;
+            boolean test = canTest, ask = needLocation;
+            String lb = label;
             String[] ft = fajrTomorrow;
             main.post(() -> {
                 if (as != null) showAdhanSwitch(as);
+                if (lb != null) prayerLabel = lb;
+                if (ask) askLocation();
                 findViewById(R.id.btnAdhanTest).setVisibility(test ? View.VISIBLE : View.GONE);
                 showPrayerChips(prayers, ft);
                 if (morning != null) fillMorning();
@@ -1827,7 +1848,7 @@ public class HomeActivity extends Activity {
         ((FrameLayout) findViewById(R.id.root)).addView(morning, new FrameLayout.LayoutParams(-1, -1));
         fillMorning();
         stocksIo.execute(() -> {
-            String[] w = Morning.weather();
+            String[] w = Morning.weather(getApplicationContext());
             main.post(() -> {
                 morningWeather = w;
                 if (morning != null) fillMorning();
@@ -1847,7 +1868,7 @@ public class HomeActivity extends Activity {
     }
 
     private void fillMorning() {
-        morning.time(prefs.getString("user_name", "Sarfaraz"), Hijri.today(prefs.getInt("hijri_adjust", getResources().getInteger(R.integer.hijri_adjust))));
+        morning.time(prefs.getString("user_name", BuildConfig.USER_NAME), Hijri.today(prefs.getInt("hijri_adjust", getResources().getInteger(R.integer.hijri_adjust))));
         String prayer = null, stocks = null, stocksMore = null;
         if (chipPrayers != null && !chipPrayers.isEmpty()) {
             LocalTime now = LocalTime.now();

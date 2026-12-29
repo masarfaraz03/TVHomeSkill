@@ -21,11 +21,7 @@ settings.
 
 | Setting | Original TV | For India, for example |
 |---|---|---|
-| `prayer_source` | `iacc` (IACC Plano mosque table) | `aladhan` (calculated for any city) |
-| `prayer_label` | `IACC Plano` | `Hyderabad` (any short name) |
-| `prayer_city`, `prayer_country` | Plano, United States | Hyderabad, India |
-| `prayer_method` | 2 (ISNA) | 1 (Karachi, usual in India) |
-| `prayer_school` | 0 | 1 (Hanafi Asr) |
+| location | asked on the TV the first time (see `addons/home-info/README.md`) | the same: type your city |
 | `temperature_unit` | fahrenheit | celsius |
 | `stocks` | INR=X, IOC.NS, SANOFI.NS, SUZLON.NS, NMDC.NS | any Yahoo symbols (`.NS` NSE, `.BO` BSE) |
 

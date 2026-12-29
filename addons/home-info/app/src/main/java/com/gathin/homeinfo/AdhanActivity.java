@@ -41,7 +41,7 @@ public class AdhanActivity extends Activity {
 
         TextView kicker = text("ADHAN", 12, 0xFFE9C46A);
         kicker.setLetterSpacing(0.25f);
-        TextView name = text(getIntent().getStringExtra("prayer") + " · " + getString(R.string.prayer_label), 26, 0xFFFFFFFF);
+        TextView name = text(getIntent().getStringExtra("prayer") + " · " + Place.label(this), 26, 0xFFFFFFFF);
         TextView arabic = text("اللّٰهُ أَكْبَرُ", 30, 0xFFE9C46A);
         TextView stop = text("Stop", 16, 0xFF0B1020);
         stop.setPadding(Math.round(26 * d), Math.round(10 * d), Math.round(26 * d), Math.round(10 * d));
@@ -64,7 +64,7 @@ public class AdhanActivity extends Activity {
             bg.setColor(0xFF0B1A14);
             LinearLayout head = new LinearLayout(this);
             head.setGravity(Gravity.CENTER_VERTICAL);
-            kicker.setText("ADHAN · " + getIntent().getStringExtra("prayer") + " · " + getString(R.string.prayer_label));
+            kicker.setText("ADHAN · " + getIntent().getStringExtra("prayer") + " · " + Place.label(this));
             kicker.setGravity(Gravity.START);
             kicker.setLetterSpacing(0.12f);
             stop.setPadding(Math.round(20 * d), Math.round(5 * d), Math.round(20 * d), Math.round(5 * d));

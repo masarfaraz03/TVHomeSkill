@@ -16,6 +16,8 @@ android {
         targetSdk 34
         versionCode 1
         versionName '1.0'
+        // The name Home greets; none unless this build's local.properties says user.name=...
+        buildConfigField 'String', 'USER_NAME', '"' + localProps.getProperty('user.name', '') + '"'
         // Optional YouTube Data API key for hero trailers: youtube.api.key=... in addons/home-plus/local.properties (git-ignored).
         buildConfigField 'String', 'YOUTUBE_API_KEY', '"' + localProps.getProperty('youtube.api.key', '') + '"'
         // The stocks view's holdings (StocksActivity): private, so only ever in local.properties. Empty: no stocks view.

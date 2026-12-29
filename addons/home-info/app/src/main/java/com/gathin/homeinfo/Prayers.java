@@ -28,8 +28,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * IACC (Islamic Association of Collin County, planomasjid.org) prayer times: the monthly table its website
- * publishes, kept for this month and next, and an exact alarm for the next adhan at each prayer's start time.
+ * Prayer times: calculated for the saved place (Place), or the IACC (planomasjid.org) monthly table; kept for this month and next, and an exact alarm for the next adhan at each prayer's start time.
  */
 final class Prayers {
     static final String[] NAMES = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
@@ -53,7 +52,21 @@ final class Prayers {
         return ctx.getSharedPreferences("prayers", Context.MODE_PRIVATE);
     }
 
+    /** The place changed: its times and alarms are no longer right. */
+    static void reset(Context ctx) {
+        cancel(ctx);
+        prefs(ctx).edit().remove("days").remove("at").remove("tried_v2").remove("next").apply();
+        checked = 0;
+    }
+
+    private static void cancel(Context ctx) {
+        AlarmManager am = ctx.getSystemService(AlarmManager.class);
+        am.cancel(alarm(ctx, 1, null, 0));
+        for (int i = 0; i < ALARM_DAYS * 5; i++) am.cancel(alarm(ctx, 100 + i, null, 0));
+    }
+
     static boolean stale(Context ctx) {
+        if (Place.needed(ctx)) return false;
         SharedPreferences p = prefs(ctx);
         // A try that failed, or found next month not published yet, is repeated after an hour, not at once.
         // (A last try in the future means the clock was set back: try again.)
@@ -83,8 +96,9 @@ final class Prayers {
 
     /** This month's and next month's times, merged into {"2026-11-02": {"Fajr": ["05:38","06:00"], ...}}. */
     static void fetch(Context ctx) {
+        if (Place.needed(ctx)) return;
         prefs(ctx).edit().putLong("tried_v2", System.currentTimeMillis()).apply();
-        if ("aladhan".equals(ctx.getString(R.string.prayer_source))) {
+        if (Place.ALADHAN.equals(Place.source(ctx))) {
             fetchAladhan(ctx);
             return;
         }
@@ -130,7 +144,7 @@ final class Prayers {
     }
 
     /**
-     * Calculated times for the city in theme_settings.xml from api.aladhan.com (no key): this month and next. There
+     * Calculated times for the chosen city from api.aladhan.com (no key): this month and next. There
      * is no iqamah in a calculation, so the iqamah column repeats the start time.
      */
     private static void fetchAladhan(Context ctx) {
@@ -140,10 +154,10 @@ final class Prayers {
             for (LocalDate month : new LocalDate[] {today.withDayOfMonth(1), today.plusMonths(1).withDayOfMonth(1)}) {
                 android.net.Uri uri = android.net.Uri.parse("https://api.aladhan.com/v1/calendarByCity/" + month.getYear()
                         + "/" + month.getMonthValue()).buildUpon()
-                        .appendQueryParameter("city", ctx.getString(R.string.prayer_city))
-                        .appendQueryParameter("country", ctx.getString(R.string.prayer_country))
-                        .appendQueryParameter("method", String.valueOf(ctx.getResources().getInteger(R.integer.prayer_method)))
-                        .appendQueryParameter("school", String.valueOf(ctx.getResources().getInteger(R.integer.prayer_school)))
+                        .appendQueryParameter("city", Place.city(ctx))
+                        .appendQueryParameter("country", Place.country(ctx))
+                        .appendQueryParameter("method", String.valueOf(Place.method(ctx)))
+                        .appendQueryParameter("school", String.valueOf(Place.school(ctx)))
                         .build();
                 String body = get(uri.toString());
                 if (body == null) continue;
@@ -260,9 +274,7 @@ final class Prayers {
         if (on) {
             schedule(ctx);
         } else {
-            AlarmManager am = ctx.getSystemService(AlarmManager.class);
-            am.cancel(alarm(ctx, 1, null, 0));
-            for (int i = 0; i < ALARM_DAYS * 5; i++) am.cancel(alarm(ctx, 100 + i, null, 0));
+            cancel(ctx);
             ctx.stopService(new Intent(ctx, AdhanService.class));
             Log.e(Fetch.TAG, "adhan turned off");
         }

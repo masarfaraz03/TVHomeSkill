@@ -20,6 +20,17 @@ TV_HOST=192.168.1.50 TV_ADB_BINARY=~/platform-tools/adb addons/home-info/build-a
 TV_HOST=192.168.1.50 TV_ADB_BINARY=~/platform-tools/adb addons/home-info/build-and-install.sh --uninstall
 ```
 
+## Where the prayer times are for
+
+The first time Home opens, the TV asks **Where are you?** It fills in the town of the internet connection, you correct it
+if needed, choose the calculation method and the Asr school, look at today's times, and press **Use these times**. It
+warns if the TV's time zone does not match the place. Change it later in the **Today** app ("change location").
+The calendar screensaver and Home follow the same choice. Calculated times come from api.aladhan.com (no key) and have
+no iqamah or Jumu'ah times.
+
+To build your own copy that never asks, add `prayer.source=iacc` (or `aladhan`, with `prayer_city` and
+`prayer_country` in `theme_settings.xml`) to `local.properties`. The sections below about IACC apply to `iacc` only.
+
 ## IACC prayer times and the adhan
 
 - Times come from the IACC (Islamic Association of Collin County, Plano) website's monthly table,

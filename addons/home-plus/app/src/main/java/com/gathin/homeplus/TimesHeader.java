@@ -93,12 +93,18 @@ final class TimesHeader extends View {
         }
         text(canvas, month.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + " " + month.getYear(), 28, 66, 52, 450, 0xFFFFFFFF, medium);
         text(canvas, islamic(), 30, 106, 25, 450, 0xFFD3F5F1, regular);
+        if (MasjidTimes.unset) {
+            text(canvas, "Prayer times: set your location on Home", 540, 80, 34, w - 560, 0xFFFFD98A, medium);
+            canvas.restore();
+            return;
+        }
+        boolean iqama = !MasjidTimes.calculated;
 
-        float x = 520, label = 96, cw = (w - x - label - 10) / 6;
+        float x = 520, label = 96, cw = (w - x - label - 10) / (iqama ? 6 : 5);
         text(canvas, "Adhan", x, 77, 24, label - 8, 0xFFFFD98A, medium);
-        text(canvas, "Iqama", x, 113, 24, label - 8, 0xFFFFD98A, medium);
+        if (iqama) text(canvas, "Iqama", x, 113, 24, label - 8, 0xFFFFD98A, medium);
         if (current) text(canvas, "Today", x, 34, 22, label - 8, 0xFFB4E9E4, regular);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < (iqama ? 6 : 5); i++) {
             float cx = x + label + i * cw, room = cw - 14;
             text(canvas, i == 5 ? "Jumu'ah" : MasjidTimes.PRAYERS[i], cx, 34, 23, room, 0xFFB4E9E4, regular);
             if (i == 5) {
@@ -108,6 +114,7 @@ final class TimesHeader extends View {
             String adhan = current ? MasjidTimes.clock(times.adhan(today, i))
                     : MasjidTimes.clock(times.adhan(month.atDay(1), i)) + " – " + MasjidTimes.clock(times.adhan(month.atEndOfMonth(), i));
             text(canvas, adhan, cx, 77, current ? 34 : 28, room, 0xFFFFFFFF, medium);
+            if (!iqama) continue;
             List<String> q = photo && current ? null : iqamas(i);
             if (q != null && i == 3 && times.maghribSevenAfter(month)) {   // it moves with the sun, day by day
                 text(canvas, "7 min after", cx, 113, 28, room, 0xFFFFFFFF, medium);

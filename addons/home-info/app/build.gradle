@@ -2,6 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
+def localProps = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) localFile.withInputStream { localProps.load(it) }
+
 android {
     namespace 'com.gathin.homeinfo'
     compileSdk 34
@@ -12,6 +16,12 @@ android {
         targetSdk 34
         versionCode 1
         versionName '1.0'
+        // A household's own build can skip the location question: prayer.source=iacc or aladhan in local.properties.
+        buildConfigField 'String', 'PRAYER_SOURCE', '"' + localProps.getProperty('prayer.source', '') + '"'
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {

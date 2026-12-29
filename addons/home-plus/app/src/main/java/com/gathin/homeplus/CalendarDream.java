@@ -258,6 +258,7 @@ public class CalendarDream extends DreamService {
     private String note(YearMonth m) {
         String s = times.maghribSevenAfter(m) ? "Maghrib Iqama is 7 minutes after Adhan" : "";
         String[] x = MasjidTimes.jumuah(m.atDay(1)), y = MasjidTimes.jumuah(m.atEndOfMonth());
+        if (x == null) return s;
         if (x[0].equals(y[0])) return s + (s.isEmpty() ? "" : "   ·   ") + "1st Jumu'ah: " + x[0] + "pm   2nd Jumu'ah: " + x[1] + "pm";
         int k = 1;
         while (MasjidTimes.jumuah(m.atDay(k))[0].equals(x[0])) k++;

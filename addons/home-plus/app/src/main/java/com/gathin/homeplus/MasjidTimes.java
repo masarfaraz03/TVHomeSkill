@@ -32,9 +32,18 @@ import java.util.regex.Pattern;
  * All of them ship in assets/calendar/times.json, so the calendar works offline. When online, refresh() reads the
  * masjid's monthly table again, the page the prayer app (Home Info) uses, and takes over what changed. A month is
  * only taken if it is complete and sensible; otherwise the stored one stays.
+ *
+ * When the prayer app is set to another place, none of that is used: the thirteen months from this one are calculated
+ * for that place (api.aladhan.com), with no iqama or Jumu'ah times. With no place set at all there are no times.
  */
 final class MasjidTimes {
-    static final YearMonth FIRST = YearMonth.of(2026, 12), LAST = YearMonth.of(2027, 12);
+    private static final YearMonth MASJID_FIRST = YearMonth.of(2026, 12), MASJID_LAST = YearMonth.of(2027, 12);
+    /** The months the calendar offers; set by the constructor. */
+    static YearMonth FIRST = MASJID_FIRST, LAST = MASJID_LAST;
+    /** True: times are calculated for a place, so there is no iqama and no Jumu'ah time to show. */
+    static boolean calculated;
+    /** True: the prayer app has not been told where the TV is. */
+    static boolean unset;
     static final String[] PRAYERS = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
     /** A day's eleven times, in the order of the masjid's table: begins and iqama in turn, with Sunrise after Fajr. */
     private static final int[] ADHAN = {0, 3, 5, 7, 9}, IQAMA = {1, 4, 6, 8, 10};
@@ -53,18 +62,28 @@ final class MasjidTimes {
     /** Minutes after midnight, per day. */
     private volatile Map<LocalDate, int[]> days = new TreeMap<>();
 
+    /** "city|country|method|school" for calculated times, or null for the masjid's. */
+    private String place;
+
     MasjidTimes(Context ctx) {
         this.ctx = ctx.getApplicationContext();
-        try (InputStream in = ctx.getAssets().open("calendar/times.json")) {
-            days = parse(read(in));
-        } catch (Exception e) {
-            Log.e(TAG, "stored times unreadable: " + e);
+        readPlace();
+        calculated = place != null;
+        FIRST = calculated ? YearMonth.now() : MASJID_FIRST;
+        LAST = calculated ? FIRST.plusMonths(12) : MASJID_LAST;
+        if (unset) return;
+        if (!calculated) {
+            try (InputStream in = ctx.getAssets().open("calendar/times.json")) {
+                days = parse(read(in), true);
+            } catch (Exception e) {
+                Log.e(TAG, "stored times unreadable: " + e);
+            }
         }
         File f = file();
         if (f.exists()) {
             try (InputStream in = new FileInputStream(f)) {
                 Map<LocalDate, int[]> all = new TreeMap<>(days);
-                all.putAll(parse(read(in)));
+                all.putAll(parse(read(in), !calculated));
                 days = all;
             } catch (Exception e) {
                 Log.e(TAG, "updated times unreadable, using the built-in ones: " + e);
@@ -72,11 +91,27 @@ final class MasjidTimes {
         }
     }
 
-    private File file() {
-        return new File(ctx.getFilesDir(), "calendar_times.json");
+    /** Asks the prayer app where the TV is. Without that app, the masjid's times as before. */
+    private void readPlace() {
+        unset = false;
+        try (android.database.Cursor c = ctx.getContentResolver().query(
+                android.net.Uri.parse("content://com.gathin.homeinfo/items"), new String[] {"kind", "text"}, null, null, null)) {
+            while (c != null && c.moveToNext()) {
+                if ("prayer_place".equals(c.getString(0))) place = c.getString(1);
+                if ("location_needed".equals(c.getString(0))) unset = true;
+            }
+        } catch (RuntimeException e) {
+            Log.w(TAG, "prayer app not read: " + e);
+        }
     }
 
-    private static Map<LocalDate, int[]> parse(String json) throws Exception {
+    private File file() {
+        // Each place has its own file, so one place's times are never shown for another.
+        return new File(ctx.getFilesDir(), place == null ? "calendar_times.json"
+                : "calendar_times_" + Integer.toHexString(place.hashCode()) + ".json");
+    }
+
+    private static Map<LocalDate, int[]> parse(String json, boolean masjid) throws Exception {
         JSONObject o = new JSONObject(json);
         Map<LocalDate, int[]> out = new TreeMap<>();
         for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) {
@@ -84,7 +119,7 @@ final class MasjidTimes {
             String[] p = o.getString(k).split(" ");
             int[] t = new int[11];
             for (int i = 0; i < 11; i++) t[i] = Integer.parseInt(p[i].substring(0, 2)) * 60 + Integer.parseInt(p[i].substring(2));
-            if (sensible(t)) out.put(LocalDate.parse(k), t);
+            if (!masjid || sensible(t)) out.put(LocalDate.parse(k), t);
         }
         return out;
     }
@@ -103,11 +138,13 @@ final class MasjidTimes {
 
     /** The two Jumu'ah times on a date: 1:00 and 2:15, or 1:45 and 3:00 during daylight saving time. */
     static String[] jumuah(LocalDate d) {
+        if (calculated || unset) return null;
         return !d.isBefore(DST_FROM) && d.isBefore(DST_TO) ? new String[] {"1:45", "3:00"} : new String[] {"1:00", "2:15"};
     }
 
     /** True if Maghrib's iqama is seven minutes after its adhan on every day of the month, as the printed note says. */
     boolean maghribSevenAfter(YearMonth m) {
+        if (calculated || unset) return false;
         for (int k = 1; k <= m.lengthOfMonth(); k++) {
             if (iqama(m.atDay(k), 3) - adhan(m.atDay(k), 3) != 7) return false;
         }
@@ -132,6 +169,8 @@ final class MasjidTimes {
      * weeks. Call it off the main thread. True if a time changed.
      */
     boolean refresh() {
+        if (unset) return false;
+        if (calculated) return calculate();
         SharedPreferences p = prefs();
         long now = System.currentTimeMillis(), tried = p.getLong("tried", 0), ok = p.getLong("ok", 0);
         if (now >= tried && now - tried < RETRY_MS || now >= ok && now - ok < DAY_MS) return false;
@@ -162,6 +201,52 @@ final class MasjidTimes {
         days = all;
         save(all);
         return true;
+    }
+
+    /** Calculated times do not change, so only months not stored yet are asked for. */
+    private boolean calculate() {
+        String[] p = place.split("\\|");
+        Map<LocalDate, int[]> all = new TreeMap<>(days);
+        boolean changed = false;
+        for (YearMonth m = FIRST; !m.isAfter(LAST); m = m.plusMonths(1)) {
+            if (all.containsKey(m.atEndOfMonth())) continue;
+            try {
+                android.net.Uri uri = android.net.Uri.parse("https://api.aladhan.com/v1/calendarByCity/" + m.getYear() + "/"
+                        + m.getMonthValue()).buildUpon().appendQueryParameter("city", p[0])
+                        .appendQueryParameter("country", p[1]).appendQueryParameter("method", p[2])
+                        .appendQueryParameter("school", p[3]).build();
+                HttpURLConnection c = (HttpURLConnection) new URL(uri.toString()).openConnection();
+                c.setConnectTimeout(10_000);
+                c.setReadTimeout(20_000);
+                String body;
+                try (InputStream in = c.getInputStream()) {
+                    body = read(in);
+                } finally {
+                    c.disconnect();
+                }
+                org.json.JSONArray data = new JSONObject(body).getJSONArray("data");
+                for (int i = 0; i < data.length(); i++) {
+                    JSONObject timings = data.getJSONObject(i).getJSONObject("timings");
+                    int[] t = new int[11];
+                    for (int k = 0; k < 5; k++) t[ADHAN[k]] = t[IQAMA[k]] = minutes(timings.getString(PRAYERS[k]));
+                    t[2] = minutes(timings.getString("Sunrise"));
+                    all.put(m.atDay(i + 1), t);
+                }
+                changed = true;
+            } catch (Exception e) {
+                Log.w(TAG, m + " not calculated: " + e);
+                break;
+            }
+        }
+        if (!changed) return false;
+        days = all;
+        save(all);
+        return true;
+    }
+
+    /** "05:01 (IST)" -> 301. */
+    private static int minutes(String s) {
+        return Integer.parseInt(s.substring(0, 2)) * 60 + Integer.parseInt(s.substring(3, 5));
     }
 
     private void save(Map<LocalDate, int[]> all) {

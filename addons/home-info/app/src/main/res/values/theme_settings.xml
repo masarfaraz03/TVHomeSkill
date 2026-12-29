@@ -4,16 +4,17 @@
   addons/home-info/build-and-install.sh, and Home Plus, the screensaver and the adhan follow.
 -->
 <resources>
-    <!-- Prayer times. "iacc": the IACC (Plano, Texas) mosque timetable from planomasjid.org, with iqamah times.
-         "aladhan": calculated times for any city from api.aladhan.com (no key; no iqamah, begins times only). -->
-    <string name="prayer_source" translatable="false">iacc</string>
-    <!-- Shown on Home, the screensaver and the adhan panel. -->
-    <string name="prayer_label" translatable="false">IACC Plano</string>
-    <!-- For "aladhan" only: the city and country, the calculation method and the Asr school.
+    <!-- Prayer times. "ask": the TV asks for the city the first time (the default for a new home).
+         "aladhan": calculated for prayer_city below, from api.aladhan.com (no key; no iqamah).
+         "iacc": the IACC (Plano, Texas) mosque timetable from planomasjid.org, with iqamah times.
+         To build your own copy without the question, put prayer.source=aladhan or iacc in local.properties.
+         A location saved on the TV wins over all of these. -->
+    <string name="prayer_source" translatable="false">ask</string>
+    <!-- The city and country for "aladhan"; the calculation method and Asr school the location screen starts with.
          Method 1 = University of Islamic Sciences, Karachi (usual in India and Pakistan); 2 = ISNA (North America);
          4 = Umm al-Qura. School 1 = Hanafi Asr, 0 = Shafi'i/standard. -->
-    <string name="prayer_city" translatable="false">Plano</string>
-    <string name="prayer_country" translatable="false">United States</string>
+    <string name="prayer_city" translatable="false"></string>
+    <string name="prayer_country" translatable="false"></string>
     <integer name="prayer_method">2</integer>
     <integer name="prayer_school">0</integer>
 

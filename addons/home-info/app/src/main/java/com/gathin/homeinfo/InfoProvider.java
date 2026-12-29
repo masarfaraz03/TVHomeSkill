@@ -63,7 +63,7 @@ public class InfoProvider extends ContentProvider {
         String weather = p.getString("weather", "");
         if (!weather.isEmpty()) c.addRow(new Object[] {"weather", weather});
         Prayers.keepScheduled(getContext());
-        // Today's IACC times as "name|begins|iqama", tomorrow's Fajr, and the next adhan.
+        // Today's times as "name|begins|iqama", tomorrow's Fajr, and the next adhan.
         java.util.List<String[]> today = Prayers.day(getContext(), java.time.LocalDate.now());
         if (today != null) for (String[] t : today) c.addRow(new Object[] {"prayer", t[0] + "|" + t[1] + "|" + t[2]});
         java.util.List<String[]> tomorrow = Prayers.day(getContext(), java.time.LocalDate.now().plusDays(1));
@@ -71,7 +71,19 @@ public class InfoProvider extends ContentProvider {
             String[] f = tomorrow.get(0);
             c.addRow(new Object[] {"prayer_tomorrow", f[0] + "|" + f[1] + "|" + f[2]});
         }
-        c.addRow(new Object[] {"prayer_label", getContext().getString(R.string.prayer_label)});
+        c.addRow(new Object[] {"prayer_label", Place.label(getContext())});
+        // Nobody has said where the TV is: Home opens LocationActivity.
+        if (Place.needed(getContext())) c.addRow(new Object[] {"location_needed", "1"});
+        // Calculated times: the calendar screensaver works out its months for the same place.
+        if (Place.ALADHAN.equals(Place.source(getContext()))) {
+            c.addRow(new Object[] {"prayer_place", Place.city(getContext()) + "|" + Place.country(getContext()) + "|"
+                    + Place.method(getContext()) + "|" + Place.school(getContext())});
+        }
+        // Where the weather is for, "lat|lon|town|C or F", once Fetch has looked it up.
+        if (!p.getString("lat", "").isEmpty()) {
+            c.addRow(new Object[] {"coords", p.getString("lat", "") + "|" + p.getString("lon", "") + "|"
+                    + p.getString("town", "") + "|" + ("celsius".equals(getContext().getString(R.string.temperature_unit)) ? "C" : "F")});
+        }
         boolean on = Prayers.enabled(getContext());
         c.addRow(new Object[] {"adhan_enabled", on ? "1" : "0"});
         c.addRow(new Object[] {"adhan_test", "1"});   // call("test_adhan") works

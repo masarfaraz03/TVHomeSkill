@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The adhan: an exact alarm per prayer, set again after a reboot, played by a short foreground service. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Android 13 and newer refuse exact alarms without this one; an adhan clock may hold it. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Lets the adhan panel (Stop button) open over whatever is on screen; granted by build-and-install.sh. -->
@@ -34,6 +36,11 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- "Where are you?" for the prayer times. Home opens it when no location is set; it saves only on the person's OK. -->
+        <activity
+            android:name=".LocationActivity"
+            android:exported="true" />
 
         <receiver android:name=".AdhanService$AdhanReceiver" android:exported="false" />
         <!-- Test trigger for adb only (shell holds DUMP; apps do not). -->

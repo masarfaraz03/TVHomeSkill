@@ -72,7 +72,7 @@ final class Morning extends FrameLayout {
     void time(String who, String hijri) {
         LocalDateTime now = LocalDateTime.now();
         int h = now.getHour();
-        hello.setText((h < 12 ? "Good morning, " : h < 17 ? "Good afternoon, " : "Good evening, ") + who);
+        hello.setText((h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + (who.isEmpty() ? "" : ", " + who));
         clock.setText(now.format(DateTimeFormatter.ofPattern("h:mm", Locale.ENGLISH)));
         date.setText(now.format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.ENGLISH)) + "  ·  " + hijri);
     }
@@ -115,14 +115,26 @@ final class Morning extends FrameLayout {
 
     private int dp(float v) { return Math.round(v * density); }
 
-    /** Frisco, Texas now and today, from Open-Meteo (free, no key): {"68°F, clear", "High 72° · low 41° · 0% rain"}; null if it can't be had. */
-    static String[] weather() {
+    /**
+     * Now and today where the TV is, from Open-Meteo (free, no key): {"68°F and clear in Town", "High 72° · low 41° ·
+     * 0% chance of rain"}; null if it can't be had. The prayer app says where: "lat|lon|town|C or F".
+     */
+    static String[] weather(android.content.Context ctx) {
         try {
-            JSONObject o = new JSONObject(StocksData.body(StocksData.open("https://api.open-meteo.com/v1/forecast?latitude=33.1507&longitude=-96.8236"
-                    + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
-                    + "&temperature_unit=fahrenheit&timezone=America%2FChicago&forecast_days=1")));
+            String at = null;
+            try (android.database.Cursor c = ctx.getContentResolver().query(
+                    android.net.Uri.parse("content://com.gathin.homeinfo/items"), new String[] {"kind", "text"}, null, null, null)) {
+                while (c != null && c.moveToNext()) if ("coords".equals(c.getString(0))) at = c.getString(1);
+            }
+            if (at == null) return null;
+            String[] p = at.split("\\|", -1);
+            boolean celsius = "C".equals(p[3]);
+            JSONObject o = new JSONObject(StocksData.body(StocksData.open("https://api.open-meteo.com/v1/forecast?latitude=" + p[0]
+                    + "&longitude=" + p[1] + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+                    + "&temperature_unit=" + (celsius ? "celsius" : "fahrenheit") + "&timezone=auto&forecast_days=1")));
             JSONObject c = o.getJSONObject("current"), d = o.getJSONObject("daily");
-            return new String[] {Math.round(c.getDouble("temperature_2m")) + "°F and " + sky(c.getInt("weather_code")) + " in Frisco",
+            return new String[] {Math.round(c.getDouble("temperature_2m")) + "°" + p[3] + " and " + sky(c.getInt("weather_code"))
+                    + (p[2].isEmpty() ? "" : " in " + p[2]),
                     "High " + Math.round(d.getJSONArray("temperature_2m_max").getDouble(0)) + "°  ·  low " + Math.round(d.getJSONArray("temperature_2m_min").getDouble(0))
                             + "°  ·  " + d.getJSONArray("precipitation_probability_max").optInt(0) + "% chance of rain"};
         } catch (Exception e) {

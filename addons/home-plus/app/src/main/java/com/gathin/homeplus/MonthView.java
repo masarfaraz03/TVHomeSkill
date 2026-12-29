@@ -102,13 +102,13 @@ final class MonthView extends View {
             if (width > room) hs *= room / width;
             float line = y + ch - 14;
             text(canvas, hijri, x + cw - 16, friday || event != null ? line - hs * 0.95f : line, hs, now ? 0xFFFFE2A0 : 0xFFA0660C, medium, Paint.Align.RIGHT);
-            if (friday && !big) {
+            if (friday && !big && MasjidTimes.jumuah(d) != null) {
                 String[] j = MasjidTimes.jumuah(d);
                 fit(canvas, "Jumu'ah " + j[0] + " & " + j[1], x + cw - 16, line, 25, cw - 30, now ? 0xFFFFFFFF : 0xFF0B6B68);
             } else if (event != null) {
                 fit(canvas, event, x + cw - 16, line, 25, cw - 30, now ? 0xFFFFFFFF : 0xFF7A4A00);
             }
-            if (friday && big) {
+            if (friday && big && MasjidTimes.jumuah(d) != null) {
                 String[] j = MasjidTimes.jumuah(d);
                 fit(canvas, "Jumu'ah " + j[0] + " & " + j[1], x + cw - 16, y + 32, 20, cw - 130, now ? 0xFFFFFFFF : 0xFF0B6B68);
             }

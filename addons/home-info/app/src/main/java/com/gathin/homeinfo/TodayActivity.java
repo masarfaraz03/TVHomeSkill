@@ -23,6 +23,9 @@ public class TodayActivity extends Activity {
         setContentView(scroll);
 
         list.addView(text("Today", 30, 0xFFFFFFFF, false));
+        TextView where = text("Prayer times: " + Place.label(this) + "   ›   change location", 18, 0xFF7FD8D2, true);
+        where.setOnClickListener(v -> startActivity(new android.content.Intent(this, LocationActivity.class)));
+        list.addView(where);
         try (Cursor c = getContentResolver().query(InfoProvider.ITEMS, null, null, null, null)) {
             while (c != null && c.moveToNext()) {
                 boolean news = "news".equals(c.getString(0));

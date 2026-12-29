@@ -1,59 +1,56 @@
 # TVHomeSkill
 
-A custom home screen for a Hisense Android TV — and the Claude Code skills and agent that design, build, install and
-check it. Built on the open-source [CleanYourTV](https://github.com/Gathin23/cleanyourtv) launcher add-ons.
+A calm home screen for an Android TV, built around prayer times and the adhan, plus the Claude Code skills and agent
+that design, build, install and check it. Built on the open-source [CleanYourTV](https://github.com/Gathin23/cleanyourtv)
+launcher add-ons and first set up on a Hisense TV (Android 11).
 
-![Home screen, with the new parts numbered](docs/screenshots/1-home.png)
+![Home screen](docs/screenshots/home.png)
 
-## What the TV does
+## It asks where you are
 
-- **Home screen (Home Plus)** — a two-line header with the time, Gregorian and Hijri dates, the next Islamic day and
-  next adhan, a gliding *words of the day* pane, and buttons for apps, Google Assistant, adhan on/off, screensaver,
-  Cast, inputs, Wi-Fi and settings. Five rows that drift on their own and stop while the remote is in them:
-  - Top stories with pictures (BBC, NDTV, Times of India, NYT)
-  - Netflix India Top 10, live every week
-  - Indian series on Prime Video and YouTube
-  - Hollywood greats
-  - Spotify playlists (India's charts, Bollywood, Punjabi, Telugu, global)
-- Hold OK on a pick to mark it **already watched**; hold OK on an app to **move, keep at the top or uninstall** it.
-- Left on the leftmost tile of any row (or ☰, or Menu) opens the **app rail** on the left edge.
-- A **markets ticker** with each stock's latest news and US funds in dollars; every app in a grid below.
-- **Cast** guide for mirroring an iPhone (FaceTime, WhatsApp video), Mac, Windows PC or Android phone over the TV's
-  built-in AirPlay and Miracast.
-- **Screensaver** — credited photos of mosques and holy places drifting behind glossy glass, with time zone,
-  weather, prayer times, headlines and markets.
-- **Adhan** at each prayer time; nothing else plays until it finishes, then what was playing resumes.
+On a new TV the first thing Home does is ask **Where are you?** Type your city and country, choose the calculation
+method and the Asr school, check today's times, and press **Use these times**. Prayer chips, the adhan, the weather and
+the prayer calendar all follow that place. Change it later in the **Today** app ("change location"). Set the TV's own
+time zone to match; the screen warns you if it does not.
 
-Every screen, annotated: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+![Where are you?](docs/screenshots/location.png)
 
-## What's in this repository
+## What you get
 
-| Branch / folder | What it is |
+| Part | In short |
 |---|---|
-| `main` → `.claude/skills/tv-home-design` | The design rules: one-screen layout, sober glossy glass, drifting rows, menus, screensaver, adhan |
-| `main` → `.claude/skills/tv-home-data` | Every data source (Netflix Top 10, picks, Spotify, news with pictures, stocks, photos) and how to add one |
-| `main` → `.claude/skills/tv-deploy` | Build, install and screenshot on the TV, with the gotchas |
-| `main` → `.claude/skills/tv-verify` | The checklist to run on the TV before calling a change done |
-| `main` → `.claude/agents/tv-home-orchestrator.md` | Runs a request end to end: design → build → install → verify → docs → commit |
-| `main` → `docs/` | Annotated screenshots of every screen |
-| **`tv-code`** branch | The TV code itself: `addons/home-plus` (home screen + screensaver), `addons/home-info` (data, prayer times, adhan), `addons/now-playing`, `addons/tv-agent`, launcher changes and the personal theme, on top of CleanYourTV |
+| **Home** (Home Plus) | Clock, Gregorian and Hijri dates, next Islamic day, the five prayer times, cricket scores, a large suggestion card, your apps |
+| **Prayer calendar** screensaver | Photos of mosques, a month calendar with adhan times, short surahs; closes itself before each adhan |
+| **Today** (Home Info) | Prayer times, adhan, headlines, USD/INR, weather, Arabic and Quran word of the day |
+| **Now Playing** | What is playing, with lyrics and controls on Home |
+| **Ask AI** | Ask by voice, keyboard or phone; opens apps and titles, changes Home |
 
-`skills/` and `agents/` at the top of `main` are shortcuts into `.claude/`, where Claude Code loads them from.
+- [Features](docs/FEATURES.md): everything that was added, part by part
+- [Screens and controls](docs/UI.md): what is on each screen, the remote, the design rules
+- [Setup](docs/SETUP.md): install it on your own TV
 
-## Using it
+## Where things are
 
-1. Clone `main` and open the folder in Claude Code; the skills and the agent load automatically.
-2. Check out the `tv-code` branch somewhere (locally it lives in `~/Personal/AndriodTV/cleanyourtv`, branch
-   `sarfaraz/tv-home`) — the agent works there.
-3. Ask for a change, for example: *"Use the tv-home-orchestrator agent to add a cricket scores row."* The agent
-   applies the design rules, builds the add-on, installs it on the TV over ADB (`TV_HOST` = the TV's address),
-   checks it with screenshots and commits.
+| Where | What |
+|---|---|
+| `main` (this branch) | These docs, and `.claude/` with the design, data, deploy and verify skills and the orchestrator agent |
+| [`tv-code`](https://github.com/masarfaraz03/TVHomeSkill/tree/tv-code) branch | The TV code: `addons/home-plus`, `addons/home-info`, `addons/now-playing`, `addons/ask-ai`, `launcher/`, `themes/sarfaraz/` |
+| [`azaan-starshare-fix`](https://github.com/masarfaraz03/TVHomeSkill/tree/azaan-starshare-fix) branch | A fix for an app that keeps playing under the adhan. Not yet tried on a real TV |
 
-Building needs JDK 17 and the Android SDK (platform 34); installing needs ADB debugging enabled on the TV. See the
-`tv-deploy` skill for the exact commands.
+`skills/` and `agents/` are shortcuts into `.claude/`, where Claude Code loads them from. To change the TV with Claude
+Code, open this branch, check out `tv-code` next to it, and ask, for example: *"Use the tv-home-orchestrator agent to
+add a football scores card."*
+
+## Not in the repository
+
+Kept out on purpose, so a fresh clone differs from the original TV:
+
+- Adhan voice recordings without a free licence (a CC0 adhan is included and used instead)
+- The surah recitation audio (the prayer calendar's speaker has nothing to play until you add it)
+- API keys, stock holdings, the owner's name and picture (`local.properties`, git-ignored)
 
 ## Credits
 
-Screensaver photos: Wikimedia Commons Featured pictures, credited on screen and in
-`addons/home-plus/app/src/main/assets/photos/CREDITS.txt` on the `tv-code` branch (CC BY / CC BY-SA / public domain).
-Launcher base: CleanYourTV by Gathin23.
+CleanYourTV by Gathin23. Mosque photos: authors and licences in `PHOTOS.txt` and `CREDITS.txt` next to the pictures on
+`tv-code`. Quran text: Tanzil. English: Talal Itani (ClearQuran). Word timings: quran-align by Collin Fair (CC BY 4.0).
+Cricket scores: SportScore.

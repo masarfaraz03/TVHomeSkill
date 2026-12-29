@@ -22,6 +22,8 @@ Home Info fetches, stores in SharedPreferences `info`, and serves everything thr
 | `weather` | ipwho.is town + Open-Meteo | 30 min | `Fetch.fetchWeather` |
 | `prayer`, `adhan_next` | IACC monthly table (or api.aladhan.com) | daily | `Prayers` |
 
+The place is chosen on the TV (`LocationActivity`, saved by `Place`), unless `prayer.source` in `local.properties` fixes it. Never hard-code a town.
+
 **To force a refetch after changing a fetcher**, bump its key (`picks_at_v4` → `picks_at_v5`, `stock_news_at_v3`
 → `v4`, …). The app is release-signed, not debuggable: `run-as` and clearing its prefs are not available.
 

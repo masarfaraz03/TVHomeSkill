@@ -8,6 +8,8 @@ description: The owner's design system and standing decisions for the Home Plus 
 Home Plus (`addons/home-plus`) is the TV's home screen; HomeDream is its screensaver. Data comes from Home Info
 (`addons/home-info`, see the `tv-home-data` skill). Build and check with `tv-deploy` and `tv-verify`.
 
+What is on screen today is described in `docs/UI.md`; later decisions there and in the last sections here replace earlier ones.
+
 Every rule below came from the owner. Do not undo one without being asked.
 
 ## Screen and space

@@ -126,7 +126,8 @@ final class Morning extends FrameLayout {
                     android.net.Uri.parse("content://com.gathin.homeinfo/items"), new String[] {"kind", "text"}, null, null, null)) {
                 while (c != null && c.moveToNext()) if ("coords".equals(c.getString(0))) at = c.getString(1);
             }
-            if (at == null) return null;
+            if (at == null) at = BuildConfig.WEATHER_PLACE;
+            if (at.isEmpty()) return null;
             String[] p = at.split("\\|", -1);
             boolean celsius = "C".equals(p[3]);
             JSONObject o = new JSONObject(StocksData.body(StocksData.open("https://api.open-meteo.com/v1/forecast?latitude=" + p[0]

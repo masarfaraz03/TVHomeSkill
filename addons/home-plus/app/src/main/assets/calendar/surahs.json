@@ -1,1 +1,575 @@
-{"source": "Arabic: Tanzil Quran Text (Uthmani), Copyright (C) 2007-2026 Tanzil Project, CC BY 3.0, https://tanzil.net - verbatim, changing it is not allowed. English: Talal Itani, ClearQuran.com, CC BY-ND 4.0, unchanged. Word timings: quran-align by Collin Fair, CC BY 4.0, https://github.com/cpfair/quran-align, for Mishary Alafasy.", "surahs": [{"s": 1, "name": "Al-Fatihah", "ayat": [[["بِسْمِ", "ٱللَّهِ", "ٱلرَّحْمَـٰنِ", "ٱلرَّحِيمِ"], "In the name of God, the Gracious, the Merciful.", [60, 620, 1320, 2460]], [["ٱلْحَمْدُ", "لِلَّهِ", "رَبِّ", "ٱلْعَـٰلَمِينَ"], "Praise be to God, Lord of the Worlds.", [80, 970, 1810, 2470]], [["ٱلرَّحْمَـٰنِ", "ٱلرَّحِيمِ"], "The Most Gracious, the Most Merciful.", [40, 1240]], [["مَـٰلِكِ", "يَوْمِ", "ٱلدِّينِ"], "Master of the Day of Judgment.", [60, 850, 1410]], [["إِيَّاكَ", "نَعْبُدُ", "وَإِيَّاكَ", "نَسْتَعِينُ"], "It is You we worship, and upon You we call for help.", [30, 980, 1720, 2880]], [["ٱهْدِنَا", "ٱلصِّرَٰطَ", "ٱلْمُسْتَقِيمَ"], "Guide us to the straight path.", [30, 680, 1640]], [["صِرَٰطَ", "ٱلَّذِينَ", "أَنْعَمْتَ", "عَلَيْهِمْ", "غَيْرِ", "ٱلْمَغْضُوبِ", "عَلَيْهِمْ", "وَلَا", "ٱلضَّآلِّينَ"], "The path of those You have blessed, not of those against whom there is anger, nor of those who are misguided.", [30, 750, 1710, 2630, 3600, 4220, 5300, 6330, 6640]]]}, {"s": 86, "name": "At-Tariq", "ayat": [[["وَٱلسَّمَآءِ", "وَٱلطَّارِقِ"], "By the sky and at-Tariq.", [30, 3180]], [["وَمَآ", "أَدْرَىٰكَ", "مَا", "ٱلطَّارِقُ"], "But what will let you know what at-Tariq is?", [30, 2090, 3190, 3360]], [["ٱلنَّجْمُ", "ٱلثَّاقِبُ"], "The Piercing Star.", [30, 1970]], [["إِن", "كُلُّ", "نَفْسٍۢ", "لَّمَّا", "عَلَيْهَا", "حَافِظٌۭ"], "There is no soul without a Protector over it.", [30, 1020, 1760, 2450, 4280, 5390]], [["فَلْيَنظُرِ", "ٱلْإِنسَـٰنُ", "مِمَّ", "خُلِقَ"], "Let man consider what he was created from.", [30, 2100, 4200, 5610]], [["خُلِقَ", "مِن", "مَّآءٍۢ", "دَافِقٍۢ"], "He was created from gushing liquid.", [30, 670, 1690, 4780]], [["يَخْرُجُ", "مِنۢ", "بَيْنِ", "ٱلصُّلْبِ", "وَٱلتَّرَآئِبِ"], "Issuing from between the backbone and the breastbones.", [50, 880, 2030, 2620, 3560]], [["إِنَّهُۥ", "عَلَىٰ", "رَجْعِهِۦ", "لَقَادِرٌۭ"], "He is certainly able to return him.", [30, 1800, 2560, 3670]], [["يَوْمَ", "تُبْلَى", "ٱلسَّرَآئِرُ"], "On the Day when the secrets are disclosed.", [30, 600, 1250]], [["فَمَا", "لَهُۥ", "مِن", "قُوَّةٍۢ", "وَلَا", "نَاصِرٍۢ"], "He will have no strength, and no supporter.", [30, 580, 1210, 2420, 4210, 4900]], [["وَٱلسَّمَآءِ", "ذَاتِ", "ٱلرَّجْعِ"], "By the sky that returns.", [30, 2670, 3250]], [["وَٱلْأَرْضِ", "ذَاتِ", "ٱلصَّدْعِ"], "And the earth that cracks open.", [30, 1080, 1690]], [["إِنَّهُۥ", "لَقَوْلٌۭ", "فَصْلٌۭ"], "It is a Decisive Word.", [30, 1850, 3710]], [["وَمَا", "هُوَ", "بِٱلْهَزْلِ"], "It is no joke.", [30, 630, 1110]], [["إِنَّهُمْ", "يَكِيدُونَ", "كَيْدًۭا"], "They plot and scheme.", [30, 1810, 3180]], [["وَأَكِيدُ", "كَيْدًۭا"], "But I plot and scheme.", [30, 1060]], [["فَمَهِّلِ", "ٱلْكَـٰفِرِينَ", "أَمْهِلْهُمْ", "رُوَيْدًۢا"], "Therefore, give the blasphemers respite, a brief respite.", [30, 1110, 2750, 4170]]]}, {"s": 87, "name": "Al-A'la", "ayat": [[["سَبِّحِ", "ٱسْمَ", "رَبِّكَ", "ٱلْأَعْلَى"], "Praise the Name of your Lord, the Most High.", [40, 740, 1190, 2090]], [["ٱلَّذِى", "خَلَقَ", "فَسَوَّىٰ"], "He who creates and regulates.", [30, 970, 1620]], [["وَٱلَّذِى", "قَدَّرَ", "فَهَدَىٰ"], "He who measures and guides.", [30, 980, 1790]], [["وَٱلَّذِىٓ", "أَخْرَجَ", "ٱلْمَرْعَىٰ"], "He who produces the pasture.", [30, 2540, 3300]], [["فَجَعَلَهُۥ", "غُثَآءً", "أَحْوَىٰ"], "And then turns it into light debris.", [30, 1170, 3730]], [["سَنُقْرِئُكَ", "فَلَا", "تَنسَىٰٓ"], "We will make you read, so do not forget.", [40, 1280, 1910]], [["إِلَّا", "مَا", "شَآءَ", "ٱللَّهُ ۚ", "إِنَّهُۥ", "يَعْلَمُ", "ٱلْجَهْرَ", "وَمَا", "يَخْفَىٰ"], "Except what God wills. He knows what is declared, and what is hidden.", [30, 820, 1190, 3340, 6340, 8130, 8980, 9940, 10610]], [["وَنُيَسِّرُكَ", "لِلْيُسْرَىٰ"], "We will ease you into the Easy Way.", [30, 1480]], [["فَذَكِّرْ", "إِن", "نَّفَعَتِ", "ٱلذِّكْرَىٰ"], "So remind, if reminding helps.", [30, 930, 2220, 3020]], [["سَيَذَّكَّرُ", "مَن", "يَخْشَىٰ"], "The reverent will remember.", [40, 1630, 3240]], [["وَيَتَجَنَّبُهَا", "ٱلْأَشْقَى"], "But the wretched will avoid it.", [30, 2410]], [["ٱلَّذِى", "يَصْلَى", "ٱلنَّارَ", "ٱلْكُبْرَىٰ"], "He who will enter the Gigantic Fire.", [30, 1050, 1710, 3410]], [["ثُمَّ", "لَا", "يَمُوتُ", "فِيهَا", "وَلَا", "يَحْيَىٰ"], "Where he will neither die, nor live.", [30, 1730, 2110, 3050, 3990, 4690]], [["قَدْ", "أَفْلَحَ", "مَن", "تَزَكَّىٰ"], "Successful is he who purifies himself.", [30, 410, 1320, 2510]], [["وَذَكَرَ", "ٱسْمَ", "رَبِّهِۦ", "فَصَلَّىٰ"], "And mentions the name of his Lord, and prays.", [30, 800, 1230, 2340]], [["بَلْ", "تُؤْثِرُونَ", "ٱلْحَيَوٰةَ", "ٱلدُّنْيَا"], "But you prefer the present life.", [30, 370, 1640, 2760]], [["وَٱلْـَٔاخِرَةُ", "خَيْرٌۭ", "وَأَبْقَىٰٓ"], "Though the Hereafter is better, and more lasting.", [30, 1530, 3130]], [["إِنَّ", "هَـٰذَا", "لَفِى", "ٱلصُّحُفِ", "ٱلْأُولَىٰ"], "This is in the former scriptures.", [30, 1360, 2330, 2700, 3650]], [["صُحُفِ", "إِبْرَٰهِيمَ", "وَمُوسَىٰ"], "The Scriptures of Abraham and Moses.", [60, 750, 2420]]]}, {"s": 91, "name": "Ash-Shams", "ayat": [[["وَٱلشَّمْسِ", "وَضُحَىٰهَا"], "By the sun and its radiance.", [30, 1050]], [["وَٱلْقَمَرِ", "إِذَا", "تَلَىٰهَا"], "And the moon as it follows it.", [30, 1020, 1650]], [["وَٱلنَّهَارِ", "إِذَا", "جَلَّىٰهَا"], "And the day as it reveals it.", [30, 2170, 2800]], [["وَٱلَّيْلِ", "إِذَا", "يَغْشَىٰهَا"], "And the night as it conceals it.", [30, 1090, 1690]], [["وَٱلسَّمَآءِ", "وَمَا", "بَنَىٰهَا"], "And the sky and He who built it.", [30, 2630, 3270]], [["وَٱلْأَرْضِ", "وَمَا", "طَحَىٰهَا"], "And the earth and He who spread it.", [30, 1060, 1650]], [["وَنَفْسٍۢ", "وَمَا", "سَوَّىٰهَا"], "And the soul and He who proportioned it.", [30, 940, 2230]], [["فَأَلْهَمَهَا", "فُجُورَهَا", "وَتَقْوَىٰهَا"], "And inspired it with its wickedness and its righteousness.", [30, 1380, 2790]], [["قَدْ", "أَفْلَحَ", "مَن", "زَكَّىٰهَا"], "Successful is he who purifies it.", [30, 350, 1230, 2180]], [["وَقَدْ", "خَابَ", "مَن", "دَسَّىٰهَا"], "Failing is he who corrupts it.", [30, 510, 1250, 2370]], [["كَذَّبَتْ", "ثَمُودُ", "بِطَغْوَىٰهَآ"], "Thamood denied in its pride.", [30, 880, 1840]], [["إِذِ", "ٱنۢبَعَثَ", "أَشْقَىٰهَا"], "When it followed its most wicked.", [30, 390, 1880]], [["فَقَالَ", "لَهُمْ", "رَسُولُ", "ٱللَّهِ", "نَاقَةَ", "ٱللَّهِ", "وَسُقْيَـٰهَا"], "The messenger of God said to them, “This is the she-camel of God, so let her drink.”", [30, 850, 1400, 2340, 3240, 4060, 4970]], [["فَكَذَّبُوهُ", "فَعَقَرُوهَا", "فَدَمْدَمَ", "عَلَيْهِمْ", "رَبُّهُم", "بِذَنۢبِهِمْ", "فَسَوَّىٰهَا"], "But they called him a liar, and hamstrung her. So their Lord crushed them for their sin, and leveled it.", [30, 1430, 2940, 3990, 5050, 6800, 8640]], [["وَلَا", "يَخَافُ", "عُقْبَـٰهَا"], "And He does not fear its sequel.", [30, 670, 1710]]]}, {"s": 92, "name": "Al-Layl", "ayat": [[["وَٱلَّيْلِ", "إِذَا", "يَغْشَىٰ"], "By the night as it covers.", [30, 1030, 1610]], [["وَٱلنَّهَارِ", "إِذَا", "تَجَلَّىٰ"], "And the day as it reveals.", [30, 1950, 2530]], [["وَمَا", "خَلَقَ", "ٱلذَّكَرَ", "وَٱلْأُنثَىٰٓ"], "And He who created the male and the female.", [30, 560, 1230, 2110]], [["إِنَّ", "سَعْيَكُمْ", "لَشَتَّىٰ"], "Your endeavors are indeed diverse.", [30, 1250, 2410]], [["فَأَمَّا", "مَنْ", "أَعْطَىٰ", "وَٱتَّقَىٰ"], "As for him who gives and is righteous.", [30, 1700, 2110, 2970]], [["وَصَدَّقَ", "بِٱلْحُسْنَىٰ"], "And confirms goodness.", [40, 1010]], [["فَسَنُيَسِّرُهُۥ", "لِلْيُسْرَىٰ"], "We will ease his way towards ease.", [30, 1810]], [["وَأَمَّا", "مَنۢ", "بَخِلَ", "وَٱسْتَغْنَىٰ"], "But as for him who is stingy and complacent.", [30, 1690, 2550, 3180]], [["وَكَذَّبَ", "بِٱلْحُسْنَىٰ"], "And denies goodness.", [30, 1050]], [["فَسَنُيَسِّرُهُۥ", "لِلْعُسْرَىٰ"], "We will ease his way towards difficulty.", [30, 1780]], [["وَمَا", "يُغْنِى", "عَنْهُ", "مَالُهُۥٓ", "إِذَا", "تَرَدَّىٰٓ"], "And his money will not avail him when he plummets.", [30, 590, 1460, 2120, 4640, 5250]], [["إِنَّ", "عَلَيْنَا", "لَلْهُدَىٰ"], "It is upon Us to guide.", [30, 1030, 2200]], [["وَإِنَّ", "لَنَا", "لَلْـَٔاخِرَةَ", "وَٱلْأُولَىٰ"], "And to Us belong the Last and the First.", [30, 1390, 2060, 3490]], [["فَأَنذَرْتُكُمْ", "نَارًۭا", "تَلَظَّىٰ"], "I have warned you of a Fierce Blaze.", [30, 2520, 4000]], [["لَا", "يَصْلَىٰهَآ", "إِلَّا", "ٱلْأَشْقَى"], "None will burn in it except the very wicked.", [60, 390, 2990, 3880]], [["ٱلَّذِى", "كَذَّبَ", "وَتَوَلَّىٰ"], "He who denies and turns away.", [30, 1010, 1900]], [["وَسَيُجَنَّبُهَا", "ٱلْأَتْقَى"], "But the devout will avoid it.", [30, 3000]], [["ٱلَّذِى", "يُؤْتِى", "مَالَهُۥ", "يَتَزَكَّىٰ"], "He who gives his money to become pure.", [40, 1020, 1860, 2990]], [["وَمَا", "لِأَحَدٍ", "عِندَهُۥ", "مِن", "نِّعْمَةٍۢ", "تُجْزَىٰٓ"], "Seeking no favor in return.", [30, 630, 1620, 3300, 4590, 6350]], [["إِلَّا", "ٱبْتِغَآءَ", "وَجْهِ", "رَبِّهِ", "ٱلْأَعْلَىٰ"], "Only seeking the acceptance of his Lord, the Most High.", [30, 540, 3320, 3920, 4920]], [["وَلَسَوْفَ", "يَرْضَىٰ"], "And he will be satisfied.", [30, 1170]]]}, {"s": 93, "name": "Ad-Duha", "ayat": [[["وَٱلضُّحَىٰ"], "By the morning light.", [60]], [["وَٱلَّيْلِ", "إِذَا", "سَجَىٰ"], "And the night as it settles.", [30, 1050, 1620]], [["مَا", "وَدَّعَكَ", "رَبُّكَ", "وَمَا", "قَلَىٰ"], "Your Lord did not abandon you, nor did He forget.", [70, 500, 1530, 2450, 3060]], [["وَلَلْـَٔاخِرَةُ", "خَيْرٌۭ", "لَّكَ", "مِنَ", "ٱلْأُولَىٰ"], "The Hereafter is better for you than the First.", [30, 1710, 2440, 3080, 3460]], [["وَلَسَوْفَ", "يُعْطِيكَ", "رَبُّكَ", "فَتَرْضَىٰٓ"], "And your Lord will give you, and you will be satisfied.", [30, 1070, 2270, 3120]], [["أَلَمْ", "يَجِدْكَ", "يَتِيمًۭا", "فَـَٔاوَىٰ"], "Did He not find you orphaned, and sheltered you?", [30, 600, 1410, 3370]], [["وَوَجَدَكَ", "ضَآلًّۭا", "فَهَدَىٰ"], "And found you wandering, and guided you.", [30, 1020, 5530]], [["وَوَجَدَكَ", "عَآئِلًۭا", "فَأَغْنَىٰ"], "And found you in need, and enriched you?", [30, 1050, 4150]], [["فَأَمَّا", "ٱلْيَتِيمَ", "فَلَا", "تَقْهَرْ"], "Therefore, do not mistreat the orphan.", [30, 1590, 2730, 3400]], [["وَأَمَّا", "ٱلسَّآئِلَ", "فَلَا", "تَنْهَرْ"], "Nor rebuff the seeker.", [30, 1290, 4140, 4790]], [["وَأَمَّا", "بِنِعْمَةِ", "رَبِّكَ", "فَحَدِّثْ"], "But proclaim the blessings of your Lord.", [30, 1720, 2800, 3720]]]}, {"s": 94, "name": "Ash-Sharh", "ayat": [[["أَلَمْ", "نَشْرَحْ", "لَكَ", "صَدْرَكَ"], "Did We not soothe your heart?", [150, 610, 1470, 1870]], [["وَوَضَعْنَا", "عَنكَ", "وِزْرَكَ"], "And lift from you your burden.", [30, 1270, 2890]], [["ٱلَّذِىٓ", "أَنقَضَ", "ظَهْرَكَ"], "Which weighed down your back?", [30, 2640, 4170]], [["وَرَفَعْنَا", "لَكَ", "ذِكْرَكَ"], "And raised for you your reputation?", [40, 1370, 1780]], [["فَإِنَّ", "مَعَ", "ٱلْعُسْرِ", "يُسْرًا"], "With hardship comes ease.", [30, 1590, 2040, 2870]], [["إِنَّ", "مَعَ", "ٱلْعُسْرِ", "يُسْرًۭا"], "With hardship comes ease.", [30, 1340, 1740, 2620]], [["فَإِذَا", "فَرَغْتَ", "فَٱنصَبْ"], "When your work is done, turn to devotion.", [30, 800, 1680]], [["وَإِلَىٰ", "رَبِّكَ", "فَٱرْغَب"], "And to your Lord turn for everything.", [30, 840, 1700]]]}, {"s": 95, "name": "At-Tin", "ayat": [[["وَٱلتِّينِ", "وَٱلزَّيْتُونِ"], "By the fig and the olive.", [30, 1050]], [["وَطُورِ", "سِينِينَ"], "And Mount Sinai.", [30, 830]], [["وَهَـٰذَا", "ٱلْبَلَدِ", "ٱلْأَمِينِ"], "And this safe land.", [30, 810, 1650]], [["لَقَدْ", "خَلَقْنَا", "ٱلْإِنسَـٰنَ", "فِىٓ", "أَحْسَنِ", "تَقْوِيمٍۢ"], "We created man in the best design.", [50, 540, 1360, 3290, 4990, 5730]], [["ثُمَّ", "رَدَدْنَـٰهُ", "أَسْفَلَ", "سَـٰفِلِينَ"], "Then reduced him to the lowest of the low.", [30, 1320, 2550, 3300]], [["إِلَّا", "ٱلَّذِينَ", "ءَامَنُوا۟", "وَعَمِلُوا۟", "ٱلصَّـٰلِحَـٰتِ", "فَلَهُمْ", "أَجْرٌ", "غَيْرُ", "مَمْنُونٍۢ"], "Except those who believe and do righteous deeds; for them is a reward without end.", [30, 560, 1570, 2600, 3370, 4790, 5640, 6330, 6960]], [["فَمَا", "يُكَذِّبُكَ", "بَعْدُ", "بِٱلدِّينِ"], "So why do you still reject the religion?", [30, 570, 1800, 2370]], [["أَلَيْسَ", "ٱللَّهُ", "بِأَحْكَمِ", "ٱلْحَـٰكِمِينَ"], "Is God not the Wisest of the wise?", [50, 1110, 1770, 2810]]]}, {"s": 96, "name": "Al-'Alaq", "ayat": [[["ٱقْرَأْ", "بِٱسْمِ", "رَبِّكَ", "ٱلَّذِى", "خَلَقَ"], "Read: In the Name of your Lord who created.", [190, 730, 1340, 2200, 3000]], [["خَلَقَ", "ٱلْإِنسَـٰنَ", "مِنْ", "عَلَقٍ"], "Created man from a clot.", [90, 720, 2720, 3080]], [["ٱقْرَأْ", "وَرَبُّكَ", "ٱلْأَكْرَمُ"], "Read: And your Lord is the Most Generous.", [60, 750, 1770]], [["ٱلَّذِى", "عَلَّمَ", "بِٱلْقَلَمِ"], "He who taught by the pen.", [40, 970, 1800]], [["عَلَّمَ", "ٱلْإِنسَـٰنَ", "مَا", "لَمْ", "يَعْلَمْ"], "Taught man what he never knew.", [80, 870, 2960, 3360, 3730]], [["كَلَّآ", "إِنَّ", "ٱلْإِنسَـٰنَ", "لَيَطْغَىٰٓ"], "In fact, man oversteps all bounds.", [50, 1190, 3460, 5420]], [["أَن", "رَّءَاهُ", "ٱسْتَغْنَىٰٓ"], "When he considers himself exempt.", [100, 210, 1250]], [["إِنَّ", "إِلَىٰ", "رَبِّكَ", "ٱلرُّجْعَىٰٓ"], "But to your Lord is the return.", [60, 1240, 1790, 2640]], [["أَرَءَيْتَ", "ٱلَّذِى", "يَنْهَىٰ"], "Have you seen him who prevents?", [90, 1070, 1900]], [["عَبْدًا", "إِذَا", "صَلَّىٰٓ"], "A servant when he prays?", [100, 890, 1470]], [["أَرَءَيْتَ", "إِن", "كَانَ", "عَلَى", "ٱلْهُدَىٰٓ"], "Do you think he is upon guidance?", [70, 1010, 1960, 2560, 3030]], [["أَوْ", "أَمَرَ", "بِٱلتَّقْوَىٰٓ"], "Or advocates righteousness?", [60, 450, 1030]], [["أَرَءَيْتَ", "إِن", "كَذَّبَ", "وَتَوَلَّىٰٓ"], "Do you see how he disbelieved and turned away?", [100, 1030, 1990, 2850]], [["أَلَمْ", "يَعْلَم", "بِأَنَّ", "ٱللَّهَ", "يَرَىٰ"], "Does he not know that God sees?", [60, 560, 2180, 3580, 4420]], [["كَلَّا", "لَئِن", "لَّمْ", "يَنتَهِ", "لَنَسْفَعًۢا", "بِٱلنَّاصِيَةِ"], "No. If he does not desist, We will drag him by the forelock.", [80, 1490, 1860, 2420, 3890, 5710]], [["نَاصِيَةٍۢ", "كَـٰذِبَةٍ", "خَاطِئَةٍۢ"], "A deceitful, sinful forelock.", [90, 1840, 3100]], [["فَلْيَدْعُ", "نَادِيَهُۥ"], "Let him call on his gang.", [50, 1080]], [["سَنَدْعُ", "ٱلزَّبَانِيَةَ"], "We will call the Guards.", [30, 860]], [["كَلَّا", "لَا", "تُطِعْهُ", "وَٱسْجُدْ", "وَٱقْتَرِب ۩"], "No, do not obey him; but kneel down, and come near.", [30, 880, 1280, 2290, 3230]]]}, {"s": 97, "name": "Al-Qadr", "ayat": [[["إِنَّآ", "أَنزَلْنَـٰهُ", "فِى", "لَيْلَةِ", "ٱلْقَدْرِ"], "We sent it down on the Night of Decree.", [150, 2900, 5420, 5890, 6720]], [["وَمَآ", "أَدْرَىٰكَ", "مَا", "لَيْلَةُ", "ٱلْقَدْرِ"], "But what will convey to you what the Night of Decree is?", [40, 400, 3210, 3640, 4440]], [["لَيْلَةُ", "ٱلْقَدْرِ", "خَيْرٌۭ", "مِّنْ", "أَلْفِ", "شَهْرٍۢ"], "The Night of Decree is better than a thousand months.", [150, 880, 1650, 3360, 3690, 4260]], [["تَنَزَّلُ", "ٱلْمَلَـٰٓئِكَةُ", "وَٱلرُّوحُ", "فِيهَا", "بِإِذْنِ", "رَبِّهِم", "مِّن", "كُلِّ", "أَمْرٍۢ"], "In it descend the angels and the Spirit, by the leave of their Lord, with every command.", [30, 1020, 3990, 4950, 5810, 6560, 8320, 9390, 10060]], [["سَلَـٰمٌ", "هِىَ", "حَتَّىٰ", "مَطْلَعِ", "ٱلْفَجْرِ"], "Peace it is; until the rise of dawn.", [200, 1090, 1540, 2430, 3390]]]}, {"s": 98, "name": "Al-Bayyinah", "ayat": [[["لَمْ", "يَكُنِ", "ٱلَّذِينَ", "كَفَرُوا۟", "مِنْ", "أَهْلِ", "ٱلْكِتَـٰبِ", "وَٱلْمُشْرِكِينَ", "مُنفَكِّينَ", "حَتَّىٰ", "تَأْتِيَهُمُ", "ٱلْبَيِّنَةُ"], "Those who disbelieved among the People of the Scripture, and the Polytheists, were not apart, until the Clear Evidence came to them.", [300, 600, 1210, 2130, 2960, 3350, 3970, 4950, 6520, 8740, 9550, 10810]], [["رَسُولٌۭ", "مِّنَ", "ٱللَّهِ", "يَتْلُوا۟", "صُحُفًۭا", "مُّطَهَّرَةًۭ"], "A messenger from God reciting purified scripts.", [150, 1990, 2300, 3120, 3810, 5530]], [["فِيهَا", "كُتُبٌۭ", "قَيِّمَةٌۭ"], "In them are valuable writings.", [30, 780, 2410]], [["وَمَا", "تَفَرَّقَ", "ٱلَّذِينَ", "أُوتُوا۟", "ٱلْكِتَـٰبَ", "إِلَّا", "مِنۢ", "بَعْدِ", "مَا", "جَآءَتْهُمُ", "ٱلْبَيِّنَةُ"], "Those who were given the Scripture did not splinter, except after the Clear Evidence came to them.", [200, 700, 1720, 2740, 3320, 4340, 5160, 6200, 6870, 7200, 9920]], [["وَمَآ", "أُمِرُوٓا۟", "إِلَّا", "لِيَعْبُدُوا۟", "ٱللَّهَ", "مُخْلِصِينَ", "لَهُ", "ٱلدِّينَ", "حُنَفَآءَ", "وَيُقِيمُوا۟", "ٱلصَّلَوٰةَ", "وَيُؤْتُوا۟", "ٱلزَّكَوٰةَ ۚ", "وَذَٰلِكَ", "دِينُ", "ٱلْقَيِّمَةِ"], "They were commanded only to worship God, devoting their faith to Him alone, and to practice regular prayer, and to give alms. That is the upright religion.", [200, 1870, 3870, 4630, 5670, 6450, 7690, 8050, 8820, 11330, 12320, 13400, 14190, 17170, 18190, 18830]], [["إِنَّ", "ٱلَّذِينَ", "كَفَرُوا۟", "مِنْ", "أَهْلِ", "ٱلْكِتَـٰبِ", "وَٱلْمُشْرِكِينَ", "فِى", "نَارِ", "جَهَنَّمَ", "خَـٰلِدِينَ", "فِيهَآ ۚ", "أُو۟لَـٰٓئِكَ", "هُمْ", "شَرُّ", "ٱلْبَرِيَّةِ"], "Those who disbelieve among the People of the Scripture, and the Polytheists, will be in the Fire of Hell, where they will abide forever. These are the worst of creatures.", [150, 1590, 2600, 3440, 3810, 4430, 5480, 7050, 7510, 8110, 10180, 11450, 13060, 15410, 15730, 16380]], [["إِنَّ", "ٱلَّذِينَ", "ءَامَنُوا۟", "وَعَمِلُوا۟", "ٱلصَّـٰلِحَـٰتِ", "أُو۟لَـٰٓئِكَ", "هُمْ", "خَيْرُ", "ٱلْبَرِيَّةِ"], "As for those who believe and lead a righteous life—these are the best of creatures.", [200, 1600, 2660, 3730, 4530, 6040, 8670, 9090, 9760]], [["جَزَآؤُهُمْ", "عِندَ", "رَبِّهِمْ", "جَنَّـٰتُ", "عَدْنٍۢ", "تَجْرِى", "مِن", "تَحْتِهَا", "ٱلْأَنْهَـٰرُ", "خَـٰلِدِينَ", "فِيهَآ", "أَبَدًۭا ۖ", "رَّضِىَ", "ٱللَّهُ", "عَنْهُمْ", "وَرَضُوا۟", "عَنْهُ ۚ", "ذَٰلِكَ", "لِمَنْ", "خَشِىَ", "رَبَّهُۥ"], "Their reward is with their Lord: Gardens of Eternity beneath which rivers flow, where they will abide forever. God is pleased with them, and they are pleased with Him. That is for whoever fears His Lord.", [200, 3110, 4710, 5790, 7480, 9120, 9990, 10910, 11720, 12960, 14260, 16680, 17250, 18120, 18960, 19810, 20660, 21780, 22650, 23200, 23910]]]}, {"s": 99, "name": "Az-Zalzalah", "ayat": [[["إِذَا", "زُلْزِلَتِ", "ٱلْأَرْضُ", "زِلْزَالَهَا"], "When the earth is shaken with its quake.", [40, 620, 1710, 2540]], [["وَأَخْرَجَتِ", "ٱلْأَرْضُ", "أَثْقَالَهَا"], "And the earth brings out its loads.", [70, 1340, 2140]], [["وَقَالَ", "ٱلْإِنسَـٰنُ", "مَا", "لَهَا"], "And man says, “What is the matter with it?”", [150, 860, 3290, 3720]], [["يَوْمَئِذٍۢ", "تُحَدِّثُ", "أَخْبَارَهَا"], "On that Day, it will tell its tales.", [90, 2050, 3210]], [["بِأَنَّ", "رَبَّكَ", "أَوْحَىٰ", "لَهَا"], "For your Lord will have inspired it.", [60, 1710, 2640, 3500]], [["يَوْمَئِذٍۢ", "يَصْدُرُ", "ٱلنَّاسُ", "أَشْتَاتًۭا", "لِّيُرَوْا۟", "أَعْمَـٰلَهُمْ"], "On that Day, the people will emerge in droves, to be shown their works.", [50, 1970, 2810, 4440, 5440, 6540]], [["فَمَن", "يَعْمَلْ", "مِثْقَالَ", "ذَرَّةٍ", "خَيْرًۭا", "يَرَهُۥ"], "Whoever has done an atom's weight of good will see it.", [30, 1340, 2100, 3190, 4200, 5860]], [["وَمَن", "يَعْمَلْ", "مِثْقَالَ", "ذَرَّةٍۢ", "شَرًّۭا", "يَرَهُۥ"], "And whoever has done an atom's weight of evil will see it.", [40, 1770, 2450, 3490, 5600, 7510]]]}, {"s": 100, "name": "Al-'Adiyat", "ayat": [[["وَٱلْعَـٰدِيَـٰتِ", "ضَبْحًۭا"], "By the racers panting.", [100, 1840]], [["فَٱلْمُورِيَـٰتِ", "قَدْحًۭا"], "Igniting sparks.", [40, 1730]], [["فَٱلْمُغِيرَٰتِ", "صُبْحًۭا"], "Raiding at dawn.", [30, 1630]], [["فَأَثَرْنَ", "بِهِۦ", "نَقْعًۭا"], "Raising clouds of dust.", [30, 1030, 1720]], [["فَوَسَطْنَ", "بِهِۦ", "جَمْعًا"], "Storming into the midst.", [40, 1040, 1710]], [["إِنَّ", "ٱلْإِنسَـٰنَ", "لِرَبِّهِۦ", "لَكَنُودٌۭ"], "Indeed, the human being is ungrateful to his Lord.", [30, 1170, 3430, 4700]], [["وَإِنَّهُۥ", "عَلَىٰ", "ذَٰلِكَ", "لَشَهِيدٌۭ"], "And he bears witness to that.", [30, 1870, 2570, 3500]], [["وَإِنَّهُۥ", "لِحُبِّ", "ٱلْخَيْرِ", "لَشَدِيدٌ"], "And he is fierce in his love of wealth.", [80, 2090, 2950, 3810]], [["أَفَلَا", "يَعْلَمُ", "إِذَا", "بُعْثِرَ", "مَا", "فِى", "ٱلْقُبُورِ"], "Does he not know? When the contents of the graves are scattered around.", [100, 880, 1790, 2460, 3370, 3730, 3950]], [["وَحُصِّلَ", "مَا", "فِى", "ٱلصُّدُورِ"], "And the contents of the hearts are obtained.", [30, 1090, 1480, 1690]], [["إِنَّ", "رَبَّهُم", "بِهِمْ", "يَوْمَئِذٍۢ", "لَّخَبِيرٌۢ"], "Their Lord, on that Day, is fully informed of them.", [30, 1370, 3190, 3890, 5140]]]}, {"s": 101, "name": "Al-Qari'ah", "ayat": [[["ٱلْقَارِعَةُ"], "The Shocker.", [150]], [["مَا", "ٱلْقَارِعَةُ"], "What is the Shocker?", [40, 250]], [["وَمَآ", "أَدْرَىٰكَ", "مَا", "ٱلْقَارِعَةُ"], "What will explain to you what the Shocker is?", [40, 340, 3600, 3740]], [["يَوْمَ", "يَكُونُ", "ٱلنَّاسُ", "كَٱلْفَرَاشِ", "ٱلْمَبْثُوثِ"], "The Day when the people will be like scattered moths.", [90, 620, 1540, 3050, 4420]], [["وَتَكُونُ", "ٱلْجِبَالُ", "كَٱلْعِهْنِ", "ٱلْمَنفُوشِ"], "And the mountains will be like tufted wool.", [80, 1110, 2200, 3340]], [["فَأَمَّا", "مَن", "ثَقُلَتْ", "مَوَٰزِينُهُۥ"], "As for he whose scales are heavy.", [50, 1970, 2960, 3830]], [["فَهُوَ", "فِى", "عِيشَةٍۢ", "رَّاضِيَةٍۢ"], "He will be in a pleasant life.", [30, 630, 1060, 1950]], [["وَأَمَّا", "مَنْ", "خَفَّتْ", "مَوَٰزِينُهُۥ"], "But as for he whose scales are light.", [30, 1860, 2220, 3110]], [["فَأُمُّهُۥ", "هَاوِيَةٌۭ"], "His home is the Abyss.", [30, 1920]], [["وَمَآ", "أَدْرَىٰكَ", "مَا", "هِيَهْ"], "Do you know what it is?", [30, 1960, 3080, 3490]], [["نَارٌ", "حَامِيَةٌۢ"], "A Raging Fire.", [100, 910]]]}, {"s": 102, "name": "At-Takathur", "ayat": [[["أَلْهَىٰكُمُ", "ٱلتَّكَاثُرُ"], "Abundance distracts you.", [150, 1330]], [["حَتَّىٰ", "زُرْتُمُ", "ٱلْمَقَابِرَ"], "Until you visit the graveyards.", [30, 880, 1780]], [["كَلَّا", "سَوْفَ", "تَعْلَمُونَ"], "Indeed, you will know.", [30, 820, 1540]], [["ثُمَّ", "كَلَّا", "سَوْفَ", "تَعْلَمُونَ"], "Certainly, you will know.", [30, 1660, 2520, 3200]], [["كَلَّا", "لَوْ", "تَعْلَمُونَ", "عِلْمَ", "ٱلْيَقِينِ"], "If you knew with knowledge of certainty.", [50, 910, 1280, 2580, 3190]], [["لَتَرَوُنَّ", "ٱلْجَحِيمَ"], "You would see the Inferno.", [150, 2260]], [["ثُمَّ", "لَتَرَوُنَّهَا", "عَيْنَ", "ٱلْيَقِينِ"], "Then you will see it with the eye of certainty.", [40, 1180, 3810, 4480]], [["ثُمَّ", "لَتُسْـَٔلُنَّ", "يَوْمَئِذٍ", "عَنِ", "ٱلنَّعِيمِ"], "Then, on that Day, you will be questioned about the Bliss.", [30, 1660, 3860, 5130, 5670]]]}, {"s": 103, "name": "Al-'Asr", "ayat": [[["وَٱلْعَصْرِ"], "By time.", [30]], [["إِنَّ", "ٱلْإِنسَـٰنَ", "لَفِى", "خُسْرٍ"], "The human being is in loss.", [30, 1270, 3840, 4440]], [["إِلَّا", "ٱلَّذِينَ", "ءَامَنُوا۟", "وَعَمِلُوا۟", "ٱلصَّـٰلِحَـٰتِ", "وَتَوَاصَوْا۟", "بِٱلْحَقِّ", "وَتَوَاصَوْا۟", "بِٱلصَّبْرِ"], "Except those who believe, and do good works, and encourage truth, and recommend patience.", [50, 610, 1760, 2920, 3750, 5340, 6620, 7710, 9070]]]}, {"s": 104, "name": "Al-Humazah", "ayat": [[["وَيْلٌۭ", "لِّكُلِّ", "هُمَزَةٍۢ", "لُّمَزَةٍ"], "Woe to every slanderer backbiter.", [30, 820, 1830, 2830]], [["ٱلَّذِى", "جَمَعَ", "مَالًۭا", "وَعَدَّدَهُۥ"], "Who gathers wealth and counts it over.", [30, 1070, 1810, 2500]], [["يَحْسَبُ", "أَنَّ", "مَالَهُۥٓ", "أَخْلَدَهُۥ"], "Thinking that his wealth has made him immortal.", [60, 920, 2360, 4870]], [["كَلَّا ۖ", "لَيُنۢبَذَنَّ", "فِى", "ٱلْحُطَمَةِ"], "By no means. He will be thrown into the Crusher.", [30, 1600, 4800, 5060]], [["وَمَآ", "أَدْرَىٰكَ", "مَا", "ٱلْحُطَمَةُ"], "And what will make you realize what the Crusher is?", [30, 1410, 3080, 3240]], [["نَارُ", "ٱللَّهِ", "ٱلْمُوقَدَةُ"], "God's kindled Fire.", [50, 670, 1620]], [["ٱلَّتِى", "تَطَّلِعُ", "عَلَى", "ٱلْأَفْـِٔدَةِ"], "That laps to the hearts.", [30, 1030, 2090, 2540]], [["إِنَّهَا", "عَلَيْهِم", "مُّؤْصَدَةٌۭ"], "It closes in on them.", [30, 1800, 2840]], [["فِى", "عَمَدٍۢ", "مُّمَدَّدَةٍۭ"], "In extended columns.", [30, 370, 2490]]]}, {"s": 105, "name": "Al-Fil", "ayat": [[["أَلَمْ", "تَرَ", "كَيْفَ", "فَعَلَ", "رَبُّكَ", "بِأَصْحَـٰبِ", "ٱلْفِيلِ"], "Have you not considered how your Lord dealt with the People of the Elephant?", [50, 570, 1040, 1660, 2390, 3260, 4530]], [["أَلَمْ", "يَجْعَلْ", "كَيْدَهُمْ", "فِى", "تَضْلِيلٍۢ"], "Did He not make their plan go wrong?", [150, 620, 1430, 2530, 2960]], [["وَأَرْسَلَ", "عَلَيْهِمْ", "طَيْرًا", "أَبَابِيلَ"], "He sent against them swarms of birds.", [50, 1080, 2110, 2940]], [["تَرْمِيهِم", "بِحِجَارَةٍۢ", "مِّن", "سِجِّيلٍۢ"], "Throwing at them rocks of baked clay.", [30, 2090, 4630, 5610]], [["فَجَعَلَهُمْ", "كَعَصْفٍۢ", "مَّأْكُولٍۭ"], "Leaving them like chewed-up leaves.", [30, 1210, 3530]]]}, {"s": 106, "name": "Quraysh", "ayat": [[["لِإِيلَـٰفِ", "قُرَيْشٍ"], "For the security of Quraish.", [30, 1230]], [["إِۦلَـٰفِهِمْ", "رِحْلَةَ", "ٱلشِّتَآءِ", "وَٱلصَّيْفِ"], "Their security during winter and summer journeys.", [30, 1490, 2270, 4910]], [["فَلْيَعْبُدُوا۟", "رَبَّ", "هَـٰذَا", "ٱلْبَيْتِ"], "Let them worship the Lord of this House.", [30, 1410, 2070, 2720]], [["ٱلَّذِىٓ", "أَطْعَمَهُم", "مِّن", "جُوعٍۢ", "وَءَامَنَهُم", "مِّنْ", "خَوْفٍۭ"], "Who has fed them against hunger, and has secured them against fear.", [40, 2290, 4340, 5410, 6270, 9490, 9850]]]}, {"s": 107, "name": "Al-Ma'un", "ayat": [[["أَرَءَيْتَ", "ٱلَّذِى", "يُكَذِّبُ", "بِٱلدِّينِ"], "Have you considered him who denies the religion?", [150, 1030, 1820, 2940]], [["فَذَٰلِكَ", "ٱلَّذِى", "يَدُعُّ", "ٱلْيَتِيمَ"], "It is he who mistreats the orphan.", [30, 1070, 1930, 2770]], [["وَلَا", "يَحُضُّ", "عَلَىٰ", "طَعَامِ", "ٱلْمِسْكِينِ"], "And does not encourage the feeding of the poor.", [150, 720, 1570, 2210, 3150]], [["فَوَيْلٌۭ", "لِّلْمُصَلِّينَ"], "So woe to those who pray.", [30, 1180]], [["ٱلَّذِينَ", "هُمْ", "عَن", "صَلَاتِهِمْ", "سَاهُونَ"], "Those who are heedless of their prayers.", [50, 1220, 1640, 2700, 4040]], [["ٱلَّذِينَ", "هُمْ", "يُرَآءُونَ"], "Those who put on the appearance.", [150, 1290, 1730]], [["وَيَمْنَعُونَ", "ٱلْمَاعُونَ"], "And withhold the assistance.", [50, 1520]]]}, {"s": 108, "name": "Al-Kawthar", "ayat": [[["إِنَّآ", "أَعْطَيْنَـٰكَ", "ٱلْكَوْثَرَ"], "We have given you plenty.", [150, 2130, 4980]], [["فَصَلِّ", "لِرَبِّكَ", "وَٱنْحَرْ"], "So pray to your Lord and sacrifice.", [30, 920, 1980]], [["إِنَّ", "شَانِئَكَ", "هُوَ", "ٱلْأَبْتَرُ"], "He who hates you is the loser.", [30, 1670, 2760, 3230]]]}, {"s": 109, "name": "Al-Kafirun", "ayat": [[["قُلْ", "يَـٰٓأَيُّهَا", "ٱلْكَـٰفِرُونَ"], "Say, “O disbelievers.", [150, 440, 3300]], [["لَآ", "أَعْبُدُ", "مَا", "تَعْبُدُونَ"], "I do not worship what you worship.", [100, 1740, 3420, 3790]], [["وَلَآ", "أَنتُمْ", "عَـٰبِدُونَ", "مَآ", "أَعْبُدُ"], "Nor do you worship what I worship.", [70, 2040, 3720, 5150, 6920]], [["وَلَآ", "أَنَا۠", "عَابِدٌۭ", "مَّا", "عَبَدتُّمْ"], "Nor do I serve what you serve.", [40, 2060, 2620, 3590, 4900]], [["وَلَآ", "أَنتُمْ", "عَـٰبِدُونَ", "مَآ", "أَعْبُدُ"], "Nor do you serve what I serve.", [50, 2090, 3730, 5170, 6860]], [["لَكُمْ", "دِينُكُمْ", "وَلِىَ", "دِينِ"], "You have your way, and I have my way.”", [50, 680, 1920, 2540]]]}, {"s": 110, "name": "An-Nasr", "ayat": [[["إِذَا", "جَآءَ", "نَصْرُ", "ٱللَّهِ", "وَٱلْفَتْحُ"], "When there comes God’s victory, and conquest.", [200, 690, 3600, 4220, 5150]], [["وَرَأَيْتَ", "ٱلنَّاسَ", "يَدْخُلُونَ", "فِى", "دِينِ", "ٱللَّهِ", "أَفْوَاجًۭا"], "And you see the people entering God’s religion in multitudes.", [30, 1080, 2630, 3880, 4340, 5090, 5930]], [["فَسَبِّحْ", "بِحَمْدِ", "رَبِّكَ", "وَٱسْتَغْفِرْهُ ۚ", "إِنَّهُۥ", "كَانَ", "تَوَّابًۢا"], "Then celebrate the praise of your Lord, and seek His forgiveness. He is the Accepter of Repentance.", [30, 1020, 1800, 2740, 4580, 6360, 7080]]]}, {"s": 111, "name": "Al-Masad", "ayat": [[["تَبَّتْ", "يَدَآ", "أَبِى", "لَهَبٍۢ", "وَتَبَّ"], "Condemned are the hands of Abee Lahab, and he is condemned.", [30, 800, 1330, 3890, 5450]], [["مَآ", "أَغْنَىٰ", "عَنْهُ", "مَالُهُۥ", "وَمَا", "كَسَبَ"], "His wealth did not avail him, nor did what he acquired.", [50, 2240, 3070, 3860, 4940, 5510]], [["سَيَصْلَىٰ", "نَارًۭا", "ذَاتَ", "لَهَبٍۢ"], "He will burn in a Flaming Fire.", [30, 1110, 2980, 3650]], [["وَٱمْرَأَتُهُۥ", "حَمَّالَةَ", "ٱلْحَطَبِ"], "And his wife—the firewood carrier.", [40, 1490, 3860]], [["فِى", "جِيدِهَا", "حَبْلٌۭ", "مِّن", "مَّسَدٍۭ"], "Around her neck is a rope of thorns.", [30, 400, 1490, 3490, 4640]]]}, {"s": 112, "name": "Al-Ikhlas", "ayat": [[["قُلْ", "هُوَ", "ٱللَّهُ", "أَحَدٌ"], "Say, “He is God, the One.", [30, 400, 800, 1650]], [["ٱللَّهُ", "ٱلصَّمَدُ"], "God, the Absolute.", [40, 990]], [["لَمْ", "يَلِدْ", "وَلَمْ", "يُولَدْ"], "He begets not, nor was He begotten.", [60, 400, 1010, 1730]], [["وَلَمْ", "يَكُن", "لَّهُۥ", "كُفُوًا", "أَحَدٌۢ"], "And there is nothing comparable to Him.”", [30, 660, 1140, 2050, 2960]]]}, {"s": 113, "name": "Al-Falaq", "ayat": [[["قُلْ", "أَعُوذُ", "بِرَبِّ", "ٱلْفَلَقِ"], "Say, “I take refuge with the Lord of Daybreak.", [30, 350, 1210, 2090]], [["مِن", "شَرِّ", "مَا", "خَلَقَ"], "From the evil of what He created.", [30, 1310, 2030, 2380]], [["وَمِن", "شَرِّ", "غَاسِقٍ", "إِذَا", "وَقَبَ"], "And from the evil of the darkness as it gathers.", [30, 1420, 2110, 3200, 3830]], [["وَمِن", "شَرِّ", "ٱلنَّفَّـٰثَـٰتِ", "فِى", "ٱلْعُقَدِ"], "And from the evil of those who practice sorcery.", [30, 1410, 2150, 4370, 4600]], [["وَمِن", "شَرِّ", "حَاسِدٍ", "إِذَا", "حَسَدَ"], "And from the evil of an envious when he envies.”", [30, 1280, 1930, 3080, 3650]]]}, {"s": 114, "name": "An-Nas", "ayat": [[["قُلْ", "أَعُوذُ", "بِرَبِّ", "ٱلنَّاسِ"], "Say, “I seek refuge in the Lord of mankind.", [30, 340, 1160, 2060]], [["مَلِكِ", "ٱلنَّاسِ"], "The King of mankind.", [30, 620]], [["إِلَـٰهِ", "ٱلنَّاسِ"], "The God of mankind.", [30, 850]], [["مِن", "شَرِّ", "ٱلْوَسْوَاسِ", "ٱلْخَنَّاسِ"], "From the evil of the sneaky whisperer.", [70, 1390, 2080, 3350]], [["ٱلَّذِى", "يُوَسْوِسُ", "فِى", "صُدُورِ", "ٱلنَّاسِ"], "Who whispers into the hearts of people.", [30, 1070, 2090, 2470, 3470]], [["مِنَ", "ٱلْجِنَّةِ", "وَٱلنَّاسِ"], "From among jinn and among people.”", [100, 390, 2590]]]}]}
+{
+ "source": "Arabic: Tanzil Quran Text (Uthmani), Copyright (C) 2007-2026 Tanzil Project, CC BY 3.0, https://tanzil.net - verbatim, changing it is not allowed. English: Talal Itani, ClearQuran.com, CC BY-ND 4.0, unchanged. Word timings: quran-align by Collin Fair, CC BY 4.0, https://github.com/cpfair/quran-align, for Mishary Alafasy.",
+ "surahs": [
+  {
+   "s": 1,
+   "name": "Al-Fatihah",
+   "ayat": 7
+  },
+  {
+   "s": 2,
+   "name": "Al-Baqarah",
+   "ayat": 286
+  },
+  {
+   "s": 3,
+   "name": "Ali 'Imran",
+   "ayat": 200
+  },
+  {
+   "s": 4,
+   "name": "An-Nisa",
+   "ayat": 176
+  },
+  {
+   "s": 5,
+   "name": "Al-Ma'idah",
+   "ayat": 120
+  },
+  {
+   "s": 6,
+   "name": "Al-An'am",
+   "ayat": 165
+  },
+  {
+   "s": 7,
+   "name": "Al-A'raf",
+   "ayat": 206
+  },
+  {
+   "s": 8,
+   "name": "Al-Anfal",
+   "ayat": 75
+  },
+  {
+   "s": 9,
+   "name": "At-Tawbah",
+   "ayat": 129
+  },
+  {
+   "s": 10,
+   "name": "Yunus",
+   "ayat": 109
+  },
+  {
+   "s": 11,
+   "name": "Hud",
+   "ayat": 123
+  },
+  {
+   "s": 12,
+   "name": "Yusuf",
+   "ayat": 111
+  },
+  {
+   "s": 13,
+   "name": "Ar-Ra'd",
+   "ayat": 43
+  },
+  {
+   "s": 14,
+   "name": "Ibrahim",
+   "ayat": 52
+  },
+  {
+   "s": 15,
+   "name": "Al-Hijr",
+   "ayat": 99
+  },
+  {
+   "s": 16,
+   "name": "An-Nahl",
+   "ayat": 128
+  },
+  {
+   "s": 17,
+   "name": "Al-Isra",
+   "ayat": 111
+  },
+  {
+   "s": 18,
+   "name": "Al-Kahf",
+   "ayat": 110
+  },
+  {
+   "s": 19,
+   "name": "Maryam",
+   "ayat": 98
+  },
+  {
+   "s": 20,
+   "name": "Ta-Ha",
+   "ayat": 135
+  },
+  {
+   "s": 21,
+   "name": "Al-Anbiya",
+   "ayat": 112
+  },
+  {
+   "s": 22,
+   "name": "Al-Hajj",
+   "ayat": 78
+  },
+  {
+   "s": 23,
+   "name": "Al-Mu'minun",
+   "ayat": 118
+  },
+  {
+   "s": 24,
+   "name": "An-Nur",
+   "ayat": 64
+  },
+  {
+   "s": 25,
+   "name": "Al-Furqan",
+   "ayat": 77
+  },
+  {
+   "s": 26,
+   "name": "Ash-Shu'ara",
+   "ayat": 227
+  },
+  {
+   "s": 27,
+   "name": "An-Naml",
+   "ayat": 93
+  },
+  {
+   "s": 28,
+   "name": "Al-Qasas",
+   "ayat": 88
+  },
+  {
+   "s": 29,
+   "name": "Al-'Ankabut",
+   "ayat": 69
+  },
+  {
+   "s": 30,
+   "name": "Ar-Rum",
+   "ayat": 60
+  },
+  {
+   "s": 31,
+   "name": "Luqman",
+   "ayat": 34
+  },
+  {
+   "s": 32,
+   "name": "As-Sajdah",
+   "ayat": 30
+  },
+  {
+   "s": 33,
+   "name": "Al-Ahzab",
+   "ayat": 73
+  },
+  {
+   "s": 34,
+   "name": "Saba",
+   "ayat": 54
+  },
+  {
+   "s": 35,
+   "name": "Fatir",
+   "ayat": 45
+  },
+  {
+   "s": 36,
+   "name": "Ya-Sin",
+   "ayat": 83
+  },
+  {
+   "s": 37,
+   "name": "As-Saffat",
+   "ayat": 182
+  },
+  {
+   "s": 38,
+   "name": "Sad",
+   "ayat": 88
+  },
+  {
+   "s": 39,
+   "name": "Az-Zumar",
+   "ayat": 75
+  },
+  {
+   "s": 40,
+   "name": "Ghafir",
+   "ayat": 85
+  },
+  {
+   "s": 41,
+   "name": "Fussilat",
+   "ayat": 54
+  },
+  {
+   "s": 42,
+   "name": "Ash-Shura",
+   "ayat": 53
+  },
+  {
+   "s": 43,
+   "name": "Az-Zukhruf",
+   "ayat": 89
+  },
+  {
+   "s": 44,
+   "name": "Ad-Dukhan",
+   "ayat": 59
+  },
+  {
+   "s": 45,
+   "name": "Al-Jathiyah",
+   "ayat": 37
+  },
+  {
+   "s": 46,
+   "name": "Al-Ahqaf",
+   "ayat": 35
+  },
+  {
+   "s": 47,
+   "name": "Muhammad",
+   "ayat": 38
+  },
+  {
+   "s": 48,
+   "name": "Al-Fath",
+   "ayat": 29
+  },
+  {
+   "s": 49,
+   "name": "Al-Hujurat",
+   "ayat": 18
+  },
+  {
+   "s": 50,
+   "name": "Qaf",
+   "ayat": 45
+  },
+  {
+   "s": 51,
+   "name": "Adh-Dhariyat",
+   "ayat": 60
+  },
+  {
+   "s": 52,
+   "name": "At-Tur",
+   "ayat": 49
+  },
+  {
+   "s": 53,
+   "name": "An-Najm",
+   "ayat": 62
+  },
+  {
+   "s": 54,
+   "name": "Al-Qamar",
+   "ayat": 55
+  },
+  {
+   "s": 55,
+   "name": "Ar-Rahman",
+   "ayat": 78
+  },
+  {
+   "s": 56,
+   "name": "Al-Waqi'ah",
+   "ayat": 96
+  },
+  {
+   "s": 57,
+   "name": "Al-Hadid",
+   "ayat": 29
+  },
+  {
+   "s": 58,
+   "name": "Al-Mujadilah",
+   "ayat": 22
+  },
+  {
+   "s": 59,
+   "name": "Al-Hashr",
+   "ayat": 24
+  },
+  {
+   "s": 60,
+   "name": "Al-Mumtahanah",
+   "ayat": 13
+  },
+  {
+   "s": 61,
+   "name": "As-Saff",
+   "ayat": 14
+  },
+  {
+   "s": 62,
+   "name": "Al-Jumu'ah",
+   "ayat": 11
+  },
+  {
+   "s": 63,
+   "name": "Al-Munafiqun",
+   "ayat": 11
+  },
+  {
+   "s": 64,
+   "name": "At-Taghabun",
+   "ayat": 18
+  },
+  {
+   "s": 65,
+   "name": "At-Talaq",
+   "ayat": 12
+  },
+  {
+   "s": 66,
+   "name": "At-Tahrim",
+   "ayat": 12
+  },
+  {
+   "s": 67,
+   "name": "Al-Mulk",
+   "ayat": 30
+  },
+  {
+   "s": 68,
+   "name": "Al-Qalam",
+   "ayat": 52
+  },
+  {
+   "s": 69,
+   "name": "Al-Haqqah",
+   "ayat": 52
+  },
+  {
+   "s": 70,
+   "name": "Al-Ma'arij",
+   "ayat": 44
+  },
+  {
+   "s": 71,
+   "name": "Nuh",
+   "ayat": 28
+  },
+  {
+   "s": 72,
+   "name": "Al-Jinn",
+   "ayat": 28
+  },
+  {
+   "s": 73,
+   "name": "Al-Muzzammil",
+   "ayat": 20
+  },
+  {
+   "s": 74,
+   "name": "Al-Muddaththir",
+   "ayat": 56
+  },
+  {
+   "s": 75,
+   "name": "Al-Qiyamah",
+   "ayat": 40
+  },
+  {
+   "s": 76,
+   "name": "Al-Insan",
+   "ayat": 31
+  },
+  {
+   "s": 77,
+   "name": "Al-Mursalat",
+   "ayat": 50
+  },
+  {
+   "s": 78,
+   "name": "An-Naba",
+   "ayat": 40
+  },
+  {
+   "s": 79,
+   "name": "An-Nazi'at",
+   "ayat": 46
+  },
+  {
+   "s": 80,
+   "name": "'Abasa",
+   "ayat": 42
+  },
+  {
+   "s": 81,
+   "name": "At-Takwir",
+   "ayat": 29
+  },
+  {
+   "s": 82,
+   "name": "Al-Infitar",
+   "ayat": 19
+  },
+  {
+   "s": 83,
+   "name": "Al-Mutaffifin",
+   "ayat": 36
+  },
+  {
+   "s": 84,
+   "name": "Al-Inshiqaq",
+   "ayat": 25
+  },
+  {
+   "s": 85,
+   "name": "Al-Buruj",
+   "ayat": 22
+  },
+  {
+   "s": 86,
+   "name": "At-Tariq",
+   "ayat": 17
+  },
+  {
+   "s": 87,
+   "name": "Al-A'la",
+   "ayat": 19
+  },
+  {
+   "s": 88,
+   "name": "Al-Ghashiyah",
+   "ayat": 26
+  },
+  {
+   "s": 89,
+   "name": "Al-Fajr",
+   "ayat": 30
+  },
+  {
+   "s": 90,
+   "name": "Al-Balad",
+   "ayat": 20
+  },
+  {
+   "s": 91,
+   "name": "Ash-Shams",
+   "ayat": 15
+  },
+  {
+   "s": 92,
+   "name": "Al-Layl",
+   "ayat": 21
+  },
+  {
+   "s": 93,
+   "name": "Ad-Duha",
+   "ayat": 11
+  },
+  {
+   "s": 94,
+   "name": "Ash-Sharh",
+   "ayat": 8
+  },
+  {
+   "s": 95,
+   "name": "At-Tin",
+   "ayat": 8
+  },
+  {
+   "s": 96,
+   "name": "Al-'Alaq",
+   "ayat": 19
+  },
+  {
+   "s": 97,
+   "name": "Al-Qadr",
+   "ayat": 5
+  },
+  {
+   "s": 98,
+   "name": "Al-Bayyinah",
+   "ayat": 8
+  },
+  {
+   "s": 99,
+   "name": "Az-Zalzalah",
+   "ayat": 8
+  },
+  {
+   "s": 100,
+   "name": "Al-'Adiyat",
+   "ayat": 11
+  },
+  {
+   "s": 101,
+   "name": "Al-Qari'ah",
+   "ayat": 11
+  },
+  {
+   "s": 102,
+   "name": "At-Takathur",
+   "ayat": 8
+  },
+  {
+   "s": 103,
+   "name": "Al-'Asr",
+   "ayat": 3
+  },
+  {
+   "s": 104,
+   "name": "Al-Humazah",
+   "ayat": 9
+  },
+  {
+   "s": 105,
+   "name": "Al-Fil",
+   "ayat": 5
+  },
+  {
+   "s": 106,
+   "name": "Quraysh",
+   "ayat": 4
+  },
+  {
+   "s": 107,
+   "name": "Al-Ma'un",
+   "ayat": 7
+  },
+  {
+   "s": 108,
+   "name": "Al-Kawthar",
+   "ayat": 3
+  },
+  {
+   "s": 109,
+   "name": "Al-Kafirun",
+   "ayat": 6
+  },
+  {
+   "s": 110,
+   "name": "An-Nasr",
+   "ayat": 3
+  },
+  {
+   "s": 111,
+   "name": "Al-Masad",
+   "ayat": 5
+  },
+  {
+   "s": 112,
+   "name": "Al-Ikhlas",
+   "ayat": 4
+  },
+  {
+   "s": 113,
+   "name": "Al-Falaq",
+   "ayat": 5
+  },
+  {
+   "s": 114,
+   "name": "An-Nas",
+   "ayat": 6
+  }
+ ]
+}

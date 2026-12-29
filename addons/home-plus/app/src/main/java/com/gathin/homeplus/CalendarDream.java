@@ -37,9 +37,11 @@ import java.util.concurrent.Executors;
 
 /**
  * The prayer calendar screensaver. Mosques from around the world fill the screen, each with its name and place; the
- * month with the masjid's adhan and iqama times lies on top, a tile for each month on the right, and short surahs
- * scroll along the bottom. Up and Down choose a tile and OK opens it: a month's calendar, or the speaker, which
- * turns the recitation on and off. Any other key closes the screensaver (on a calendar, Back returns to the photos).
+ * month with the masjid's adhan and iqama times lies on top, a tile for each month on the right, and surahs are
+ * read along the bottom. Up and Down choose a tile and OK opens it: a month's calendar, or the speaker, which turns the
+ * recitation on and off. Left goes to the Surahs and Reciter buttons, whose lists choose what is heard and by whom;
+ * choosing turns the recitation on. Right goes back to the tiles.
+ * Any other key closes the screensaver (on a calendar, Back returns to the photos; in the list, Back closes the list).
  *
  * Android draws a screensaver above every app, so this one closes itself just before each adhan: the prayer app's
  * pop-up must never be hidden, and nothing may play over it.
@@ -47,7 +49,7 @@ import java.util.concurrent.Executors;
 public class CalendarDream extends DreamService {
     private static final String TAG = "HomeCalendar";
     private static final Uri INFO = Uri.parse("content://com.gathin.homeinfo/items");
-    private static final long PHOTO_MS = 22_000, FADE_MS = 2200, CALENDAR_MS = 60_000, TILES_MS = 12_000;
+    private static final long PHOTO_MS = 22_000, FADE_MS = 2200, CALENDAR_MS = 60_000, TILES_MS = 12_000, LIST_MS = 30_000;
     private static final long QUIET_BEFORE_MS = 60_000, CLOSE_BEFORE_MS = 4_000, AFTER_MS = 6 * 60_000;
     /** True while it is on screen, so that Home's idle timer does not start it a second time. */
     static volatile boolean showing;
@@ -68,6 +70,7 @@ public class CalendarDream extends DreamService {
     private TimesHeader header;
     private MonthView calendar;
     private QuranStrip quran;
+    private Picker surahs, reciters;
     private boolean bOnTop, running, choosing;
     private int photo, chosen;
     private YearMonth open;   // the month whose calendar shows, or null for the photos
@@ -132,7 +135,7 @@ public class CalendarDream extends DreamService {
         shade = new View(this);
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0});
         g.setColors(new int[] {0xD0021D20, 0x8C021D20, 0x00021D20, 0x00021D20, 0x00021D20, 0xA8021D20, 0xEC021D20},
-                new float[] {0f, 0.11f, 0.22f, 0.5f, 0.6f, 0.79f, 1f});
+                new float[] {0f, 0.11f, 0.22f, 0.42f, 0.5f, 0.74f, 1f});
         shade.setBackground(g);
         root.addView(shade, new FrameLayout.LayoutParams(-1, -1));
 
@@ -145,7 +148,18 @@ public class CalendarDream extends DreamService {
         words.addView(credit, at(30, 1050, 1760, -2));
         quran = new QuranStrip(this);
         quran.onAudioLost(this::soundEnded);
-        words.addView(quran, at(0, 560, 1810, 480));
+        words.addView(quran, at(0, 372, 1810, 600));
+        quran.onUnreachable(() -> say("Can't reach the recitation just now"));
+        List<String> names = new ArrayList<>(), numbers = new ArrayList<>(), who = new ArrayList<>();
+        for (int i = 0; i < quran.numbers().size(); i++) {
+            numbers.add(String.valueOf(quran.numbers().get(i)));
+            names.add(quran.name(i));
+        }
+        for (Reciters.Reciter r : Reciters.ALL) who.add(r.name);
+        surahs = new Picker(this, () -> "Surahs", names, numbers, quran::current);
+        words.addView(surahs, at(30, 1036 - Picker.HEIGHT, Picker.WIDTH, Picker.HEIGHT));
+        reciters = new Picker(this, quran::reciterName, who, null, quran::reciter);
+        words.addView(reciters, at(200, 1036 - Picker.HEIGHT, Picker.WIDTH, Picker.HEIGHT));
         root.addView(words, new FrameLayout.LayoutParams(-1, -1));
 
         calendar = new MonthView(this);
@@ -217,6 +231,10 @@ public class CalendarDream extends DreamService {
     /** Over the photos, the tiles step back a little once nobody is choosing. */
     private void restTiles() {
         choosing = false;
+        for (Picker p : new Picker[] {surahs, reciters}) {
+            p.focus(false);
+            p.animate().alpha(0.7f).setDuration(1200).start();
+        }
         paintTiles();
         column.animate().alpha(open == null ? 0.62f : 1f).setDuration(1200).start();
     }
@@ -234,6 +252,8 @@ public class CalendarDream extends DreamService {
         open = m;
         if (m != null) {
             main.postDelayed(showPhotos, CALENDAR_MS);
+            surahs.focus(false);
+            reciters.focus(false);
             calendar.show(m, hijriAdjust(), note(m));
         }
         boolean cal = m != null;
@@ -283,7 +303,7 @@ public class CalendarDream extends DreamService {
         openMonth(null);
         showPhoto(a, 0);
         main.postDelayed(nextPhoto, PHOTO_MS);
-        quran.start(prefs().getInt("quran_at", 0));
+        quran.start(prefs().getInt("surah", 1), prefs().getInt("ayah", 0), prefs().getInt("picked", 0), prefs().getInt("reciter", 0));
         playing = prefs().getBoolean("sound", false) && !nearAdhan() && quran.sound(true);
         paintTiles();
         main.post(minute);
@@ -305,7 +325,9 @@ public class CalendarDream extends DreamService {
         running = false;
         showing = false;
         main.removeCallbacksAndMessages(null);
-        prefs().edit().putInt("quran_at", quran.stop()).apply();
+        int[] at = quran.stop();
+        prefs().edit().remove("quran_at").putInt("surah", at[0]).putInt("ayah", at[1])
+                .putInt("picked", quran.picked()).putInt("reciter", quran.reciter()).apply();
     }
 
     @Override
@@ -422,20 +444,31 @@ public class CalendarDream extends DreamService {
     }
 
     private void toggleSound() {
-        boolean want = !sound();
-        if (want && nearAdhan()) {
+        if (!sound()) {
+            startSound();
+            return;
+        }
+        quran.sound(false);
+        playing = false;
+        prefs().edit().putBoolean("sound", false).apply();
+        paintTiles();
+        say("Recitation off");
+    }
+
+    /** Turns the recitation on, unless the adhan is near or another app is playing. */
+    private void startSound() {
+        if (nearAdhan()) {
             say("The Azaan is about to begin");
             return;
         }
-        if (want && !quran.sound(true)) {
+        if (!quran.sound(true)) {
             say("Another app is playing, so the recitation stays off");
             return;
         }
-        if (!want) quran.sound(false);
-        playing = want;
-        prefs().edit().putBoolean("sound", want).apply();
+        playing = true;
+        prefs().edit().putBoolean("sound", true).apply();
         paintTiles();
-        say(want ? "Recitation on  ·  Mishary Rashid Alafasy" : "Recitation off");
+        say("Recitation on  ·  " + quran.reciterName());
     }
 
     private boolean nearAdhan() {
@@ -460,9 +493,32 @@ public class CalendarDream extends DreamService {
         if (volume && sound()) return super.dispatchKeyEvent(e);   // the recitation's own volume
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
         if (!running) return true;
+        if (Log.isLoggable(TAG, Log.DEBUG)) Log.d(TAG, "key " + k + " on " + (surahs.open() || reciters.open() ? "a list" : surahs.focused() ? "Surahs" : reciters.focused() ? "Reciter" : choosing ? "tile " + chosen : "nothing"));
+        if (surahs.open() || reciters.open()) return listKey(k, e.getRepeatCount());
         switch (k) {
+            case KeyEvent.KEYCODE_DPAD_LEFT:
+                if (e.getRepeatCount() > 0) return true;
+                if (open != null) openMonth(null);
+                choosing = false;
+                surahs.focus(true);
+                reciters.focus(false);
+                stay();
+                return true;
+            case KeyEvent.KEYCODE_DPAD_RIGHT:
             case KeyEvent.KEYCODE_DPAD_UP:
             case KeyEvent.KEYCODE_DPAD_DOWN:
+                if (k == KeyEvent.KEYCODE_DPAD_RIGHT && surahs.focused()) {
+                    surahs.focus(false);
+                    reciters.focus(true);
+                    stay();
+                    return true;
+                }
+                surahs.focus(false);
+                reciters.focus(false);
+                if (k == KeyEvent.KEYCODE_DPAD_RIGHT && choosing) {
+                    stay();
+                    return true;
+                }
                 if (!choosing) {
                     choosing = true;
                     chosen = months.indexOf(open != null ? open : clamp(YearMonth.now()));
@@ -474,6 +530,11 @@ public class CalendarDream extends DreamService {
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
+                if (surahs.focused() || reciters.focused()) {
+                    if (e.getRepeatCount() == 0) (surahs.focused() ? surahs : reciters).open(true);
+                    stay();
+                    return true;
+                }
                 if (!choosing || e.getRepeatCount() > 0) break;
                 if (chosen == months.size()) {
                     toggleSound();
@@ -492,12 +553,38 @@ public class CalendarDream extends DreamService {
         return true;
     }
 
+    /** A list is open: it has all the keys, and none of them closes the screensaver. */
+    private boolean listKey(int k, int repeat) {
+        Picker list = surahs.open() ? surahs : reciters;
+        if (k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN) {
+            list.move(k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 1);
+        } else if (repeat == 0) {
+            boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
+            list.open(false);
+            if (ok) {
+                if (list == surahs) quran.go(list.chosen());
+                else {
+                    quran.reciter(list.chosen());
+                    credit();
+                    reciters.invalidate();
+                }
+                if (!sound()) startSound();   // what was chosen is to be heard
+            }
+        }
+        stay();
+        return true;
+    }
+
     private void stay() {
+        for (Picker p : new Picker[] {surahs, reciters}) {
+            p.animate().cancel();
+            p.setAlpha(1f);
+        }
         column.animate().cancel();
         column.setAlpha(1f);
         paintTiles();
         main.removeCallbacks(restTiles);
-        main.postDelayed(restTiles, TILES_MS);
+        main.postDelayed(restTiles, surahs.open() || reciters.open() ? LIST_MS : TILES_MS);
         if (open != null) {
             main.removeCallbacks(showPhotos);
             main.postDelayed(showPhotos, CALENDAR_MS);
@@ -554,10 +641,18 @@ public class CalendarDream extends DreamService {
             t.animate().alpha(0f).setDuration(500).withEndAction(() -> {
                 name.setText(f[1]);
                 place.setText(f[2]);
-                credit.setText("Photo: " + f[3] + ", Wikimedia Commons   ·   Quran: tanzil.net   ·   Translation: Talal Itani, ClearQuran.com   ·   Recitation: Mishary Rashid Alafasy   ·   Word timings: quran-align");
+                photoBy = f[3];
+                credit();
                 t.animate().alpha(1f).setDuration(900).start();
             }).start();
         }
+    }
+
+    private String photoBy = "";
+
+    private void credit() {
+        credit.setText("Photo: " + photoBy + ", Wikimedia Commons   ·   Quran: tanzil.net   ·   Translation: Talal Itani, ClearQuran.com   ·   Recitation: "
+                + quran.reciterName() + ", Quran.com / QuranicAudio   ·   Word timings: Quran.com, quran-align");
     }
 
     private void nextPhoto() {

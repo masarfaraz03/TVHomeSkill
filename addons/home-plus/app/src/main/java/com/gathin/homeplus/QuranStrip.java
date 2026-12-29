@@ -30,25 +30,37 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Short surahs over the picture, only letters. One ayah at a time, held still: the Arabic with its whole English
+ * Surahs over the picture, only letters. One ayah at a time, held still: the Arabic with its whole English
  * meaning below, both centred. The two change together, with a soft fade, when the next ayah's recitation starts.
  * While it is recited, each Arabic word turns gold as it is said. With the sound off nothing is marked, and each ayah
- * stays long enough to read both.
+ * stays long enough to read both. A very long ayah comes in parts, each with its own English, which turn while the
+ * recording goes on; the parts end at pause marks (assets/calendar/quran, one file for each surah). Where an ayah is
+ * too long for the screen and has no parts, both are written smaller.
  *
- * The Arabic is Tanzil's text, unchanged; the English is Talal Itani's (ClearQuran.com), unchanged; the recitation is
- * Mishary Rashid Alafasy's (assets/calendar/audio, not in the repository), and the time of each word in it comes from
- * quran-align (CC BY 4.0). Drawn in pixels of a 1920 x 1080 screen.
+ * By itself it recites only Al-Fatihah and the short surahs from 86 to the end. A surah chosen from the list is
+ * recited too, however long, and the short ones follow it.
+ *
+ * The Arabic is Tanzil's text, unchanged; the English is Talal Itani's (ClearQuran.com), unchanged. The reciter is
+ * chosen from a list (Reciters). Mishary Alafasy's short surahs can be in the app (assets/calendar/audio, not in the
+ * repository; word times from quran-align, CC BY 4.0); everything else is streamed. Drawn in pixels of a 1920 x 1080
+ * screen.
  */
 final class QuranStrip extends View implements Choreographer.FrameCallback {
     private static final String TAG = "HomeCalendar";
-    private static final float AR = 74, EN = 36, ROW = 112, ROOM = 1640;
+    private static final float AR = 74, EN = 36, ROW = 112, ROOM = 1640, TALL = 520;
+    private static final int FIRST_SHORT = 86;
     private static final long FADE_IN = 450, FADE_OUT = 350;
 
     /** An ayah, or the Bismillah before a surah. Its letters are drawn once into pictures and then only moved. */
     private static final class Line {
-        String en, title, audio;
+        int surah, ayah;    // ayah 0: the Bismillah before a surah
+        String[] words;
+        String mark, en, title, audio, url;   // the recording: in the app, or streamed
+        boolean timed = true;                 // the time of each word is known
+        int begin, end;     // the part of the recording it covers, in milliseconds; end 0: to the end
         String[] rows;      // the Arabic, on one line, or two or three if it is long; the last ends with its number
         float[] rowW;
+        float size = 1;     // smaller for an ayah too long for the screen
         int[] row;          // the line each word is on
         float[] from, to;   // where each word is on its line, measured from the line's right end
         int[] start;        // when each word begins in the recitation, in milliseconds
@@ -58,7 +70,15 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         boolean drawing;
     }
 
+    /** The surahs there are, in the Quran's order: number and name. */
+    private final List<Integer> numbers = new ArrayList<>();
+    private final List<String> names = new ArrayList<>();
+    /** The surah on screen and, near its end, the one after it. */
     private final List<Line> lines = new ArrayList<>();
+    private int loading;           // counts the requests, so that a late answer to an old one is dropped
+    private boolean waiting;
+    private boolean asked;         // for the surah after the last one in lines
+    private int seek = -1;         // where the player has been sent; its position isn't true until it gets there
     private final ExecutorService draw = Executors.newSingleThreadExecutor();
     private final TextPaint english = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arabic = new Paint(Paint.ANTI_ALIAS_FLAG), label = new Paint(Paint.ANTI_ALIAS_FLAG), copy = new Paint(Paint.FILTER_BITMAP_FLAG);
@@ -72,6 +92,12 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
     private long lastFrame;
     private int said = -1;
     private boolean running, sound, focused;
+    private boolean preparing;     // the recording is still being fetched
+    private boolean opening;       // another surah is being read; the lines on screen are about to go
+    private int picked;            // the surah chosen from the list, or 0
+    private Reciters.Reciter reciter = Reciters.ALL[0];
+    private Runnable onUnreachable;
+    private final ExecutorService fetch = Executors.newCachedThreadPool();   // reading a surah may wait for the network
     private MediaPlayer player;
     private long ownEnd = -10_000;
     private Runnable onAudioLost;
@@ -106,6 +132,24 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         load(c);
     }
 
+    /** Run when a streamed recitation can't be had. */
+    void onUnreachable(Runnable r) {
+        onUnreachable = r;
+    }
+
+    String reciterName() {
+        return reciter.name;
+    }
+
+    int reciter() {
+        return java.util.Arrays.asList(Reciters.ALL).indexOf(reciter);
+    }
+
+    /** The surah chosen from the list, or 0. */
+    int picked() {
+        return picked;
+    }
+
     private static AudioAttributes attributes() {
         return new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build();
     }
@@ -117,32 +161,120 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
     private void load(Context c) {
         try (InputStream in = c.getAssets().open("calendar/surahs.json")) {
             JSONArray all = new JSONObject(MasjidTimes.read(in)).getJSONArray("surahs");
-            JSONArray bismillah = all.getJSONObject(0).getJSONArray("ayat").getJSONArray(0);
             for (int i = 0; i < all.length(); i++) {
-                JSONObject s = all.getJSONObject(i);
-                JSONArray ayat = s.getJSONArray("ayat");
-                int n = s.getInt("s");
-                String title = "SURAH " + s.getString("name").toUpperCase(Locale.ENGLISH) + "  ·  " + n;
-                if (n != 1) add(title, bismillah, 1, 1, false);
-                for (int k = 0; k < ayat.length(); k++) add(title, ayat.getJSONArray(k), n, k + 1, true);
+                numbers.add(all.getJSONObject(i).getInt("s"));
+                names.add(all.getJSONObject(i).getString("name"));
             }
         } catch (Exception e) {
             Log.e(TAG, "surahs unreadable: " + e);
         }
     }
 
-    private void add(String title, JSONArray a, int surah, int ayah, boolean numbered) throws Exception {
-        Line l = new Line();
-        JSONArray words = a.getJSONArray(0), times = a.getJSONArray(2);
-        int n = words.length();
-        String mark = numbered ? " \uFD3F" + arabicDigits(ayah) + "\uFD3E" : "";
-        l.title = title;
-        l.start = new int[n];
+    List<Integer> numbers() {
+        return numbers;
+    }
+
+    String name(int index) {
+        return names.get(index);
+    }
+
+    /** The place in numbers() of the surah on screen. */
+    int current() {
+        return lines.isEmpty() || opening ? Math.max(0, numbers.indexOf(wanted)) : numbers.indexOf(lines.get(at).surah);
+    }
+
+    private JSONArray file(int surah) throws Exception {
+        try (InputStream in = getContext().getAssets().open(String.format(Locale.ENGLISH, "calendar/quran/%03d.json", surah))) {
+            return new JSONArray(MasjidTimes.read(in));
+        }
+    }
+
+    /** All lines of a surah; not on the main thread, the longest has 286 ayat. */
+    private List<Line> read(int surah, Reciters.Reciter who, int chosen) throws Exception {
+        List<Line> out = new ArrayList<>();
+        JSONArray ayat = file(surah);
+        String title = "SURAH " + names.get(numbers.indexOf(surah)).toUpperCase(Locale.ENGLISH) + "  ·  " + surah;
+        boolean heard = byDefault(surah) || surah == chosen;
+        boolean own = heard && who == Reciters.ALL[0] && byDefault(surah) && inApp(surah);
+        Reciters.Track track = null;
+        if (heard && !own) try {
+            int[] count = new int[ayat.length()];
+            for (int k = 0; k < count.length; k++) count[k] = ayat.getJSONArray(k).getJSONArray(0).length();
+            track = Reciters.track(getContext(), who, surah, count);
+        } catch (Exception e) {
+            Log.w(TAG, who.name + " has no recitation of surah " + surah + " now: " + e);
+        }
+        // A streamed recording without the Bismillah in it gets no Bismillah line: it would wait in silence.
+        if (surah != 1 && surah != 9 && (track == null || track.url[0] != null)) add(out, title, file(1).getJSONArray(0), surah, 0, own, track);
+        for (int k = 0; k < ayat.length(); k++) add(out, title, ayat.getJSONArray(k), surah, k + 1, own, track);
+        return out;
+    }
+
+    private static boolean byDefault(int surah) {
+        return surah == 1 || surah >= FIRST_SHORT;
+    }
+
+    /** Mishary's short surahs are only in a build whose owner has the recordings. */
+    private boolean inApp(int surah) {
+        try (AssetFileDescriptor f = getContext().getAssets().openFd(String.format(Locale.ENGLISH, "calendar/audio/%03d001.mp3", surah))) {
+            return true;
+        } catch (Exception none) {
+            return false;
+        }
+    }
+
+    private static void add(List<Line> out, String title, JSONArray a, int surah, int ayah, boolean own, Reciters.Track track) throws Exception {
+        JSONArray words = a.getJSONArray(0), times = a.optJSONArray(2), parts = a.optJSONArray(3);
+        String en = a.getString(1);
+        String url = track == null ? null : track.url[ayah];
+        int[] at = url == null ? null : track.words[ayah];
+        if (at != null && at.length != words.length()) at = null;
+        // Parts turn by the words' times, which only a recording of the whole surah can give.
+        if (url != null && (at == null || track.to[ayah] == 0)) parts = null;
+        int count = parts == null ? 1 : parts.length(), w = 0, c = 0;
+        for (int p = 0; p < count; p++) {
+            int toW = parts == null ? words.length() : parts.getJSONArray(p).getInt(0);
+            int toC = parts == null ? en.length() : parts.getJSONArray(p).getInt(1);
+            boolean last = p == count - 1;
+            Line l = new Line();
+            l.surah = surah;
+            l.ayah = ayah;
+            l.title = count == 1 ? title : title + "  ·  AYAH " + ayah + "  ·  PART " + (p + 1) + " OF " + count;
+            l.words = new String[toW - w];
+            l.start = new int[toW - w];
+            for (int i = w; i < toW; i++) {
+                l.words[i - w] = words.getString(i);
+                if (url != null) l.start[i - w] = at != null ? at[i] : track.from[ayah];
+                else if (times != null) l.start[i - w] = times.getInt(i);
+            }
+            l.mark = ayah > 0 && last ? " \uFD3F" + arabicDigits(ayah) + "\uFD3E" : "";
+            l.en = en.substring(c, toC).trim() + (ayah > 0 && last ? "  (" + ayah + ")" : "");
+            if (url != null) {
+                l.url = url;
+                l.timed = at != null;
+                l.begin = p == 0 ? track.from[ayah] : at[w];
+                l.end = last ? track.to[ayah] : at[toW];
+                l.length = l.end > 0 ? l.end - l.begin : at != null ? at[at.length - 1] + 2500 - l.begin : 4000 + 700L * l.words.length;
+            } else {
+                if (own) l.audio = String.format(Locale.ENGLISH, "calendar/audio/%03d%03d.mp3", ayah == 0 ? 1 : surah, ayah == 0 ? 1 : ayah);
+                l.begin = p == 0 ? 0 : l.start[0];
+                l.end = last ? 0 : times.getInt(toW);
+                l.length = (last ? l.start[l.start.length - 1] + 2500 : l.end) - l.begin;   // the last until its recording has been opened
+            }
+            out.add(l);
+            w = toW;
+            c = toC;
+        }
+    }
+
+    /** Which word goes where: on one line, or on two or three of about the same length. */
+    private static void arrange(Line l, Paint arabic) {
+        int n = l.words.length;
         l.row = new int[n];
         l.from = new float[n];
         l.to = new float[n];
-        float all = mark.isEmpty() ? 0 : arabic.measureText(mark);
-        for (int i = 0; i < n; i++) all += arabic.measureText((i > 0 ? " " : "") + words.getString(i));
+        float all = l.mark.isEmpty() ? 0 : arabic.measureText(l.mark);
+        for (int i = 0; i < n; i++) all += arabic.measureText((i > 0 ? " " : "") + l.words[i]);
         int rows = (int) Math.ceil(all / ROOM);
         l.rows = new String[rows];
         l.rowW = new float[rows];
@@ -150,9 +282,9 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         int row = 0;
         StringBuilder s = new StringBuilder();
         for (int i = 0; i < n; i++) {
-            String w = words.getString(i);
+            String w = l.words[i];
             float before = arabic.measureText(s.toString()), with = arabic.measureText(s + (s.length() > 0 ? " " : "") + w);
-            // Lines of about the same length: on to the next one when this word would lie mostly past its share.
+            // On to the next one when this word would lie mostly past its share.
             if (s.length() > 0 && row < rows - 1 && (with > ROOM || (before + with) / 2 > goal)) {
                 l.rows[row] = s.toString();
                 l.rowW[row++] = before;
@@ -161,17 +293,16 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
             if (s.length() > 0) s.append(' ');
             l.row[i] = row;
             l.from[i] = arabic.measureText(s.toString());
-            l.start[i] = times.getInt(i);
             s.append(w);
             l.to[i] = arabic.measureText(s.toString());
         }
-        s.append(mark);
+        s.append(l.mark);
         l.rows[row] = s.toString();
         l.rowW[row] = arabic.measureText(l.rows[row]);
-        l.en = numbered ? a.getString(1) + "  (" + ayah + ")" : a.getString(1);
-        l.audio = String.format(Locale.ENGLISH, "calendar/audio/%03d%03d.mp3", surah, ayah);
-        l.length = l.start[n - 1] + 2500;   // until the recording itself has been opened
-        lines.add(l);
+        if (row < rows - 1) {   // fewer lines were enough
+            l.rows = java.util.Arrays.copyOf(l.rows, row + 1);
+            l.rowW = java.util.Arrays.copyOf(l.rowW, row + 1);
+        }
     }
 
     private static String arabicDigits(int n) {
@@ -182,19 +313,102 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
 
     // ---- running -------------------------------------------------------------------------------------------
 
-    void start(int from) {
-        if (lines.isEmpty() || running) return;
+    private int wanted = 1, wantedAyah;
+
+    /**
+     * Starts where it was left: a short surah from its beginning, a chosen long one from the ayah it was at. A long one
+     * that nobody chose gives way to Al-Fatihah.
+     */
+    void start(int surah, int ayah, int chosen, int who) {
+        if (numbers.isEmpty() || running) return;
         running = true;
-        // Always from the beginning of a surah.
-        at = Math.floorMod(from, lines.size());
-        while (at > 0 && lines.get(at - 1).title.equals(lines.get(at).title)) at--;
+        picked = chosen;
+        reciter = Reciters.ALL[who >= 0 && who < Reciters.ALL.length ? who : 0];
+        boolean stays = numbers.contains(surah) && (byDefault(surah) || surah == picked);
+        wanted = stays ? surah : numbers.get(0);
+        wantedAyah = byDefault(wanted) ? 0 : ayah;
         lastFrame = SystemClock.uptimeMillis();
-        begin();
+        open();
         Choreographer.getInstance().postFrameCallback(this);
     }
 
-    /** Stops for good; returns where it was, to go on from that surah next time. */
-    int stop() {
+    /** Goes to the beginning of a surah, a place in numbers(). */
+    void go(int index) {
+        if (!running) return;
+        wanted = picked = numbers.get(index);
+        wantedAyah = 0;
+        release();
+        open();
+    }
+
+    /** Another reciter takes over at the ayah on screen. */
+    void reciter(int index) {
+        if (!running) return;
+        reciter = Reciters.ALL[index];
+        if (!opening && !lines.isEmpty()) {
+            wanted = picked = lines.get(at).surah;   // choosing a reciter for a surah is choosing to hear it
+            wantedAyah = lines.get(at).ayah;
+        }
+        release();
+        open();
+    }
+
+    private void open() {
+        int id = ++loading, surah = wanted, ayah = wantedAyah;
+        asked = false;
+        opening = true;
+        Reciters.Reciter who = reciter;
+        int chosen = picked;
+        fetch.execute(() -> {
+            try {
+                List<Line> all = read(surah, who, chosen);
+                post(() -> {
+                    if (!running || id != loading) return;
+                    leaving = lines.isEmpty() ? null : lines.get(at);
+                    lines.clear();
+                    lines.addAll(all);
+                    at = 0;
+                    opening = false;
+                    if (sound && (byDefault(surah) || surah == chosen) && all.get(0).url == null && all.get(0).audio == null) unreachable();
+                    for (int i = 0; i < all.size() && ayah > 0; i++) {
+                        if (all.get(i).ayah == ayah) {
+                            at = i;
+                            break;
+                        }
+                    }
+                    begin();
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "surah " + surah + " unreadable: " + e);
+            }
+        });
+    }
+
+    /** Reads the surah after this one shortly before it is needed. */
+    private void ahead() {
+        if (asked || at < lines.size() - 4) return;
+        asked = true;
+        // After a short surah comes the next short one; after a chosen long one, the short ones from the start.
+        int last = lines.get(lines.size() - 1).surah;
+        int after = last == 1 ? FIRST_SHORT : byDefault(last) && last < 114 ? last + 1 : 1;
+        int id = loading, chosen = picked;
+        Reciters.Reciter who = reciter;
+        fetch.execute(() -> {
+            try {
+                List<Line> all = read(after, who, chosen);
+                post(() -> {
+                    if (!running || id != loading) return;
+                    lines.addAll(all);
+                    look();
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "surah " + after + " unreadable: " + e);
+            }
+        });
+    }
+
+    /** Stops for good; returns the surah and the ayah it was at, to go on from there next time. */
+    int[] stop() {
         running = false;
         sound = false;
         silence();
@@ -202,7 +416,8 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         focused = false;
         Choreographer.getInstance().removeFrameCallback(this);
         draw.shutdownNow();
-        return at;
+        fetch.shutdownNow();
+        return lines.isEmpty() || opening ? new int[] {wanted, wantedAyah} : new int[] {lines.get(at).surah, lines.get(at).ayah};
     }
 
     /** Turns the recitation on or off. False if it can't play now because another app is playing. */
@@ -220,7 +435,7 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         if (other || audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return false;
         focused = true;
         sound = true;
-        begin();
+        if (!lines.isEmpty() && !opening) begin();
         return true;
     }
 
@@ -232,56 +447,116 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
 
     private void release() {
         if (player == null) return;
+        player.setOnPreparedListener(null);
         player.setOnCompletionListener(null);
         player.setOnErrorListener(null);
         player.release();
         player = null;
+        seek = -1;
+        preparing = false;
         ownEnd = SystemClock.uptimeMillis();
     }
 
     /** How long an ayah stays without sound: calmly longer than its recitation, and enough to read both. */
     private static long silentMs(Line l) {
-        return Math.max(Math.round(l.length * 1.4) + 1500, 3500 + l.start.length * 350L + l.en.length() * 75L);
+        return Math.max(Math.round(l.length * 1.4) + 1500, 3500 + l.words.length * 350L + l.en.length() * 75L);
     }
 
     private void begin() {
         release();
+        waiting = false;
         Line l = lines.get(at);
-        clock = 0;
+        clock = l.begin;
         shown = SystemClock.uptimeMillis();
         if (sound) play(l);
+        look();
+    }
+
+    /** Draws this ayah and the next two, and lets go of the others. */
+    private void look() {
         for (int i = 0; i < lines.size(); i++) {
             Line x = lines.get(i);
-            if (Math.floorMod(i - at, lines.size()) <= 2) picture(x);
+            if (i >= at && i <= at + 2) picture(x);
             else if (x != leaving) x.white = x.gold = null;
         }
+        ahead();
     }
 
     private void play(Line l) {
-        try (AssetFileDescriptor f = getContext().getAssets().openFd(l.audio)) {
+        if (l.audio == null && l.url == null) return;   // only read
+        try {
             MediaPlayer m = new MediaPlayer();
             player = m;
             m.setAudioAttributes(attributes());
-            m.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
             m.setOnCompletionListener(x -> next());
             m.setOnErrorListener((x, what, extra) -> {
-                silence();
+                Log.w(TAG, "recitation stopped: " + what + " " + extra);
+                if (l.url != null) unreachable();
+                else silence();
                 return true;
             });
-            m.prepare();
-            l.length = m.getDuration();
-            m.start();
+            if (l.url == null) {
+                try (AssetFileDescriptor f = getContext().getAssets().openFd(l.audio)) {
+                    m.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
+                }
+                m.prepare();
+                ready(m, l);
+            } else {
+                m.setDataSource(l.url);
+                preparing = true;
+                m.setOnPreparedListener(x -> {
+                    if (player != m || !sound) return;   // switched off, or the adhan came, while it was on its way
+                    preparing = false;
+                    shown = SystemClock.uptimeMillis();
+                    ready(m, l);
+                });
+                m.prepareAsync();
+            }
         } catch (Exception e) {
-            Log.w(TAG, "no recitation for " + l.audio + ": " + e);
+            Log.w(TAG, "no recitation for " + (l.url != null ? l.url : l.audio) + ": " + e);
             silence();
         }
     }
 
+    private void ready(MediaPlayer m, Line l) {
+        if (l.end == 0) l.length = m.getDuration() - l.begin;
+        if (l.begin > 0) {   // a later ayah, or switched on in the middle of a long one
+            seek = l.begin;
+            m.setOnSeekCompleteListener(x -> seek = -1);
+            m.seekTo(l.begin, MediaPlayer.SEEK_CLOSEST);
+        }
+        m.start();
+    }
+
+    /** The stream can't be had: quiet, and say so. */
+    private void unreachable() {
+        sound(false);
+        if (onAudioLost != null) onAudioLost.run();
+        if (onUnreachable != null) onUnreachable.run();
+    }
+
     private void next() {
         if (!running) return;
-        leaving = lines.get(at);
-        at = (at + 1) % lines.size();
+        waiting = at + 1 >= lines.size();   // the next surah is still being read: doFrame asks again
+        if (waiting) return;
+        step();
         begin();
+    }
+
+    private void step() {
+        leaving = lines.get(at++);
+        if (lines.get(at).surah != leaving.surah) {   // the surah before is over
+            lines.subList(0, at).clear();
+            at = 0;
+            asked = false;
+        }
+    }
+
+    /** The next part of a long ayah: the recording goes on, only the words change. */
+    private void turn() {
+        step();
+        shown = SystemClock.uptimeMillis();
+        look();
     }
 
     @Override
@@ -289,22 +564,31 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         if (!running) return;
         long now = SystemClock.uptimeMillis(), step = Math.min(100, now - lastFrame);
         lastFrame = now;
+        if (lines.isEmpty()) {
+            Choreographer.getInstance().postFrameCallback(this);
+            return;
+        }
+        if (preparing && now - shown > 30_000) unreachable();
+        if (waiting && !opening) next();
         Line l = lines.get(at);
-        if (player != null) {
+        if (opening || preparing) {
+            // the words wait for the recording
+        } else if (player != null) {
             // Runs on between the player's own reports, which come in steps, and is drawn to them all the time.
-            clock += step;
-            try {
+            if (seek < 0) clock += step;
+            if (seek < 0) try {
                 double off = player.getCurrentPosition() - clock;
                 clock += Math.abs(off) > 250 ? off : off * 0.1;
             } catch (IllegalStateException ignored) {
             }
+            if (l.end > 0 && clock >= l.end - 40) turn();
         } else {
             clock += step;
-            if (clock >= silentMs(l)) next();
+            if (clock - l.begin >= silentMs(l)) next();
         }
         int w = word(lines.get(at), clock);
         if (w != said && Log.isLoggable(TAG, Log.DEBUG)) {
-            Log.d(TAG, lines.get(at).audio + " word " + w + " clock " + Math.round(clock) + " player " + (player == null ? -1 : player.getCurrentPosition()) + " should " + lines.get(at).start[w]);
+            Log.d(TAG, (lines.get(at).url != null ? lines.get(at).url : lines.get(at).audio) + " word " + w + " clock " + Math.round(clock) + " player " + (player == null ? -1 : player.getCurrentPosition()) + " should " + lines.get(at).start[w]);
         }
         said = w;
         if (getVisibility() == VISIBLE) invalidate();
@@ -325,19 +609,30 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         l.drawing = true;
         float w = getWidth() > 0 ? getWidth() / scale : 1810;
         draw.execute(() -> {
-            Paint white = new Paint(arabic), gold = new Paint(arabic);
+            Paint own = new Paint(arabic);
+            TextPaint p = new TextPaint(english);
+            StaticLayout e;
+            float size = 1;
+            while (true) {
+                own.setTextSize(AR * size);
+                arrange(l, own);
+                p.setTextSize(Math.max(24, EN * size));
+                e = wrap(l.en, p, w);
+                if (e.getLineCount() > 4) {
+                    p.setTextSize(Math.max(24, 30 * size));
+                    e = wrap(l.en, p, w);
+                }
+                if (l.rows.length * ROW * size + e.getHeight() <= TALL || size < 0.45f) break;
+                size -= 0.05f;
+            }
+            l.size = size;
+            Paint white = new Paint(own), gold = new Paint(own);
             gold.clearShadowLayer();
             gold.setColor(0xFFFFCB5C);
             Bitmap a = write(l, white), b = write(l, gold);
-            TextPaint p = new TextPaint(english);
-            StaticLayout e = wrap(l.en, p, w);
-            if (e.getLineCount() > 3) {
-                p.setTextSize(27);
-                e = wrap(l.en, p, w);
-            }
             StaticLayout done = e;
             long length = 0;
-            try (AssetFileDescriptor f = getContext().getAssets().openFd(l.audio); MediaMetadataRetriever r = new MediaMetadataRetriever()) {
+            if (l.audio != null) try (AssetFileDescriptor f = getContext().getAssets().openFd(l.audio); MediaMetadataRetriever r = new MediaMetadataRetriever()) {
                 r.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
                 length = Long.parseLong(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
             } catch (Exception | NoSuchMethodError ignored) {
@@ -347,7 +642,7 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
                 l.white = a;
                 l.gold = b;
                 l.english = done;
-                if (ms > 0) l.length = ms;
+                if (ms > 0 && l.end == 0) l.length = ms - l.begin;
                 l.drawing = false;
             });
         });
@@ -362,10 +657,10 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
     /** The Arabic as a picture as wide as the longest line, with a margin of 20. */
     private Bitmap write(Line l, Paint p) {
         float w = widest(l) + 40;
-        Bitmap out = Bitmap.createBitmap((int) Math.ceil(w * scale), Math.round((l.rows.length * ROW + 40) * scale), Bitmap.Config.ARGB_8888);
+        Bitmap out = Bitmap.createBitmap((int) Math.ceil(w * scale), Math.round((l.rows.length * ROW * l.size + 40) * scale), Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(out);
         c.scale(scale, scale);
-        for (int i = 0; i < l.rows.length; i++) c.drawText(l.rows[i], (w - l.rowW[i]) / 2, i * ROW + 98, p);
+        for (int i = 0; i < l.rows.length; i++) c.drawText(l.rows[i], (w - l.rowW[i]) / 2, i * ROW * l.size + 20 + 78 * l.size, p);
         return out;
     }
 
@@ -378,7 +673,7 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
     private void show(Canvas c, Line l, double ms, float alpha, boolean voice) {
         if (l.white == null || alpha <= 0) return;
         float w = getWidth() / scale, wide = widest(l) + 40, left = (w - wide) / 2, below = l.english.getHeight();
-        float top = getHeight() / scale - below - 24 - l.rows.length * ROW - 22;
+        float top = getHeight() / scale - below - 24 - l.rows.length * ROW * l.size - 22;
         int a = Math.round(Math.min(1, alpha) * 255);
         c.save();
         c.scale(scale, scale);
@@ -392,10 +687,10 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         float x = Math.round(left * scale), y = Math.round(top * scale);
         c.drawBitmap(l.white, x, y, copy);
         int k = word(l, ms);
-        if (!voice || ms < l.start[k] - 40) return;
+        if (!voice || !l.timed || ms < l.start[k] - 40) return;
         float right = left + (wide + l.rowW[l.row[k]]) / 2, gap = 7;   // under half a space, so no letter's edge is cut
         c.save();
-        c.clipRect((right - l.to[k] - gap) * scale, y + (l.row[k] * ROW + 14) * scale, (right - l.from[k] + gap) * scale, y + (l.row[k] * ROW + 14 + ROW) * scale);
+        c.clipRect((right - l.to[k] - gap) * scale, y + (l.row[k] * ROW * l.size + 20 - 6 * l.size) * scale, (right - l.from[k] + gap) * scale, y + ((l.row[k] + 1) * ROW * l.size + 20 - 6 * l.size) * scale);
         c.drawBitmap(l.gold, x, y, copy);
         c.restore();
     }
@@ -406,8 +701,8 @@ final class QuranStrip extends View implements Choreographer.FrameCallback {
         long age = SystemClock.uptimeMillis() - shown;
         if (leaving != null && age < FADE_OUT) show(c, leaving, 0, 1 - age / (float) FADE_OUT, false);
         // With the voice the new ayah must be there at once; its first word is being said already.
-        long wait = leaving != null && !sound ? FADE_OUT : 0;
+        long wait = leaving != null && (player == null || preparing) ? FADE_OUT : 0;
         if (leaving != null && age >= FADE_OUT + FADE_IN) leaving = null;
-        show(c, lines.get(at), clock, leaving == null && age > FADE_OUT + FADE_IN ? 1 : (age - wait) / (float) FADE_IN, sound);
+        show(c, lines.get(at), clock, leaving == null && age > FADE_OUT + FADE_IN ? 1 : (age - wait) / (float) FADE_IN, player != null && !preparing);
     }
 }

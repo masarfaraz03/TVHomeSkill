@@ -54,6 +54,7 @@ final class MonthView extends View {
             if (d >= 20 && d <= 28 && d % 2 == 0) return "Possible Qadr tonight";
             return d > 20 ? "Last 10 nights" : "Ramadan";
         }
+        if (m == 8 && d == 14) return "Shab-e-Barat tonight";   // the night of the 14th to the 15th
         return Hijri.name(m, d);
     }
 

@@ -52,7 +52,7 @@ move parts of Home. Details in `addons/ask-ai/README.md` on `tv-code`.
 
 ## Known limits
 
-- An app that ignores the pause request can keep playing under the adhan (seen with one IPTV app). The fix is on
-  `azaan-starshare-fix` and has not been tried on a TV.
+- Some apps ignore the pause request (seen with one IPTV app). The adhan panel then covers the screen so the app
+  stops, and Back goes Home. Installed on the TV on 28 December 2026; not yet seen working with that app.
 - No adhan while the TV is switched off. After a TV restart, open Home once so the adhan is scheduled.
 - The app closer has to be started again after a TV restart.

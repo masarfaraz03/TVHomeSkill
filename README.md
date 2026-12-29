@@ -35,7 +35,7 @@ time zone to match; the screen warns you if it does not.
 |---|---|
 | `main` (this branch) | These docs, and `.claude/` with the design, data, deploy and verify skills and the orchestrator agent |
 | [`tv-code`](https://github.com/masarfaraz03/TVHomeSkill/tree/tv-code) branch | The TV code: `addons/home-plus`, `addons/home-info`, `addons/now-playing`, `addons/ask-ai`, `launcher/`, `themes/sarfaraz/` |
-| [`azaan-starshare-fix`](https://github.com/masarfaraz03/TVHomeSkill/tree/azaan-starshare-fix) branch | A fix for an app that keeps playing under the adhan. Not yet tried on a real TV |
+| [`azaan-starshare-fix`](https://github.com/masarfaraz03/TVHomeSkill/tree/azaan-starshare-fix) branch | The adhan fix on its own; now part of `tv-code` |
 
 `skills/` and `agents/` are shortcuts into `.claude/`, where Claude Code loads them from. To change the TV with Claude
 Code, open this branch, check out `tv-code` next to it, and ask, for example: *"Use the tv-home-orchestrator agent to

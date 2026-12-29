@@ -1582,7 +1582,7 @@ public class HomeActivity extends Activity {
     }
 
     /**
-     * "IOC ₹134.59 ▲ 2.15%" chips, green up and red down against the previous close, each followed by that stock's
+     * "SYMBOL ₹100.00 ▲ 1.00%" chips, green up and red down against the previous close, each followed by that stock's
      * latest headline. The strip runs right to left without end (the set twice over, moved by exactly one set's
      * width, so the join never shows). Rebuilt only when the numbers or the news change, so it never jumps.
      */
@@ -1768,7 +1768,7 @@ public class HomeActivity extends Activity {
         }
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(stockText("Webull (US)   ", 11f, 0xD9FFFFFF));
+        head.addView(stockText("US stocks   ", 11f, 0xD9FFFFFF));
         head.addView(stockText("Day " + UsStocks.signed(day) + "   ", 11f, gainColour(day.signum())));
         head.addView(stockText("P/L " + UsStocks.signed(profit) + "   ", 11f, gainColour(profit.signum())));
         head.addView(stockText(s.label() + "   ·   shares and sell orders as of "

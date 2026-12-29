@@ -22,7 +22,7 @@ import java.util.Locale;
 
 /**
  * The owner's US stocks and the price each open sell order waits for. The TV has no link to the broker: quantities,
- * costs and sell prices are a dated copy in webull.txt in this app's own folder, put there over ADB (see README).
+ * costs and sell prices are a dated copy in us_stocks.txt in this app's own folder, put there over ADB (see README).
  * Prices come from Yahoo Finance, by symbol only. Nothing here can place or change an order.
  */
 final class UsStocks {
@@ -72,7 +72,7 @@ final class UsStocks {
     }
 
     private static Snapshot read(Context c) throws Exception {
-        File f = new File(c.getExternalFilesDir(null), "webull.txt");
+        File f = new File(c.getExternalFilesDir(null), "us_stocks.txt");
         if (!f.exists()) return null;
         Snapshot s = new Snapshot();
         for (String line : new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).split("\n")) {

@@ -21,20 +21,8 @@
     <!-- Weather: "fahrenheit" or "celsius". The town comes from the internet connection. -->
     <string name="temperature_unit" translatable="false">fahrenheit</string>
 
-    <!-- Markets strip: "Yahoo Finance symbol|name shown|words its news headlines use" (the third part is optional,
-         comma-separated, defaults to the name; "-" for no headlines). INR=X is US dollar to rupee; NSE stocks end in
-         .NS, BSE in .BO; US funds and ETFs use their plain ticker and show in $. -->
-    <string-array name="stocks" translatable="false">
-        <item>INR=X|USD/INR</item>
-        <item>IOC.NS|IOC|Indian Oil,IOCL</item>
-        <item>SANOFI.NS|Sanofi India|Sanofi India</item>
-        <item>SUZLON.NS|Suzlon|Suzlon</item>
-        <item>NMDC.NS|NMDC|NMDC</item>
-        <item>DFVX|DFVX|-</item>
-        <item>FSPGX|FSPGX|-</item>
-        <item>VEXRX|VEXRX|-</item>
-        <item>VITAX|VITAX|-</item>
-    </string-array>
+    <!-- Markets: switched off (Fetch.MARKET = false), so no symbols are listed. Left empty on purpose. -->
+    <string-array name="stocks" translatable="false" />
 
     <!-- The adhan plays at least this loud (percent of full TV volume); the volume goes back afterwards. -->
     <integer name="adhan_min_volume">30</integer>

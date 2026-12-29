@@ -23,7 +23,7 @@ final class HomeScreen {
     private static final String[][] PARTS = {
         {"prayers?|prayer times?|azaan times?", "prayers", "prayer times"},
         {"markets?|ticker|market news", "markets", "markets strip"},
-        {"us stocks?|u\\.s\\.? stocks?|american stocks?|webull", "us_stocks", "US stocks"},
+        {"us stocks?|u\\.s\\.? stocks?|american stocks?", "us_stocks", "US stocks"},
         {"(?:my )?(?:indian |india )?stocks?|nse", "indian_stocks", "Indian stocks"},
         {"cricket", "cricket", "cricket card"},
         {"suggestions?|recommendations?|big (?:card|picture|banner)|movie card|banner", "suggestions", "suggestions card"},

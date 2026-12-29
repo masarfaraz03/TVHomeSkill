@@ -6,11 +6,9 @@ and an Arabic word of the day with its English and Urdu meaning. The **Today** t
 - **News**, refreshed every 30 minutes while Home is used, 3 headlines from each Google News RSS feed: wars and
   strikes (World), India top stories, US top stories, technology, and geopolitics (diplomacy, sanctions, foreign
   policy, G20, UN Security Council). Edit `FEEDS` in `Fetch.java` to change topics.
-- **USD/INR** from open.er-api.com (no key), refreshed every 6 hours.
 - **Arabic words**: 45 everyday words and 32 words from the Quran with surah:ayah (`Words.java`), one of each per
   day, offline.
-- **Stocks**: USD/INR (INR=X), IOC.NS, SANOFI.NS, SUZLON.NS, NMDC.NS from Yahoo Finance's chart endpoint (no key),
-  latest price against the previous trading day's close, every 15 minutes.
+- **Markets** (USD/INR, stocks): switched off (`Fetch.MARKET = false`); nothing is fetched or shown.
 
 Package `com.gathin.homeinfo`, permission `INTERNET` only. No background job: it fetches when Home asks and the data is
 stale. The launcher itself stays offline and only reads `content://com.gathin.homeinfo/items`.

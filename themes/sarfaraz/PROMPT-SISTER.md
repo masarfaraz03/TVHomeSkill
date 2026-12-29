@@ -10,7 +10,6 @@ first). The TV was bought in India from Flipkart in 2017 and is on my home Wi-Fi
 
 My details:
 - My city for prayer times and weather: **<city, e.g. Hyderabad>**, India
-- The stocks I want on the markets strip (or "none"): **<e.g. IOC, NMDC>**
 - What is plugged into the TV's USB ports: **<e.g. nothing / pen drive / USB Ethernet>**
 
 Follow `AGENTS.md` and `PROMPT.md` in this folder exactly: they are the safety rules (disable, never uninstall; back
@@ -49,27 +48,19 @@ choice that depends on me, and stop and tell me if anything is refused or unclea
      Bharati), and a regional one I name (Aha, Sun NXT, Hoichoi). Skip any the Play Store does not offer for this TV.
 7. **Theme settings.** Edit `addons/home-info/app/src/main/res/values/theme_settings.xml`: `prayer_source=aladhan`,
    `prayer_label` = my city, `prayer_city`/`prayer_country` = my city and India, `prayer_method=1` (Karachi),
-   `prayer_school=1` (Hanafi; ask me if my masjid uses Shafi'i), `temperature_unit=celsius`, and `stocks` with
-   `INR=X|USD/INR` first and my stocks as `.NS` symbols (check each symbol exists on Yahoo Finance). In
+   `prayer_school=1` (Hanafi; ask me if my masjid uses Shafi'i), and `temperature_unit=celsius`. Leave `stocks` empty:
+   the theme shows no market information. In
    `addons/home-plus/app/src/main/res/values/theme_settings.xml` set `hijri_adjust` to -1 unless I say my area follows
    Saudi dates. Show me the changes.
-8. **Install the theme**: `TV_HOST=<ip> TV_ADB_BINARY=<path to adb.exe> themes/sarfaraz/install.sh` (ask me whether
-   I also want the voice assistant: then `WITH_AGENT=1`). If the launcher step says the stock launcher could not be
-   handed over safely, follow its message and the `examples/` notes for my model; do not force it without my OK.
-   **Voice assistant and its Claude API key (only if I chose it).** The assistant works without a key for opening
-   apps, searching, selecting, volume and turning the TV off; the key is only for "Ask Claude …" requests. Never ask
-   me to paste the key into this chat and never type it yourself. Instead: tell me to create one at
-   console.anthropic.com > Settings > API Keys (it starts with `sk-ant-api`; the API needs its own prepaid credits
-   under Settings > Billing, separate from a Claude Pro plan), then give me this command to run myself in a separate
-   Git Bash window from the `cleanyourtv` folder, where I paste the key at a hidden prompt:
-   `TV_HOST=<ip> TV_ADB_BINARY=<path to adb.exe> addons/tv-agent/set-key.sh`
-   It must print "Key saved on the TV". On a Mi remote there is no button mapped to the assistant: I start it with the
-   🎙 button on the home screen (or map a spare remote button in the launcher's `app_keys` if I ask). Afterwards check
-   the TV's log for `TvAgent` errors only (never print the key) and tell me if the account needs credits.
-9. **Check, with screenshots**, and tell me what works: Home shows the clock, both dates and the next Islamic day, the
-   next adhan in the greeting, Top stories gliding, the Arabic and Quran words, the markets strip and the Makkah /
-   Madinah / Al-Aqsa background; Left opens the app rail; 🌙 starts the screensaver with all its tiles; play a song
-   and see the player card; `content query --uri content://com.gathin.homeinfo/items` shows my city's prayer times
-   and the next adhan; ask me to press the remote's Netflix/Prime/YouTube buttons and Home/Back/Input.
+8. **Install the theme**: `TV_HOST=<ip> TV_ADB_BINARY=<path to adb.exe> themes/sarfaraz/install.sh`. It also installs
+   Ask AI (add `NO_ASK_AI=1` if I don't want it). If the launcher step says the stock launcher could not be handed
+   over safely, follow its message and the `examples/` notes for my model; do not force it without my OK. Ask AI works
+   without a key; a Gemini or Claude key, if I want one, I type on the TV myself. Never ask me to paste a key into
+   this chat and never type it yourself.
+9. **Check, with screenshots**, and tell me what works: the TV first asks **Where are you?** (answer it with my city);
+   Home shows the greeting with the next adhan, the clock, both dates and the next Islamic day, the five prayer
+   times, the cricket card (only when there are matches), the large suggestion card and the Apps row; after 10 idle
+   minutes the prayer calendar screensaver opens; play a song and see the player card;
+   `content query --uri content://com.gathin.homeinfo/items` shows my city's prayer times and the next adhan.
 10. **Close ADB** as PROMPT.md says (revoke authorisations, debugging off, reboot, `tools/adb-closed.py <ip>` must say
     closed) and give me a short README of what was changed and how to undo it.

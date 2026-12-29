@@ -1,8 +1,8 @@
 # Sarfaraz Theme
 
 A complete, calm Islamic home setup for an Android TV, first built on a Hisense SmartTV 4K (Android 11) and packaged
-so it can be repeated on another TV. It is more than a launcher theme: it is the debloat, five small apps and their
-settings.
+so it can be repeated on another TV. It is more than a launcher theme: it is the debloat, five small apps (launcher, Now Playing, Today, Home Plus,
+Ask AI) and their settings. Nothing is tied to one TV model; for a Xiaomi Mi TV see `docs/MI-TV.md`.
 
 ## What it gives
 
@@ -18,16 +18,15 @@ See the [features](https://github.com/masarfaraz03/TVHomeSkill/blob/main/docs/FE
 |---|---|---|
 | location | asked on the TV the first time (see `addons/home-info/README.md`) | the same: type your city |
 | `temperature_unit` | fahrenheit | celsius |
-| `stocks` | INR=X, IOC.NS, SANOFI.NS, SUZLON.NS, NMDC.NS | any Yahoo symbols (`.NS` NSE, `.BO` BSE) |
 
 `addons/home-plus/app/src/main/res/values/theme_settings.xml`: `hijri_adjust` (0, or -1 where the Islamic month
 usually starts a day later than in Saudi Arabia).
 
 ## Install
 
-After the debloat and the settings: `TV_HOST=<tv ip> themes/sarfaraz/install.sh` (add `WITH_AGENT=1` for the voice
-assistant). It installs, in order: the CleanYourTV launcher (which disables the stock launcher safely and keeps the
-remote's button helper), Now Playing, Today, Home Plus, and sets the screensaver to 10 minutes. Needs Android 8+
+After the debloat and the settings: `TV_HOST=<tv ip> themes/sarfaraz/install.sh` (add `NO_ASK_AI=1` to leave out
+Ask AI). It installs, in order: the CleanYourTV launcher (which disables the stock launcher safely and keeps the
+remote's button helper), Now Playing, Today, Home Plus, the prayer calendar screensaver at 10 minutes, and Ask AI. Needs Android 8+
 (SDK 26); it stops with a message on older TVs.
 
 ## Requirements and limits

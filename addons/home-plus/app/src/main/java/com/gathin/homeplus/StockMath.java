@@ -82,7 +82,7 @@ final class StockMath {
         return whole.signum() == 0 ? 0 : part.doubleValue() / whole.doubleValue() * 100;
     }
 
-    /** ₹36,20,810.08: the last three digits, then twos. */
+    /** ₹12,34,567.89: the last three digits, then twos. */
     static String rupees(BigDecimal v) {
         // Whole shares at paisa prices never need more than two places; a fraction of a share would.
         BigDecimal two = v.abs().stripTrailingZeros();
@@ -100,7 +100,7 @@ final class StockMath {
         return (v.signum() < 0 ? "-" : "") + "₹" + b + rest;
     }
 
-    /** With a plus on gains: +₹550.00, -₹15,873.78, ₹0.00. */
+    /** With a plus on gains: +₹500.00, -₹1,000.00, ₹0.00. */
     static String signed(BigDecimal v) {
         return (v.signum() > 0 ? "+" : "") + rupees(v);
     }

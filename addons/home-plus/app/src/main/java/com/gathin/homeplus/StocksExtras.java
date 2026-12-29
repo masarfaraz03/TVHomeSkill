@@ -129,7 +129,7 @@ final class StocksExtras {
      */
     static Map<String, List<String>> events(Context c, List<StockMath.Profile> profiles) {
         SharedPreferences p = c.getSharedPreferences("stocks", Context.MODE_PRIVATE);
-        TreeMap<String, String> kept = new TreeMap<>();   // "2026-12-30|IOC|text"
+        TreeMap<String, String> kept = new TreeMap<>();   // "2026-01-01|SYMBOL|text"
         try {
             JSONArray a = new JSONArray(p.getString("events", "[]"));
             for (int i = 0; i < a.length(); i++) kept.put(a.getString(i), "");
@@ -140,7 +140,7 @@ final class StocksExtras {
                 for (Map<String, String> item : items(get("https://nsearchives.nseindia.com/content/RSS/" + feed[0] + ".xml"))) {
                     String title = item.getOrDefault("title", "").trim(), text = item.getOrDefault("description", "").trim();
                     for (StockMath.Profile pr : profiles) for (StockMath.Holding h : pr.holdings) {
-                        // The whole company name: "NMDC Steel Limited" is not NMDC.
+                        // The whole company name, so a similarly named company does not match.
                         if (!title.equalsIgnoreCase(h.company) && !title.toLowerCase(Locale.ROOT).startsWith(h.company.toLowerCase(Locale.ROOT) + " -")) continue;
                         LocalDate day = LocalDate.now(StocksData.INDIA);
                         Matcher ex = EX_DATE.matcher(title);

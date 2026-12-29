@@ -15,20 +15,6 @@ A calm home screen for the TV with no app grid:
   picture, title and ▶ Resume for up to 3 hours, silently. Music shows ⏮ ⏯ ⏭ and hides one minute after it stops.
 - **Words of the day:** one word from the Quran (with surah:ayah) and one everyday Arabic word, each with English and
   Urdu; the card steps aside when the player card needs the room.
-- **Markets ticker** under the prayer times on the first screen (back on Home since 2026-12-26), running right to left without end: USD/INR, IOC, Sanofi India, Suzlon and NMDC
-  and the US funds DFVX, FSPGX, VEXRX and VITAX (in $), against the previous close (▲ green, ▼ red), each followed by its latest headline when there is one (Google News,
-  last three days; quote pages skipped). Prices every 15 minutes, news hourly, via Home Info. Change the list, and the
-  words a headline must contain, in `stocks` in `home-info/app/src/main/res/values/theme_settings.xml`.
-- **My Indian stocks** under the markets ticker: each holding's price, change, day gain and overall P/L, then the sum of all.
-  While the NSE is open: Yahoo Finance's current price every minute, labelled Live (or Delayed, with the minutes), against
-  the previous official close. Otherwise the official closes from the NSE's end-of-day file, with their date. OK opens
-  **My stocks** (`StocksActivity`): profile totals, average cost, ranges, NSE corporate events and headlines. No charts
-  (the owner did not like the trend lines). Holdings are private: `stocks.holdings` in the git-ignored `local.properties`
-  as `Profile;SYMBOL|name|company name at the NSE|news words|quantity|invested;…/Profile;…`, then rebuild.
-- **US stocks** under those: price, day change, P/L, sell price and the percent still to go. The TV has no link to the
-  broker: shares, costs and sell prices are a dated copy, never in git, first line `asof=2026-01-31`, then
-  `SYMBOL|quantity|average cost|sell price` lines. To refresh it, no rebuild needed:
-  `adb push webull.txt /sdcard/Android/data/com.gathin.homeplus/files/webull.txt`. Nothing here can place an order.
 - **Media rows** under the header, the page scrolling down from there: **Top stories** with pictures (BBC World and
   Tech, NDTV, Times of India, NYT US; OK opens the story in the browser), then **Netflix India Top 10** (series and
   films, Netflix's public Top 10 page), **Indian series** on Prime Video and YouTube, and **Hollywood greats**
@@ -43,7 +29,7 @@ A calm home screen for the TV with no app grid:
   card still goes through the suggestions, and OK on it opens the one shown.
 - **All apps** and **Continue watching** are pages of their own, opened by the last two tiles of the Apps row (Back returns);
   neither has a section on Home any more.
-- **Apps** below the markets (scroll down; a glass "scroll down for apps" capsule sits on the bottom edge of the
+- **Apps** below the cards (scroll down; a glass "scroll down for apps" capsule sits on the bottom edge of the
   first screen): every app as a banner, six to a line. Hold OK: **Move** (arrows carry it, OK puts it down; the order
   is saved and the rail follows), Keep at the top (★), **Uninstall** (the system asks to confirm; built-in apps open
   App info instead), App info.
@@ -120,8 +106,6 @@ key wakes the TV.
 
 ## Switched off on 26 December 2026 (code and data kept)
 
-- **Everything about the market**: the ticker, Indian stocks, Webull, the greeting's stocks line and the screensaver's
-  market strip, with Home's price refresh. `HomeOptions.MARKET = true` brings it back. While it is off, Ask AI's "show",
-  "move" and "undo" can't bring it back. Home Info still downloads the old ticker's prices until its next update.
+- **Markets and stocks**: switched off (`HomeOptions.MARKET = false`); nothing about the market is fetched or shown.
 - **Standby after 10 idle minutes**: `IDLE_OFF = true` in `HomeActivity` brings it back. While it is off the TV stays on
   and the clock appears after 10 minutes.

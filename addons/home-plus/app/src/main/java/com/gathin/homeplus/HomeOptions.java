@@ -21,7 +21,7 @@ import java.util.List;
  * Only an app signed with our key can call it (the permission in the manifest), and only Ask AI is answered.
  */
 public class HomeOptions extends ContentProvider {
-    /** Everything about the market: ticker, stocks, Webull, the greeting's stocks line. Off since 26 December 2026; true brings it all back. */
+    /** Everything about the market: ticker, stocks, the greeting's stocks line. Off since 26 December 2026; true brings it all back. */
     static final boolean MARKET = false;
     private static final List<String> MARKET_SECTIONS = Arrays.asList("markets", "indian_stocks", "us_stocks");
     static final List<String> SECTIONS = MARKET

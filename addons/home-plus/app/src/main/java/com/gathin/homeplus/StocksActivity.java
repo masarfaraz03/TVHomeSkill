@@ -216,7 +216,7 @@ public class StocksActivity extends Activity {
         return StockMath.pct(q.price.subtract(q.previous), q.previous);
     }
 
-    /** "Mostly NMDC · 5 days ▼ 1.90%": which stock moved the day's total most, and the week. Facts only. */
+    /** "Mostly SYMBOL · 5 days ▼ 1.90%": which stock moved the day's total most, and the week. Facts only. */
     private String trendLine(Row r, StockMath.Totals t) {
         StringBuilder b = new StringBuilder();
         StockMath.Holding most = null;

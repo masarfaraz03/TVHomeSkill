@@ -25,7 +25,8 @@ State of the `tv-code` branch, December 2026.
 - All 114 surahs, one ayah held still with its English, with a surah list and a list of reciters. Audio streams from
   Quran.com and QuranicAudio; the word being recited turns gold where the reciter has word timings.
 - On its own it plays the default list (Al-Fatihah and the short surahs); add or remove surahs from it in the surah list.
-  A surah you pick plays whether it is in the list or not.
+  A surah you pick plays once, whether it is in the list or not, then the default list follows.
+  Every time the screensaver starts it begins with the default list.
 - Friday morning (4 AM to noon, TV time) starts with Al-Kahf.
 - Sound is off until you switch the speaker on.
 - Closes itself just before each adhan.

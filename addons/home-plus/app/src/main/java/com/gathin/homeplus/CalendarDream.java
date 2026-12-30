@@ -307,8 +307,7 @@ public class CalendarDream extends DreamService {
         openMonth(null);
         showPhoto(a, 0);
         main.postDelayed(nextPhoto, PHOTO_MS);
-        if (kahfDue()) quran.start(KAHF, 0, KAHF, prefs().getInt("reciter", 0));
-        else quran.start(prefs().getInt("surah", 1), prefs().getInt("ayah", 0), prefs().getInt("picked", 0), prefs().getInt("reciter", 0));
+        quran.start(kahfDue() ? KAHF : 0, prefs().getInt("reciter", 0));
         playing = prefs().getBoolean("sound", false) && !nearAdhan() && quran.sound(true);
         paintTiles();
         main.post(minute);
@@ -327,7 +326,7 @@ public class CalendarDream extends DreamService {
 
     /**
      * True once each Friday, from 4 in the morning to noon by the TV's clock: Al-Kahf comes first. After that the
-     * screensaver goes on from where it was left, as on any day. To try it on another day:
+     * screensaver begins with the default list, as on any day. To try it on another day:
      * adb shell setprop log.tag.KahfTest DEBUG
      */
     private boolean kahfDue() {
@@ -344,9 +343,8 @@ public class CalendarDream extends DreamService {
         running = false;
         showing = false;
         main.removeCallbacksAndMessages(null);
-        int[] at = quran.stop();
-        prefs().edit().remove("quran_at").putInt("surah", at[0]).putInt("ayah", at[1])
-                .putInt("picked", quran.picked()).putInt("reciter", quran.reciter()).apply();
+        quran.stop();
+        prefs().edit().putInt("reciter", quran.reciter()).apply();
     }
 
     @Override
